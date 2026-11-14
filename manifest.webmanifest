@@ -1,0 +1,17 @@
+{
+  "name": "Range Book MTT",
+  "short_name": "Range Book",
+  "description": "Range preflop MTT 8-max, allenamento, equity ed exploit.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111513",
+  "theme_color": "#17624f",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
