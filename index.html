@@ -421,6 +421,43 @@ details[open] summary{margin-bottom:8px}
 .gimprow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
 .gdanger{color:#ff8a80}
 .gdanger.armed{background:var(--g-r);border-color:var(--g-r);color:#fff}
+/* ---------- ICM ---------- */
+.gfmt{background:var(--g-panel);border-color:var(--g-line)}
+.gfmt button{color:var(--g-muted);font-size:.95rem;padding:5px 12px}
+.gfmt button[aria-pressed="true"]{background:var(--g-acc);color:#08130c}
+.ictl{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;min-width:0}
+.ictl select{background:var(--g-panel2);border:1px solid var(--g-line);color:var(--g-ink);border-radius:6px;padding:5px 8px;font-family:var(--mono);font-size:.8rem;max-width:100%}
+.iphs{display:flex;flex-wrap:wrap;gap:4px}
+.iphs .gchip{font-family:var(--body);font-size:.84rem}
+.iphs .gchip small{margin-left:5px}
+.isits{overflow-x:auto;border:1px solid var(--g-line);border-radius:10px;max-height:340px;overflow-y:auto}
+table.isit{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:.8rem;font-variant-numeric:tabular-nums}
+.isit th{position:sticky;top:0;background:var(--g-panel2);color:var(--g-muted);font-weight:500;padding:6px 8px;text-align:right;white-space:nowrap;z-index:1}
+.isit td{padding:5px 8px;text-align:right;border-top:1px solid var(--g-line);white-space:nowrap;color:var(--g-ink)}
+.isit tbody tr{cursor:pointer}
+.isit tbody tr:hover{background:var(--g-panel2)}
+.isit tr.on{background:#22392c}
+.isit tr.on td:first-child{box-shadow:inset 3px 0 0 var(--g-acc)}
+.isit td.st{color:var(--g-muted);text-align:left;font-family:var(--body)}
+.isit td.st b{color:var(--g-acc);font-weight:600}
+.isit td.big{color:#ffd166}
+.isit td.small{color:#ff8a80}
+.iov{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.icard{background:var(--g-panel);border:1px solid var(--g-line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;text-align:left;cursor:pointer}
+.icard:hover{border-color:var(--g-muted)}
+.icard.none{cursor:default;opacity:.5}
+.icard header{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.icard header b{font-family:var(--display);font-size:1.1rem;letter-spacing:.03em}
+.icard header span{font-family:var(--mono);font-size:.76rem;color:var(--g-muted)}
+.icard footer{font-family:var(--mono);font-size:.74rem;color:var(--g-muted);display:flex;justify-content:space-between;gap:6px}
+.imini{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:1px;background:var(--g-bg);border-radius:3px;overflow:hidden}
+.imini i{aspect-ratio:1;background:var(--g-f);display:block}
+.imini i.out{background:var(--g-empty)}
+.ihead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px}
+.ihead .gtitle span{font-size:.85rem}
+.cmpbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:.85rem}
+.cmpbar[hidden]{display:none}.cmpbar .cmpmsg{flex:1 1 260px;color:var(--muted)}
+.cmpbar .btn.armed{background:var(--raise);border-color:var(--raise);color:#fff}
 </style>
 
 <div class="wrap">
@@ -431,12 +468,14 @@ details[open] summary{margin-bottom:8px}
         <button id="v-range" aria-pressed="true">Range</button>
         <button id="v-train" aria-pressed="false">Allenamento</button>
         <button id="v-nav" aria-pressed="false">Navigatore</button>
+        <button id="v-icm" aria-pressed="false">ICM</button>
         <button id="v-eq" aria-pressed="false">Equity</button>
         <button id="v-x" aria-pressed="false">Exploit</button>
       </div>
       <div class="status" id="status">Caricamento…</div>
     </div>
   </header>
+  <div class="cmpbar" id="cmpBar" hidden><span class="cmpmsg" id="cmpMsg"></span><button class="btn" id="cmpGo" type="button">Compatta archivio</button></div>
 
   <div class="controls" id="rangeControls">
     <div class="seg" role="group" aria-label="Tipo di range">
@@ -447,6 +486,10 @@ details[open] summary{margin-bottom:8px}
       <button id="m-bvb" aria-pressed="false">Blind vs Blind</button>
       <button id="m-sq" aria-pressed="false">Squeeze</button>
       <button id="m-vsq" aria-pressed="false">Vs squeeze</button>
+      <button id="m-c4" aria-pressed="false">Cold 4-bet</button>
+      <button id="m-sq2" aria-pressed="false">Multiway</button>
+      <button id="m-vc4" aria-pressed="false">Vs cold 4-bet</button>
+      <button id="m-vsq2" aria-pressed="false">Vs squeeze multiway</button>
     </div>
     <div class="seg subseg" role="group" aria-label="Tipo di open" id="vsSub" hidden>
       <button id="m-vss" aria-pressed="true">Open a size</button>
@@ -468,6 +511,10 @@ details[open] summary{margin-bottom:8px}
     <div class="chips" id="sqOpenChips" hidden></div>
     <div class="chips" id="vsqCtl" hidden></div>
     <div class="chips" id="sqjCtl" hidden></div>
+    <div class="chips" id="c4Ctl" hidden></div>
+    <div class="chips" id="sq2Ctl" hidden></div>
+    <div class="chips" id="vc4Ctl" hidden></div>
+    <div class="chips" id="vsq2Ctl" hidden></div>
   </div>
 
   <div class="desk" id="rangeDesk">
@@ -554,6 +601,10 @@ details[open] summary{margin-bottom:8px}
           <button id="t-sq" aria-pressed="false">Squeeze</button>
           <button id="t-vsq" aria-pressed="false">Vs squeeze</button>
           <button id="t-sqj" aria-pressed="false">Squeeze vs 4-bet / all-in</button>
+          <button id="t-c4" aria-pressed="false">Cold 4-bet</button>
+          <button id="t-sq2" aria-pressed="false">Multiway</button>
+          <button id="t-vc4" aria-pressed="false">Vs cold 4-bet</button>
+          <button id="t-vsq2" aria-pressed="false">Vs squeeze multiway</button>
         </div>
         <label class="hint" style="display:inline-flex;gap:6px;align-items:center;margin-left:6px"><input type="checkbox" id="tSplit"> Includi il confine raise / all-in</label>
         <span class="pool" id="tPool"></span>
@@ -689,9 +740,25 @@ details[open] summary{margin-bottom:8px}
     </div>
   </section>
 
+  <section class="gw" id="icmv" hidden aria-label="Range ICM">
+    <div class="ihead">
+      <div><div class="gtitle">Range ICM<span>MTT 8-max · 1000 giocatori · ante 0,125</span></div><div class="gsub" id="iSub">Scegli la fase del torneo e la situazione di stack: ogni riga è una soluzione di GTO Wizard con stack diversi per ogni posto.</div></div>
+    </div>
+    <div class="iphs" id="iPh" role="group" aria-label="Fase del torneo"></div>
+    <div class="isits"><table class="isit" id="iSit"></table></div>
+    <div class="ihead">
+      <div class="seg gfmt" id="iMode" role="group" aria-label="Tipo di spot"><button data-m="open" aria-pressed="true">Open raise</button><button data-m="vs" aria-pressed="false">Vs open</button></div>
+      <div class="gstacks" id="iVs" hidden></div>
+    </div>
+    <div class="iov" id="iOv"></div>
+    <p class="ghint" id="iNote"></p>
+  </section>
+
   <section class="gw" id="nav" hidden aria-label="Navigatore delle linee">
     <div class="gtop">
+      <div class="seg gfmt" id="nFmt" role="group" aria-label="Modello"><button data-f="chip" aria-pressed="true">ChipEV</button><button data-f="icm" aria-pressed="false">ICM</button></div>
       <div class="gstacks" id="nStacks" role="group" aria-label="Stack effettivo"></div>
+      <div class="ictl" id="nIcmCtl" hidden></div>
       <div class="gctl">
         <button class="gbtn" id="nBack">Indietro</button>
         <button class="gbtn" id="nReset">Ricomincia</button>
@@ -787,10 +854,18 @@ const ACT={
   line:[['r','Raise'],['c','Call'],['j','All-in'],['l','Limp']],
   vsq:[['r','4-bet'],['b','4-bet grande'],['c','Call'],['j','All-in']],
   sqj:[['r','5-bet'],['c','Call'],['j','All-in']],
+  sq2:[['r','Squeeze'],['b','Squeeze grande'],['c','Overcall'],['j','All-in']],
+  vc4:[['r','5-bet'],['c','Call'],['j','All-in']],
+  vsq2:[['r','4-bet'],['c','Call'],['j','All-in']],
+  c4:[['r','4-bet'],['b','4-bet grande'],['c','Call'],['j','All-in']],
   sq:[['r','Squeeze'],['b','Squeeze grande'],['c','Call'],['j','All-in']],
   bvb:[['r','Raise'],['b','Raise grande'],['c','Call / Check'],['j','All-in']]
 };
-const MODES=['open','vs','v3','v4','bvb','sq','vsq'];
+const MODES=['open','vs','v3','v4','bvb','sq','vsq','c4','sq2','vc4','vsq2'];
+const vc4Parts=line=>{ const t=String(line||'').split('.'); return {o:posOf(t[0].slice(0,-1)),t:posOf((t[1]||'').slice(0,-1)),q:posOf((t[2]||'').replace(/(r|j)$/,'')),k:((t[2]||'').match(/(r|j)$/)||[])[1]}; };
+const vsq2Parts=line=>{ const t=String(line||'').split('.'); return {o:posOf(t[0].slice(0,-1)),c1:posOf((t[1]||'').slice(0,-1)),c2:posOf((t[2]||'').slice(0,-1)),q:posOf((t[3]||'').replace(/(r|j)$/,'')),k:((t[3]||'').match(/(r|j)$/)||[])[1]}; };
+const sq2Parts=line=>{ const t=String(line||'').split('.'); return {o:posOf(t[0].slice(0,-1)),c1:posOf((t[1]||'').slice(0,-1)),c2:posOf((t[2]||'').slice(0,-1))}; };
+const c4Parts=line=>{ const t=String(line||'').split('.'); return {o:posOf(t[0].slice(0,-1)),t:posOf((t[1]||'').replace(/(r2|r|j)$/,'')),k:((t[1]||'').match(/(r2|r|j)$/)||[])[1]}; };
 const vsqParts=line=>{ const t=String(line||'').split('.'); return {o:posOf(t[0].slice(0,-1)),c:posOf(t[1].slice(0,-1)),q:posOf(t[2].replace(/(r2|r|j)$/,'')),k:(t[2].match(/(r2|r|j)$/)||[])[1]}; };
 const sqjParts=line=>{ const t=String(line||'').split('.'); return {o:posOf(t[0].slice(0,-1)),c:posOf(t[1].slice(0,-1)),q:posOf(t[2].replace(/(r2|r)$/,'')),k:(t[2].match(/(r2|r)$/)||[])[1],j:posOf(t[3].slice(0,-1)),f:t[3].slice(-1)}; };
 const sqParts=line=>{ const t=String(line||'').split('.'); return {o:posOf(t[0].slice(0,-1)),c:posOf((t[1]||'').slice(0,-1))}; };
@@ -817,15 +892,23 @@ function spotKind(sp){ if(!sp) return null; if(sp.mode==='open'||sp.mode==='vs')
   if(t.length===4&&/r$/.test(t[0])&&/c$/.test(t[1])&&(t[2]===h+'r'||t[2]===h+'r2')&&/[jr]$/.test(t[3])&&[t[0].slice(0,-1),t[1].slice(0,-1)].includes(t[3].slice(0,-1))) return 'sqj';
   if(t.length===3&&/r$/.test(t[0])&&/c$/.test(t[1])&&/(r2|r|j)$/.test(t[2])&&(t[0].slice(0,-1)===h||t[1].slice(0,-1)===h)) return 'vsq';
   if(t.length===2&&/r$/.test(t[0])&&/c$/.test(t[1])&&t[0].slice(0,-1)!==h&&t[1].slice(0,-1)!==h&&POS.indexOf(sp.hero)>POS.indexOf(posOf(t[1].slice(0,-1)))) return 'sq';
+  if(t.length===3&&/^[A-Zp0-9]+r$/.test(t[0])&&/^[A-Zp0-9]+c$/.test(t[1])&&/^[A-Zp0-9]+c$/.test(t[2])&&![t[0],t[1],t[2]].some(x=>x.slice(0,-1)===h)&&POS.indexOf(sp.hero)>POS.indexOf(posOf(t[2].slice(0,-1)))) return 'sq2';
+  if(t.length===2&&/^[A-Zp0-9]+r$/.test(t[0])&&/(r2|r|j)$/.test(t[1])&&t[0].slice(0,-1)!==h&&t[1].replace(/(r2|r|j)$/,'')!==h&&POS.indexOf(sp.hero)>POS.indexOf(posOf(t[1].replace(/(r2|r|j)$/,'')))) return 'c4';
+  if(t.length===4&&/^[A-Zp0-9]+r$/.test(t[0])&&/^[A-Zp0-9]+c$/.test(t[1])&&/^[A-Zp0-9]+c$/.test(t[2])&&/^[A-Zp0-9]+[rj]$/.test(t[3])&&[t[0],t[1],t[2]].some(x=>x.slice(0,-1)===h)&&t[3].slice(0,-1)!==h) return 'vsq2';
+  if(t.length===3&&/^[A-Zp0-9]+r$/.test(t[0])&&/^[A-Zp0-9]+r$/.test(t[1])&&/^[A-Zp0-9]+[rj]$/.test(t[2])&&(t[0].slice(0,-1)===h||t[1].slice(0,-1)===h)&&t[2].slice(0,-1)!==t[0].slice(0,-1)&&POS.indexOf(posOf(t[2].slice(0,-1)))>POS.indexOf(posOf(t[1].slice(0,-1)))) return 'vc4';
   if(!t.every(x=>/r$/.test(x))) return null;
   if(t.length===2&&t[0]===h+'r'&&t[1]!==t[0]) return 'v3';
   if(t.length===3&&t[1]===h+'r'&&t[0]===t[2]&&t[0]!==t[1]) return 'v4';
   return null; }
-function spotVillain(sp){ const k=spotKind(sp); if(k==='bvb') return sp.hero==='SB'?'BB':'SB'; if(k==='sq') return sqParts(sp.line).c; if(k==='sqj') return sqjParts(sp.line).j; if(k==='vsq') return vsqParts(sp.line).q; if(k==='vs') return sp.villain; if(k==='vsj') return posOf(sp.line.slice(0,-1)); if(k==='v3'||k==='v3j') return posOf(sp.line.split('.')[1].slice(0,-1)); if(k==='v4'||k==='v4j') return posOf(sp.line.split('.')[0].slice(0,-1)); return null; }
-function spotTitle(mode,hero,villain,line){ if(mode==='sqj'){ const q=sqjParts(line); return `${hero} squeeze vs ${q.f==='r'?'4-bet':'all-in'} ${q.j}`; } if(mode==='vsq'){ const q=vsqParts(line); return `${hero} vs ${q.k==='j'?'squeeze all-in':'squeeze'} ${q.q}`; } if(mode==='sq'){ const q=sqParts(line); return `${hero} squeeze vs ${q.o} + ${q.c}`; } if(mode==='bvb'){ const d=bvDef(line); return d?d.t:`${hero} vs ${villain}`; } return mode==='open'?`${hero} open`:mode==='vsj'?`${hero} vs all-in ${villain}`:mode==='vs'?`${hero} vs ${villain}`:mode==='v3'?`${hero} vs 3-bet ${villain}`:mode==='v3j'?`${hero} vs 3-bet all-in ${villain}`:mode==='v4j'?`${hero} vs 4-bet all-in ${villain}`:`${hero} vs 4-bet ${villain}`; }
+function spotVillain(sp){ const k=spotKind(sp); if(k==='vc4') return vc4Parts(sp.line).q; if(k==='vsq2') return vsq2Parts(sp.line).q; if(k==='bvb') return sp.hero==='SB'?'BB':'SB'; if(k==='sq') return sqParts(sp.line).c; if(k==='c4') return c4Parts(sp.line).t; if(k==='sq2') return sq2Parts(sp.line).c2; if(k==='sqj') return sqjParts(sp.line).j; if(k==='vsq') return vsqParts(sp.line).q; if(k==='vs') return sp.villain; if(k==='vsj') return posOf(sp.line.slice(0,-1)); if(k==='v3'||k==='v3j') return posOf(sp.line.split('.')[1].slice(0,-1)); if(k==='v4'||k==='v4j') return posOf(sp.line.split('.')[0].slice(0,-1)); return null; }
+function spotTitle(mode,hero,villain,line){ if(mode==='vc4'){ const q=vc4Parts(line); return `${hero} vs cold ${q.k==='j'?'4-bet all-in':'4-bet'} ${q.q}`; } if(mode==='vsq2'){ const q=vsq2Parts(line); return `${hero} vs ${q.k==='j'?'squeeze all-in':'squeeze'} ${q.q} (multiway)`; } if(mode==='sq2'){ const q=sq2Parts(line); return `${hero} vs ${q.o} + ${q.c1} + ${q.c2}`; } if(mode==='c4'){ const q=c4Parts(line); return `${hero} vs ${q.k==='j'?'3-bet all-in':'3-bet'} ${q.t} (open ${q.o})`; } if(mode==='sqj'){ const q=sqjParts(line); return `${hero} squeeze vs ${q.f==='r'?'4-bet':'all-in'} ${q.j}`; } if(mode==='vsq'){ const q=vsqParts(line); return `${hero} vs ${q.k==='j'?'squeeze all-in':'squeeze'} ${q.q}`; } if(mode==='sq'){ const q=sqParts(line); return `${hero} squeeze vs ${q.o} + ${q.c}`; } if(mode==='bvb'){ const d=bvDef(line); return d?d.t:`${hero} vs ${villain}`; } return mode==='open'?`${hero} open`:mode==='vsj'?`${hero} vs all-in ${villain}`:mode==='vs'?`${hero} vs ${villain}`:mode==='v3'?`${hero} vs 3-bet ${villain}`:mode==='v3j'?`${hero} vs 3-bet all-in ${villain}`:mode==='v4j'?`${hero} vs 4-bet all-in ${villain}`:`${hero} vs 4-bet ${villain}`; }
 function spotSit(mode,hero,villain,stack,line){
   if(mode==='vsq'){ const q=vsqParts(line), w=q.k==='j'?'va all-in':'squeeza'; return hero===q.o?`Apri da ${q.o}, ${q.c} chiama, ${q.q} ${w} · ${stack}bb`:`${q.o} apre, chiami da ${q.c}, ${q.q} ${w}, ${q.o} folda · ${stack}bb`; }
   if(mode==='sqj'){ const q=sqjParts(line); return `${q.o} apre, ${q.c} chiama, squeezi da ${hero}, `+(q.j===q.o?`${q.o} ${q.f==='r'?'fa 4-bet':'va all-in'}, ${q.c} folda`:`${q.o} folda, ${q.c} ${q.f==='r'?'fa 4-bet':'va all-in'}`)+` · ${stack}bb`; }
+  if(mode==='vc4'){ const q=vc4Parts(line), w=q.k==='j'?'va all-in':'fa cold 4-bet'; return hero===q.o?`Sei il raiser in ${q.o}, ${q.t} fa 3-bet, ${q.q} ${w} · ${stack}bb`:`${q.o} apre, fai 3-bet da ${q.t}, ${q.q} ${w}, ${q.o} folda · ${stack}bb`; }
+  if(mode==='vsq2'){ const q=vsq2Parts(line), w=q.k==='j'?'va all-in':'fa squeeze'; return hero===q.o?`Sei il raiser in ${q.o}, ${q.c1} e ${q.c2} chiamano, ${q.q} ${w} · ${stack}bb`:hero===q.c1?`${q.o} apre, chiami da ${q.c1}, ${q.c2} chiama, ${q.q} ${w}, ${q.o} folda · ${stack}bb`:`${q.o} apre, ${q.c1} chiama, chiami da ${q.c2}, ${q.q} ${w}, ${q.o} e ${q.c1} foldano · ${stack}bb`; }
+  if(mode==='sq2'){ const q=sq2Parts(line); return `${q.o} apre, ${q.c1} e ${q.c2} chiamano, tu sei in ${hero} · ${stack}bb`; }
+  if(mode==='c4'){ const q=c4Parts(line); return `${q.o} apre, ${q.t} ${q.k==='j'?'va all-in':'fa 3-bet'+(q.k==='r2'?' (size grande)':'')}, tu sei in ${hero} · ${stack}bb`; }
   if(mode==='sq'){ const q=sqParts(line); return `${q.o} apre, ${q.c} chiama, tu sei in ${hero} · ${stack}bb`; }
   if(mode==='bvb'){ const d=bvDef(line); return `${d?d.sit:''} · ${stack}bb`; }
   if(mode==='open') return `Primo a entrare da ${hero}, stack effettivo ${stack} big blind`;
@@ -847,14 +930,14 @@ function lbl(sp,mode,a){ if(sp&&sp.lab&&sp.lab[a]) return sp.lab[a]; const l=act
 const S={mode:'open',hero:'BB',pinned:null,hover:null,brushF:{r:100},brushValid:true,picking:false,editing:false,spots:{},clip:null,stackPref:25};
 const $=id=>document.getElementById(id);
 
-function keyId(k){ if(k.mode==='bvb'||k.mode==='sq'||k.mode==='vsq'||k.mode==='sqj') return `ln_${k.stack}_${k.line}_${k.hero}`; if(isLn(k.mode)) return `ln_${k.stack}_${lineFor(k.mode,k.hero,k.villain)}_${PC(k.hero)}`; return (k.mode==='open'?`open_${k.stack}_${k.hero}`:`vs_${k.stack}_${k.hero}_${k.villain}`).replace(/\+/g,'p'); }
+function keyId(k){ if(k.mode==='bvb'||k.mode==='c4'||k.mode==='sq2'||k.mode==='vc4'||k.mode==='vsq2'||k.mode==='sq'||k.mode==='vsq'||k.mode==='sqj') return `ln_${k.stack}_${k.line}_${PC(k.hero)}`; if(isLn(k.mode)) return `ln_${k.stack}_${lineFor(k.mode,k.hero,k.villain)}_${PC(k.hero)}`; return (k.mode==='open'?`open_${k.stack}_${k.hero}`:`vs_${k.stack}_${k.hero}_${k.villain}`).replace(/\+/g,'p'); }
 function sameKey(a,b){ return a&&b&&keyId(a)===keyId(b); }
-function cols(){ if(S.mode==='bvb') return BV.map(d=>d.c); if(S.mode==='vsq'){ const h=POS.indexOf(S.hero); return S.vRole==='o'?POS.slice(h+1,POS.indexOf(S.vBy)):POS.slice(0,h); } if(S.mode==='sq'||S.mode==='sqj') return POS.slice(POS.indexOf(S.sqOpen)+1,POS.indexOf(S.hero)); const h=POS.indexOf(S.hero); return S.mode==='open'? POS.slice(0,-1) : (S.mode==='v3'||S.mode==='v3j')? POS.slice(h+1) : POS.slice(0,h); }
-function heroList(m){ if(m==='sq'||m==='sqj') return POS.slice(2); if(m==='vsq') return S.vRole==='o'?POS.slice(0,6):POS.slice(1,7); return (m==='v3'||m==='v3j')?POS.slice(0,-1):POS.slice(1); }
-function keyFor(stack,col){ if(S.mode==='vsq'){ const o=S.vRole==='o'?S.hero:col, c=S.vRole==='o'?col:S.hero; return {mode:'vsq',stack,hero:S.hero,villain:S.vBy,line:`${PC(o)}r.${PC(c)}c.${PC(S.vBy)}${S.vKind}`}; } if(S.mode==='sq') return {mode:'sq',stack,hero:S.hero,villain:col,line:`${PC(S.sqOpen)}r.${PC(col)}c`}; if(S.mode==='sqj'){ const j=S.jRole==='o'?S.sqOpen:col; return {mode:'sqj',stack,hero:S.hero,villain:j,line:`${PC(S.sqOpen)}r.${PC(col)}c.${PC(S.hero)}${S.jKind||'r'}.${PC(j)}${S.jF||'j'}`}; } if(S.mode==='bvb'){ const d=bvDef(col); return {mode:'bvb',stack,hero:d.hero,villain:d.hero==='SB'?'BB':'SB',line:col}; } return S.mode==='open'?{mode:'open',stack,hero:col,villain:null}:{mode:S.mode,stack,hero:S.hero,villain:col}; }
+function cols(){ if(S.mode==='bvb') return BV.map(d=>d.c); if(S.mode==='vc4') return POS.slice(POS.indexOf(S.vcRole==='o'?S.vcX:S.hero)+1); if(S.mode==='vsq2'){ const ps=vm3(); return POS.slice(POS.indexOf(ps[2])+1); } if(S.mode==='vsq'){ const h=POS.indexOf(S.hero); return S.vRole==='o'?POS.slice(h+1,POS.indexOf(S.vBy)):POS.slice(0,h); } if(S.mode==='sq2') return POS.slice(POS.indexOf(S.mc1)+1,POS.indexOf(S.hero)); if(S.mode==='sq'||S.mode==='sqj'||S.mode==='c4') return POS.slice(POS.indexOf(S.sqOpen)+1,POS.indexOf(S.hero)); const h=POS.indexOf(S.hero); return S.mode==='open'? POS.slice(0,-1) : (S.mode==='v3'||S.mode==='v3j')? POS.slice(h+1) : POS.slice(0,h); }
+function heroList(m){ if(m==='vc4') return S.vcRole==='o'?POS.slice(0,6):POS.slice(1,7); if(m==='vsq2') return S.vmRole==='o'?POS.slice(0,5):S.vmRole==='c'?POS.slice(1,6):POS.slice(2,7); if(m==='sq2') return POS.slice(3); if(m==='sq'||m==='sqj'||m==='c4') return POS.slice(2); if(m==='vsq') return S.vRole==='o'?POS.slice(0,6):POS.slice(1,7); return (m==='v3'||m==='v3j')?POS.slice(0,-1):POS.slice(1); }
+function keyFor(stack,col){ if(S.mode==='vc4'){ const o=S.vcRole==='o'?S.hero:S.vcX, t=S.vcRole==='o'?S.vcX:S.hero; return {mode:'vc4',stack,hero:S.hero,villain:col,line:`${PC(o)}r.${PC(t)}r.${PC(col)}${S.vcK}`}; } if(S.mode==='vsq2'){ const ps=vm3(); return {mode:'vsq2',stack,hero:S.hero,villain:col,line:`${PC(ps[0])}r.${PC(ps[1])}c.${PC(ps[2])}c.${PC(col)}${S.vmK}`}; } if(S.mode==='vsq'){ const o=S.vRole==='o'?S.hero:col, c=S.vRole==='o'?col:S.hero; return {mode:'vsq',stack,hero:S.hero,villain:S.vBy,line:`${PC(o)}r.${PC(c)}c.${PC(S.vBy)}${S.vKind}`}; } if(S.mode==='sq2') return {mode:'sq2',stack,hero:S.hero,villain:col,line:`${PC(S.sqOpen)}r.${PC(S.mc1)}c.${PC(col)}c`}; if(S.mode==='c4') return {mode:'c4',stack,hero:S.hero,villain:col,line:`${PC(S.sqOpen)}r.${PC(col)}${S.cK||'r'}`}; if(S.mode==='sq') return {mode:'sq',stack,hero:S.hero,villain:col,line:`${PC(S.sqOpen)}r.${PC(col)}c`}; if(S.mode==='sqj'){ const j=S.jRole==='o'?S.sqOpen:col; return {mode:'sqj',stack,hero:S.hero,villain:j,line:`${PC(S.sqOpen)}r.${PC(col)}c.${PC(S.hero)}${S.jKind||'r'}.${PC(j)}${S.jF||'j'}`}; } if(S.mode==='bvb'){ const d=bvDef(col); return {mode:'bvb',stack,hero:d.hero,villain:d.hero==='SB'?'BB':'SB',line:col}; } return S.mode==='open'?{mode:'open',stack,hero:col,villain:null}:{mode:S.mode,stack,hero:S.hero,villain:col}; }
 function spot(k){ return S.spots[keyId(k)]; }
-function ensureSpot(k){ const id=keyId(k); if(S.spots[id]) return S.spots[id]; const ln=isLn(k.mode)||k.mode==='bvb'||k.mode==='sq'||k.mode==='vsq'||k.mode==='sqj';
-  return S.spots[id]={mode:ln?'line':k.mode,stack:k.stack,hero:k.hero,villain:k.villain||null,...(ln?{line:(k.mode==='bvb'||k.mode==='sq'||k.mode==='vsq'||k.mode==='sqj')?k.line:lineFor(k.mode,k.hero,k.villain)}:{}),grid:EMPTY,mix:{},note:''}; }
+function ensureSpot(k){ const id=keyId(k); if(S.spots[id]) return S.spots[id]; const ln=isLn(k.mode)||k.mode==='bvb'||k.mode==='c4'||k.mode==='sq2'||k.mode==='vc4'||k.mode==='vsq2'||k.mode==='sq'||k.mode==='vsq'||k.mode==='sqj';
+  return S.spots[id]={mode:ln?'line':k.mode,stack:k.stack,hero:k.hero,villain:k.villain||null,...(ln?{line:(k.mode==='bvb'||k.mode==='c4'||k.mode==='sq2'||k.mode==='vc4'||k.mode==='vsq2'||k.mode==='sq'||k.mode==='vsq'||k.mode==='sqj')?k.line:lineFor(k.mode,k.hero,k.villain)}:{}),grid:EMPTY,mix:{},note:''}; }
 function playedPct(sp){ if(!sp) return 0; let c=0; const chk=sp.lab&&sp.lab.c==='Check'; for(let i=0;i<169;i++){ const f=getF(sp,i), s=fsum(f)-(chk?(f.c||0):0); if(s) c+=combos(i)*s/100; } return c/1326*100; }
 function fmtPct(p){ return p===0?'—':(p<10?p.toFixed(1):Math.round(p))+'%'; }
 function gradient(f,mode){
@@ -881,7 +964,7 @@ function drawThumb(cv,sp){
 function renderMap(){
   const c=cols(), t=$('map');
   if(!c.length){ t.innerHTML=''; return; }
-  let h='<thead><tr><th></th>'+c.map(p=>`<th scope="col"${S.mode==='bvb'?' class="bv"':''}>${S.mode==='bvb'?`<small>${bvDef(p).hero}</small>${bvDef(p).h}`:(S.mode==='open'?'':(S.mode==='sq'||S.mode==='sqj')?'call ':S.mode==='vsq'?(S.vRole==='o'?'call ':'raiser '):'vs ')+p}</th>`).join('')+'</tr></thead><tbody>';
+  let h='<thead><tr><th></th>'+c.map(p=>`<th scope="col"${S.mode==='bvb'?' class="bv"':''}>${S.mode==='bvb'?`<small>${bvDef(p).hero}</small>${bvDef(p).h}`:(S.mode==='open'?'':(S.mode==='sq'||S.mode==='sqj')?'call ':S.mode==='sq2'?'2° call ':S.mode==='c4'?'3-bet ':S.mode==='vc4'?'4-bet ':S.mode==='vsq2'?'squeeze ':S.mode==='vsq'?(S.vRole==='o'?'call ':'raiser '):'vs ')+p}</th>`).join('')+'</tr></thead><tbody>';
   for(const st of STACKS){
     h+=`<tr><th scope="row">${st}<span>bb</span></th>`;
     for(const p of c){ const k=keyFor(st,p), sp=spot(k), pc=playedPct(sp);
@@ -1040,10 +1123,14 @@ function setMode(m){
   if(m==='v4'||m==='v4j') S.v4pref=m;
   if(m!=='open'&&m!=='bvb'&&!heroList(m).includes(S.hero)) S.hero=(m==='v3'||m==='v3j')?'CO':'BB';
   if(m==='sq'||m==='sqj'){ S.sqpref=m; fixSqOpen(); }
+  if(m==='c4') fixSqOpen();
+  if(m==='sq2') fixSq2();
+  if(m==='vc4') fixVc4();
+  if(m==='vsq2') fixVsq2();
   if(m==='vsq') fixVsq();
   resetPin(); renderAll();
 }
-function syncModeButtons(){ MODES.forEach(x=>$('m-'+x).setAttribute('aria-pressed',S.mode===x||(x==='vs'&&S.mode==='vsj')||(x==='v3'&&S.mode==='v3j')||(x==='v4'&&S.mode==='v4j')||(x==='sq'&&S.mode==='sqj'))); $('heroChips').hidden=S.mode==='open'||S.mode==='bvb'; $('sqOpenChips').hidden=!(S.mode==='sq'||S.mode==='sqj'); $('vsqCtl').hidden=S.mode!=='vsq'; $('sqjCtl').hidden=S.mode!=='sqj';
+function syncModeButtons(){ MODES.forEach(x=>$('m-'+x).setAttribute('aria-pressed',S.mode===x||(x==='vs'&&S.mode==='vsj')||(x==='v3'&&S.mode==='v3j')||(x==='v4'&&S.mode==='v4j')||(x==='sq'&&S.mode==='sqj'))); $('heroChips').hidden=S.mode==='open'||S.mode==='bvb'; $('sqOpenChips').hidden=!(S.mode==='sq'||S.mode==='sqj'||S.mode==='c4'||S.mode==='sq2'); $('c4Ctl').hidden=S.mode!=='c4'; $('sq2Ctl').hidden=S.mode!=='sq2'; $('vc4Ctl').hidden=S.mode!=='vc4'; $('vsq2Ctl').hidden=S.mode!=='vsq2'; $('vsqCtl').hidden=S.mode!=='vsq'; $('sqjCtl').hidden=S.mode!=='sqj';
   $('sqSub').hidden=!(S.mode==='sq'||S.mode==='sqj'); $('m-sqs').setAttribute('aria-pressed',S.mode==='sq'); $('m-sqj').setAttribute('aria-pressed',S.mode==='sqj');
   $('vsSub').hidden=!(S.mode==='vs'||S.mode==='vsj'); $('m-vss').setAttribute('aria-pressed',S.mode==='vs'); $('m-vsj').setAttribute('aria-pressed',S.mode==='vsj');
   $('v4Sub').hidden=!(S.mode==='v4'||S.mode==='v4j'); $('m-v4s').setAttribute('aria-pressed',S.mode==='v4'); $('m-v4j').setAttribute('aria-pressed',S.mode==='v4j');
@@ -1063,7 +1150,36 @@ $('m-bvb').addEventListener('click',()=>setMode('bvb'));
 $('m-sq').addEventListener('click',()=>setMode(S.sqpref||'sq'));
 $('m-sqs').addEventListener('click',()=>setMode('sq'));
 $('m-sqj').addEventListener('click',()=>setMode('sqj'));
-S.jRole='o'; S.jKind='r'; S.jF='j';
+S.jRole='o'; S.jKind='r'; S.jF='j'; S.cK='r';
+$('m-c4').addEventListener('click',()=>setMode('c4'));
+$('m-sq2').addEventListener('click',()=>setMode('sq2'));
+$('m-vc4').addEventListener('click',()=>setMode('vc4'));
+$('m-vsq2').addEventListener('click',()=>setMode('vsq2'));
+S.vcRole='o'; S.vcK='r'; S.vcX=null; S.vmRole='o'; S.vmK='r'; S.vmA=null; S.vmB=null;
+function vcOpts(){ const h=POS.indexOf(S.hero); return S.vcRole==='o'?POS.slice(h+1,7):POS.slice(0,h); }
+function fixVc4(){ const hl=heroList('vc4'); if(!hl.includes(S.hero)) S.hero=S.vcRole==='o'?'CO':'BTN'; const o=vcOpts(); if(!o.includes(S.vcX)) S.vcX=S.vcRole==='o'?o[0]:o[o.length-1]; }
+/* vsq2: [raiser, 1st caller, 2nd caller] from the hero's role and the two chip choices */
+function vm3(){ const H=S.hero; return S.vmRole==='o'?[H,S.vmA,S.vmB]:S.vmRole==='c'?[S.vmA,H,S.vmB]:[S.vmA,S.vmB,H]; }
+function vmOptsA(){ const h=POS.indexOf(S.hero); return S.vmRole==='o'?POS.slice(h+1,6):S.vmRole==='c'?POS.slice(0,h):POS.slice(0,h-1); }
+function vmOptsB(){ const h=POS.indexOf(S.hero), a=POS.indexOf(S.vmA); return S.vmRole==='o'?POS.slice(a+1,7):S.vmRole==='c'?POS.slice(h+1,7):POS.slice(a+1,h); }
+function fixVsq2(){ const hl=heroList('vsq2'); if(!hl.includes(S.hero)) S.hero=S.vmRole==='o'?'HJ':S.vmRole==='c'?'CO':'BTN'; let a=vmOptsA(); if(!a.includes(S.vmA)) S.vmA=S.vmRole==='o'?a[0]:a[a.length-1]; let b=vmOptsB(); if(!b.includes(S.vmB)) S.vmB=S.vmRole==='d'?b[b.length-1]:b[0]; }
+function renderVc4Ctl(){ const ch=(k,v,l,on)=>`<button class="chip" data-k="${k}" data-v="${v}" aria-pressed="${on}">${l}</button>`;
+  $('vc4Ctl').innerHTML='<span class="label">Sei</span>'+ch('role','o','Raiser',S.vcRole==='o')+ch('role','t','3-bettor',S.vcRole==='t')+
+    '<span class="label">Cold 4-bet</span>'+ch('kind','r','A size',S.vcK==='r')+ch('kind','j','All-in',S.vcK==='j')+
+    '<span class="label">'+(S.vcRole==='o'?'3-bet da':'Raiser')+'</span>'+vcOpts().map(p=>ch('x',p,p,S.vcX===p)).join(''); }
+function renderVsq2Ctl(){ const ch=(k,v,l,on)=>`<button class="chip" data-k="${k}" data-v="${v}" aria-pressed="${on}">${l}</button>`;
+  const la=S.vmRole==='o'?'1° call':'Raiser', lb=S.vmRole==='d'?'1° call':'2° call';
+  $('vsq2Ctl').innerHTML='<span class="label">Sei</span>'+ch('role','o','Raiser',S.vmRole==='o')+ch('role','c','1° caller',S.vmRole==='c')+ch('role','d','2° caller',S.vmRole==='d')+
+    '<span class="label">Squeeze</span>'+ch('kind','r','A size',S.vmK==='r')+ch('kind','j','All-in',S.vmK==='j')+
+    '<span class="label">'+la+'</span>'+vmOptsA().map(p=>ch('a',p,p,S.vmA===p)).join('')+
+    '<span class="label">'+lb+'</span>'+vmOptsB().map(p=>ch('b',p,p,S.vmB===p)).join(''); }
+$('vc4Ctl').addEventListener('click',e=>{ const b=e.target.closest('.chip'); if(!b) return; const {k,v}=b.dataset; if(k==='role'){ S.vcRole=v; S.vcX=null; } else if(k==='kind') S.vcK=v; else S.vcX=v; fixVc4(); resetPin(); renderAll(); });
+$('vsq2Ctl').addEventListener('click',e=>{ const b=e.target.closest('.chip'); if(!b) return; const {k,v}=b.dataset; if(k==='role'){ S.vmRole=v; S.vmA=null; S.vmB=null; } else if(k==='kind') S.vmK=v; else if(k==='a'){ S.vmA=v; S.vmB=null; } else S.vmB=v; fixVsq2(); resetPin(); renderAll(); });
+function sq2Openers(){ return POS.slice(0,Math.max(0,POS.indexOf(S.hero)-2)); }
+function sq2Callers(){ return POS.slice(POS.indexOf(S.sqOpen)+1,POS.indexOf(S.hero)-1); }
+function fixSq2(){ const l=sq2Openers(); if(!l.includes(S.sqOpen)) S.sqOpen=l[l.length-1]; const c=sq2Callers(); if(!c.includes(S.mc1)) S.mc1=c[c.length-1]; }
+$('sq2Ctl').addEventListener('click',e=>{ const b=e.target.closest('.chip'); if(!b) return; S.mc1=b.dataset.v; resetPin(); renderAll(); });
+$('c4Ctl').addEventListener('click',e=>{ const b=e.target.closest('.chip'); if(!b) return; S.cK=b.dataset.v; resetPin(); renderAll(); });
 $('sqjCtl').addEventListener('click',e=>{ const b=e.target.closest('.chip'); if(!b) return; const {k,v}=b.dataset; if(k==='role') S.jRole=v; else if(k==='f') S.jF=v; else S.jKind=v; resetPin(); renderAll(); });
 $('m-vsq').addEventListener('click',()=>setMode('vsq'));
 S.vRole='o'; S.vKind='r'; S.vBy='BB';
@@ -1077,35 +1193,42 @@ function renderVsqCtl(){ const ch=(k,v,l,on)=>`<button class="chip" data-k="${k}
 $('vsqCtl').addEventListener('click',e=>{ const b=e.target.closest('.chip'); if(!b) return; const {k,v}=b.dataset; if(k==='role') S.vRole=v; else if(k==='kind') S.vKind=v; else S.vBy=v; fixVsq(); resetPin(); renderAll(); });
 function sqOpeners(){ return POS.slice(0,Math.max(0,POS.indexOf(S.hero)-1)); }
 function fixSqOpen(){ const l=sqOpeners(); if(!l.includes(S.sqOpen)) S.sqOpen=l[l.length-1]; }
-$('sqOpenChips').addEventListener('click',e=>{const b=e.target.closest('.chip'); if(!b) return; S.sqOpen=b.dataset.p; resetPin(); renderAll();});
+$('sqOpenChips').addEventListener('click',e=>{const b=e.target.closest('.chip'); if(!b) return; S.sqOpen=b.dataset.p; if(S.mode==='sq2') fixSq2(); resetPin(); renderAll();});
 function renderHero(){
   if(S.mode==='vsq') renderVsqCtl();
+  if(S.mode==='vc4') renderVc4Ctl();
+  if(S.mode==='vsq2') renderVsq2Ctl();
   if(S.mode==='sqj'){ const ch=(k,v,l,on)=>`<button class="chip" data-k="${k}" data-v="${v}" aria-pressed="${on}">${l}</button>`, hasR2=Object.keys(S.spots).some(id=>/r2\.[A-Zp0-9]+[jr]_/.test(id));
     $('sqjCtl').innerHTML='<span class="label">Azione</span>'+ch('f','j','All-in',S.jF!=='r')+ch('f','r','4-bet',S.jF==='r')+'<span class="label">Di</span>'+ch('role','o','Raiser',S.jRole==='o')+ch('role','c','Caller',S.jRole==='c')+(hasR2?'<span class="label">Squeeze</span>'+ch('kind','r','A size',S.jKind==='r')+ch('kind','r2','Size grande',S.jKind==='r2'):''); }
-  if(S.mode==='sq'||S.mode==='sqj') $('sqOpenChips').innerHTML='<span class="label">Apre</span>'+sqOpeners().map(p=>`<button class="chip" data-p="${p}" aria-pressed="${S.sqOpen===p}">${p}</button>`).join('');
+  if(S.mode==='c4'){ const ch=(v,l)=>`<button class="chip" data-v="${v}" aria-pressed="${(S.cK||'r')===v}">${l}</button>`, hasR2=Object.keys(S.spots).some(id=>/^ln_\d+_[A-Zp0-9]+r\.[A-Zp0-9]+r2_/.test(id));
+    $('c4Ctl').innerHTML='<span class="label">3-bet</span>'+ch('r','A size')+(hasR2?ch('r2','Size grande'):'')+ch('j','All-in'); }
+  if(S.mode==='sq2') $('sq2Ctl').innerHTML='<span class="label">1° call</span>'+sq2Callers().map(p=>`<button class="chip" data-v="${p}" aria-pressed="${S.mc1===p}">${p}</button>`).join('');
+  if(S.mode==='sq'||S.mode==='sqj'||S.mode==='c4'||S.mode==='sq2') $('sqOpenChips').innerHTML='<span class="label">Apre</span>'+(S.mode==='sq2'?sq2Openers():sqOpeners()).map(p=>`<button class="chip" data-p="${p}" aria-pressed="${S.sqOpen===p}">${p}</button>`).join('');
   $('heroChips').innerHTML='<span class="label">La tua posizione</span>'+heroList(S.mode).map(p=>`<button class="chip" data-p="${p}" aria-pressed="${S.hero===p}">${p}</button>`).join('');
 }
-$('heroChips').addEventListener('click',e=>{const b=e.target.closest('.chip'); if(!b) return; S.hero=b.dataset.p; if(S.mode==='sq'||S.mode==='sqj') fixSqOpen(); if(S.mode==='vsq') fixVsq(); resetPin(); renderAll();});
+$('heroChips').addEventListener('click',e=>{const b=e.target.closest('.chip'); if(!b) return; S.hero=b.dataset.p; if(S.mode==='sq'||S.mode==='sqj'||S.mode==='c4') fixSqOpen(); if(S.mode==='sq2') fixSq2(); if(S.mode==='vc4') fixVc4(); if(S.mode==='vsq2') fixVsq2(); if(S.mode==='vsq') fixVsq(); resetPin(); renderAll();});
 function renderAll(){ renderHero(); renderMap(); renderViewer(); }
 
 /* ---------- view switch ---------- */
 S.view='range';
-const VIEW_HASH={train:'#allenamento',nav:'#navigatore',eq:'#equity',x:'#exploit'};
-function viewFromHash(){ return location.hash==='#allenamento'?'train':location.hash==='#navigatore'?'nav':location.hash==='#equity'?'eq':location.hash==='#exploit'?'x':'range'; }
+const VIEW_HASH={train:'#allenamento',nav:'#navigatore',eq:'#equity',x:'#exploit',icm:'#icm'};
+function viewFromHash(){ return location.hash==='#icm'?'icm':location.hash==='#allenamento'?'train':location.hash==='#navigatore'?'nav':location.hash==='#equity'?'eq':location.hash==='#exploit'?'x':'range'; }
 function setView(v){
-  S.view=v; $('v-range').setAttribute('aria-pressed',v==='range'); $('v-train').setAttribute('aria-pressed',v==='train'); $('v-nav').setAttribute('aria-pressed',v==='nav'); $('v-eq').setAttribute('aria-pressed',v==='eq'); $('v-x').setAttribute('aria-pressed',v==='x');
-  $('rangeControls').hidden=v!=='range'; $('rangeDesk').hidden=v!=='range'; $('train').hidden=v!=='train'; $('nav').hidden=v!=='nav'; $('eqv').hidden=v!=='eq'; $('xv').hidden=v!=='x';
+  S.view=v; $('v-range').setAttribute('aria-pressed',v==='range'); $('v-train').setAttribute('aria-pressed',v==='train'); $('v-nav').setAttribute('aria-pressed',v==='nav'); $('v-eq').setAttribute('aria-pressed',v==='eq'); $('v-x').setAttribute('aria-pressed',v==='x'); $('v-icm').setAttribute('aria-pressed',v==='icm');
+  $('rangeControls').hidden=v!=='range'; $('rangeDesk').hidden=v!=='range'; $('train').hidden=v!=='train'; $('nav').hidden=v!=='nav'; $('eqv').hidden=v!=='eq'; $('xv').hidden=v!=='x'; $('icmv').hidden=v!=='icm';
   try{ history.replaceState(null,'',VIEW_HASH[v]||location.pathname+location.search); }catch{}
   if(v==='train'){ renderTrainFilters(); if(!T.cur) nextQ(); }
   if(v==='nav') renderNav();
   if(v==='eq') renderEqPlayers();
   if(v==='x') renderX();
+  if(v==='icm') renderIcm();
 }
 $('v-range').addEventListener('click',()=>setView('range'));
 $('v-train').addEventListener('click',()=>setView('train'));
 $('v-nav').addEventListener('click',()=>setView('nav'));
 $('v-eq').addEventListener('click',()=>setView('eq'));
 $('v-x').addEventListener('click',()=>setView('x'));
+$('v-icm').addEventListener('click',()=>setView('icm'));
 window.addEventListener('hashchange',()=>setView(viewFromHash()));
 
 /* ---------- training ---------- */
@@ -1141,15 +1264,15 @@ function borderline(sp){
 }
 /* selection of ranges for the quiz: key = mode|stack|hero */
 function selKey(sp){ return `${spotKind(sp)}|${sp.stack}|${sp.hero}`; }
-function tCols(){ if(T.type==='all') return TMODES; if(T.type==='bvb') return ['SB','BB']; if(T.type==='sq'||T.type==='sqj') return POS.slice(2); if(T.type==='vsq') return POS.slice(0,7); return T.type==='open'||T.type==='v3'||T.type==='v3j'?POS.slice(0,-1):POS.slice(1); }
-const TMODES=['open','vs','vsj','v3','v3j','v4','v4j','bvb','sq','vsq','sqj'];
+function tCols(){ if(T.type==='all') return TMODES; if(T.type==='bvb') return ['SB','BB']; if(T.type==='sq'||T.type==='sqj'||T.type==='c4') return POS.slice(2); if(T.type==='sq2') return POS.slice(3); if(T.type==='vsq'||T.type==='vc4'||T.type==='vsq2') return POS.slice(0,7); return T.type==='open'||T.type==='v3'||T.type==='v3j'?POS.slice(0,-1):POS.slice(1); }
+const TMODES=['open','vs','vsj','v3','v3j','v4','v4j','bvb','sq','vsq','sqj','c4','sq2','vc4','vsq2'];
 /* "Tutto": every spot type mixed in one random quiz; the grid becomes stack × spot type */
-const TNAME={open:'Open',vs:'Vs open',vsj:'Vs open all-in',v3:'Vs 3-bet',v3j:'Vs 3-bet all-in',v4:'Vs 4-bet',v4j:'Vs 4-bet all-in',bvb:'BvB',sq:'Squeeze',vsq:'Vs squeeze',sqj:'Squeeze vs 4-bet / all-in'};
+const TNAME={open:'Open',vs:'Vs open',vsj:'Vs open all-in',v3:'Vs 3-bet',v3j:'Vs 3-bet all-in',v4:'Vs 4-bet',v4j:'Vs 4-bet all-in',bvb:'BvB',sq:'Squeeze',vsq:'Vs squeeze',sqj:'Squeeze vs 4-bet / all-in',c4:'Cold 4-bet',sq2:'Multiway',vc4:'Vs cold 4-bet',vsq2:'Vs squeeze multiway'};
 const LS_SEL='rangebook.trainsel.v1';
-function selectAll(types=TMODES){ for(const st of STACKS) for(const t of types) (t==='bvb'?['SB','BB']:(t==='sq'||t==='sqj')?POS.slice(2):t==='vsq'?POS.slice(0,7):t==='open'||t==='v3'||t==='v3j'?POS.slice(0,-1):POS.slice(1)).forEach(p=>T.sel.add(`${t}|${st}|${p}`)); }
+function selectAll(types=TMODES){ for(const st of STACKS) for(const t of types) (t==='bvb'?['SB','BB']:(t==='sq'||t==='sqj'||t==='c4')?POS.slice(2):t==='sq2'?POS.slice(3):(t==='vsq'||t==='vc4'||t==='vsq2')?POS.slice(0,7):t==='open'||t==='v3'||t==='v3j'?POS.slice(0,-1):POS.slice(1)).forEach(p=>T.sel.add(`${t}|${st}|${p}`)); }
 selectAll(); for(const st of STACKS) TMODES.forEach(t=>T.sel.add(`all|${st}|${t}`));
 (function loadSel(){ try{ const d=JSON.parse(localStorage.getItem(LS_SEL)||'null'); if(!d) return;
-  if(Array.isArray(d.sel)){ T.sel=new Set(d.sel); ['vsj','v3','v4','v3j','v4j','bvb','sq','vsq','sqj'].forEach(t=>{ if(![...T.sel].some(x=>x.startsWith(t+'|'))) selectAll([t]); }); if(![...T.sel].some(x=>x.startsWith('all|'))) for(const st of STACKS) TMODES.forEach(t=>T.sel.add(`all|${st}|${t}`)); } if(d.qmode) T.qmode=d.qmode; if(d.type) T.type=d.type; if(d.single) T.single=d.single; T.split=!!d.split; }catch{} })();
+  if(Array.isArray(d.sel)){ T.sel=new Set(d.sel); ['vsj','v3','v4','v3j','v4j','bvb','sq','vsq','sqj','c4','sq2','vc4','vsq2'].forEach(t=>{ if(![...T.sel].some(x=>x.startsWith(t+'|'))) selectAll([t]); }); if(![...T.sel].some(x=>x.startsWith('all|'))) for(const st of STACKS) TMODES.forEach(t=>T.sel.add(`all|${st}|${t}`)); } if(d.qmode) T.qmode=d.qmode; if(d.type) T.type=d.type; if(d.single) T.single=d.single; T.split=!!d.split; }catch{} })();
 function saveSel(){ try{ localStorage.setItem(LS_SEL,JSON.stringify({sel:[...T.sel],qmode:T.qmode,type:T.type,single:T.single,split:T.split})); }catch{} }
 /* per-spot cache (kind, % played, borderline hands): computed once, cleared when a range is edited or reloaded */
 const TC={m:new WeakMap()};
@@ -1202,7 +1325,7 @@ function filtersChanged(){ T.review=T.review.filter(r=>passes(S.spots[r.id])); r
 $('tSplit').addEventListener('change',e=>{ T.split=e.target.checked; T.review=[]; T.cur=null; filtersChanged(); });
 $('t-open').addEventListener('click',()=>{ if(T.type!=='open'){ T.type='open'; T.review=[]; filtersChanged(); } });
 $('t-vs').addEventListener('click',()=>{ if(T.type!=='vs'){ T.type='vs'; T.review=[]; filtersChanged(); } });
-['vsj','v3','v4','v3j','v4j','bvb','sq','vsq','sqj'].forEach(t=>$('t-'+t).addEventListener('click',()=>{ if(T.type!==t){ T.type=t; T.review=[]; filtersChanged(); } }));
+['vsj','v3','v4','v3j','v4j','bvb','sq','vsq','sqj','c4','sq2','vc4','vsq2'].forEach(t=>$('t-'+t).addEventListener('click',()=>{ if(T.type!==t){ T.type=t; T.review=[]; filtersChanged(); } }));
 $('t-all').addEventListener('click',()=>{ if(T.type!=='all'){ T.prevType=T.type; T.type='all'; T.review=[]; filtersChanged(); } });
 /* leaving "all types": back to the type used before */
 function leaveAll(){ if(T.type!=='all') return false; T.type=T.prevType&&T.prevType!=='all'?T.prevType:'open'; T.review=[]; return true; }
@@ -1262,7 +1385,7 @@ function showEmpty(){
   const loaded=Object.keys(S.spots).length>0;
   $('tEmpty').hidden=false;
   $('tEmpty').textContent=!loaded?'Caricamento dei range…':
-    (T.type==='all'?'Nessun range selezionato: apri “Scegli i range del quiz” e accendi almeno una casella.':T.type!=='open'?`Non ci sono ancora range ${T.type==='vs'?'vs open':T.type==='vsj'?'vs open all-in':T.type==='bvb'?'blind vs blind':T.type==='sq'?'squeeze':T.type==='vsq'?'vs squeeze':T.type==='sqj'?'squeeze vs 4-bet / all-in':T.type==='v3'?'vs 3-bet':T.type==='v3j'?'vs 3-bet all-in':T.type==='v4j'?'vs 4-bet all-in':'vs 4-bet'} caricati per questi filtri. Quando li aggiungi compariranno qui.`:'Nessuno spot corrisponde ai filtri. Seleziona almeno uno stack e una posizione.');
+    (T.type==='all'?'Nessun range selezionato: apri “Scegli i range del quiz” e accendi almeno una casella.':T.type!=='open'?`Non ci sono ancora range ${T.type==='vs'?'vs open':T.type==='vsj'?'vs open all-in':T.type==='bvb'?'blind vs blind':T.type==='sq'?'squeeze':T.type==='vsq'?'vs squeeze':T.type==='sqj'?'squeeze vs 4-bet / all-in':T.type==='c4'?'cold 4-bet':T.type==='sq2'?'multiway':T.type==='vc4'?'vs cold 4-bet':T.type==='vsq2'?'vs squeeze multiway':T.type==='v3'?'vs 3-bet':T.type==='v3j'?'vs 3-bet all-in':T.type==='v4j'?'vs 4-bet all-in':'vs 4-bet'} caricati per questi filtri. Quando li aggiungi compariranno qui.`:'Nessuno spot corrisponde ai filtri. Seleziona almeno uno stack e una posizione.');
 }
 function openSizeOf(stack,pos){ return openSize(stack,pos); }
 function openSize(stack,pos){ const o=S.spots[`open_${stack}_${PC(pos)}`]; return (o&&o.size)||2; }
@@ -1270,7 +1393,7 @@ function answersFor(sp){
   const kd=spotKind(sp), J=`All-in ${sp.stack}`;
   if(kd==='v3j') return [['.','Fold'],['c',`Call ${fmtSize(sp.stack-openSize(sp.stack,sp.hero))}`]];
   if(kd==='v4j'||kd==='vsj') return [['.','Fold'],['c','Call']];
-  if(kd==='bvb'||kd==='sq'||kd==='vsq'||kd==='sqj'){ const L=sp.lab||{}, chk=L.c==='Check'; return [...(chk?[]:[['.','Fold']]),...'cbrj'.split('').filter(a=>L[a]).map(a=>[a,L[a]])].sort((x,y)=>'.crbj'.indexOf(x[0])-'.crbj'.indexOf(y[0])); }
+  if(kd==='bvb'||kd==='c4'||kd==='sq2'||kd==='vc4'||kd==='vsq2'||kd==='sq'||kd==='vsq'||kd==='sqj'){ const L=sp.lab||{}, chk=L.c==='Check'; return [...(chk?[]:[['.','Fold']]),...'cbrj'.split('').filter(a=>L[a]).map(a=>[a,L[a]])].sort((x,y)=>'.crbj'.indexOf(x[0])-'.crbj'.indexOf(y[0])); }
   if(kd!=='open'){ const vl=spotVillain(sp); return [['.','Fold'],['c',kd==='vs'?`Call ${fmtSize(openSize(sp.stack,vl))}`:'Call'],['r',actLabel(kd,'r')],['j',J]]; }
   const R=lbl(sp,'open','r'); return sp.hero==='SB'?[['.','Fold'],['l','Limp'],['r',R],['j',J]]:[['.','Fold'],['r',R],['j',J]];
 }
@@ -1282,7 +1405,7 @@ function seqFor(sp){
   const oN=noteSz(sp,/apre a (\d+(?:\.\d+)?)bb/), t3=noteSz(sp,/fa 3-bet a? ?(\d+(?:\.\d+)?)bb/), t4=noteSz(sp,/fa 4-bet (\d+(?:\.\d+)?)bb/);
   const openSize=(stk,pos)=>oN||openSizeOf(stk,pos);
   const F=(a,b)=>{ for(let i=a;i<b;i++) out.push({p:i,a:'f'}); };
-  if(sp.seq&&(kd==='bvb'||kd==='sq'||kd==='vsq'||kd==='sqj')){ let cur=0; for(const e of sp.seq){ if(e.p>=cur) F(cur,e.p); out.push({...e}); cur=Math.max(cur,e.p+1); } if(h>=cur) F(cur,h); return out; }
+  if(sp.seq&&(kd==='bvb'||kd==='c4'||kd==='sq2'||kd==='vc4'||kd==='vsq2'||kd==='sq'||kd==='vsq'||kd==='sqj')){ let cur=0; for(const e of sp.seq){ if(e.p>=cur) F(cur,e.p); out.push({...e}); cur=Math.max(cur,e.p+1); } if(h>=cur) F(cur,h); return out; }
   if(kd==='open') F(0,h);
   else if(kd==='vs'){ F(0,v); out.push({p:v,a:'r',amt:openSize(st,vl)}); F(v+1,h); }
   else if(kd==='bvb'){ F(0,6); for(const e of (sp.seq||[])) out.push({...e}); }
@@ -1336,6 +1459,10 @@ function renderQ(){
     : kd==='vs'? `${vl} apre, gli altri foldano. Tocca a te in ${sp.hero}.`
     : kd==='vsq'? `${sp.sit||spotSit('vsq',sp.hero,vl,sp.stack,sp.line)}. Tocca a te.`
     : kd==='sqj'? `${sp.sit||spotSit('sqj',sp.hero,vl,sp.stack,sp.line)}. Tocca a te.`
+    : kd==='sq2'? `${sp.sit||spotSit('sq2',sp.hero,vl,sp.stack,sp.line)}. Tocca a te.`
+    : kd==='c4'? `${sp.sit||spotSit('c4',sp.hero,vl,sp.stack,sp.line)}. Tocca a te.`
+    : kd==='vc4'? `${sp.sit||spotSit('vc4',sp.hero,vl,sp.stack,sp.line)}. Tocca a te.`
+    : kd==='vsq2'? `${sp.sit||spotSit('vsq2',sp.hero,vl,sp.stack,sp.line)}. Tocca a te.`
     : kd==='sq'? `${sp.sit||spotSit('sq',sp.hero,vl,sp.stack,sp.line)}. Tocca a te.`
     : kd==='bvb'? `${sp.sit||spotSit('bvb',sp.hero,vl,sp.stack,sp.line)}. Tocca a te.`
     : kd==='vsj'? `${vl} va all-in, gli altri foldano. Tocca a te in ${sp.hero}.`
@@ -1603,6 +1730,8 @@ function navCard(n,kind,shownKey){
 }
 function renderNav(){
   if(S.view!=='nav') return;
+  navFmtUi();
+  if(N.fmt==='icm') return renderNavIcm();
   const w=navWalk(), shown=navShown(w);
   $('nStacks').innerHTML=STACKS.map(st=>{ const n=Object.values(S.spots).some(sp=>sp.stack===st&&!sp.example&&playedPct(sp)>0);
     return `<button class="gchip${st===N.stack?' on':''}${n?'':' dim'}" data-st="${st}" aria-pressed="${st===N.stack}">${st}<small>bb</small></button>`; }).join('');
@@ -1649,6 +1778,7 @@ function renderNavImport(n){
   $('nImpKey').textContent=n.key;
 }
 function renderNavHand(){
+  if(N.fmt==='icm') return renderNavIcmHand();
   const w=navWalk(), shown=navShown(w), sp=shown?S.spots[shown.key]:null, i=N.hover;
   [...$('nMatrix').children].forEach((c,k)=>c.classList.toggle('hot',k===i));
   if(i==null||!shown){ $('nHand').innerHTML='<p class="ghint">Passa sopra una mano per vedere le frequenze di ogni azione. Clicca un’azione nella barra in alto o nei riquadri per andare avanti nella linea.</p>'; return; }
@@ -1667,12 +1797,13 @@ function navDo(kind,k,a){
 }
 $('nStacks').addEventListener('click',e=>{ const b=e.target.closest('[data-st]'); if(!b) return; N.stack=+b.dataset.st; saveNav(); renderNav(); });
 $('nBar').addEventListener('click',e=>{
+  if(N.fmt==='icm'){ const b=e.target.closest('[data-ipa]'); if(b){ NI.pa=b.dataset.ipa; NI.view=null; saveIcm(); renderNav(); } return; }
   const o=e.target.closest('.gopt'); if(o){ navDo(o.dataset.kind,+o.dataset.k,o.dataset.a); return; }
   const hd=e.target.closest('.ghead[data-kind]'); if(hd&&hd.dataset.kind!=='cur') navDo(hd.dataset.kind,+hd.dataset.k,null);
 });
-$('nBoxes').addEventListener('click',e=>{ const b=e.target.closest('.gbox.can'); if(!b) return; navDo('cur',0,b.dataset.a); });
-$('nBack').addEventListener('click',()=>{ const a=N.ev.slice(); a.pop(); while(a.length&&a[a.length-1].a==='f') a.pop(); N.ev=a; N.view=null; saveNav(); renderNav(); });
-$('nReset').addEventListener('click',()=>{ N.ev=[]; N.view=null; saveNav(); renderNav(); });
+$('nBoxes').addEventListener('click',e=>{ const b=e.target.closest('.gbox.can'); if(!b) return; if(N.fmt==='icm'){ NI.pa=b.dataset.ipa; NI.view=null; saveIcm(); renderNav(); return; } navDo('cur',0,b.dataset.a); });
+$('nBack').addEventListener('click',()=>{ if(N.fmt==='icm'){ const t=NI.pa?NI.pa.split('-'):[]; t.pop(); while(t.length&&t[t.length-1]==='F') t.pop(); NI.pa=t.join('-'); NI.view=null; saveIcm(); renderNav(); return; } const a=N.ev.slice(); a.pop(); while(a.length&&a[a.length-1].a==='f') a.pop(); N.ev=a; N.view=null; saveNav(); renderNav(); });
+$('nReset').addEventListener('click',()=>{ if(N.fmt==='icm'){ NI.pa=''; NI.view=null; saveIcm(); renderNav(); return; } N.ev=[]; N.view=null; saveNav(); renderNav(); });
 function navKind(n){ if(!n) return null; if(n.mode!=='line') return n.mode; const fake={mode:'line',line:n.line,hero:n.pos}; return spotKind(fake); }
 $('nOpen').addEventListener('click',()=>{ const n=navShown(navWalk()), kd=navKind(n); if(!kd) return;
   const vl=kd==='open'?null:kd==='vs'?n.villain:spotVillain({mode:'line',line:n.line,hero:n.pos});
@@ -1699,6 +1830,176 @@ document.addEventListener('keydown',e=>{
   if(e.target.closest&&e.target.closest('input,textarea,select')) return;
   if(e.key==='Backspace'||e.key==='ArrowLeft'){ e.preventDefault(); $('nBack').click(); }
 });
+
+
+/* ---------- ICM: solutions with different stacks per seat (GTO Wizard MTT ICM 8-max, 1000 players) ----------
+   Data: doc icm_index -> phases and situations; docs icm_<phase>_<id>_<part> -> nodes keyed by the action path
+   (GTO Wizard codes: F fold, C call, X check, R<x> raise to x bb, allin flagged), node = [pos, acts, rng, rpw, st]. */
+const ICMORD=['PCT50','PCT25','BUBBLE152PT','PCT10','PCT5','T3','T2','FT'];
+const ICMPH={PCT50:'50% rimasti',PCT25:'25% rimasti',BUBBLE152PT:'Vicino a bubble',PCT10:'10% rimasti',PCT5:'5% rimasti',T3:'3 tavoli',T2:'2 tavoli',FT:'Tavolo finale'};
+const ICMX={index:null,data:{},sig:''};
+const NI={ph:'PCT50',sid:null,pa:'',view:null,hover:null,mode:'open',vs:0};
+N.fmt='chip';
+(function(){ try{ const d=JSON.parse(localStorage.getItem('rangebook.icm.v1')||'null'); if(d){ if(ICMORD.includes(d.ph)) NI.ph=d.ph; if(d.sid!=null) NI.sid=d.sid; if(typeof d.pa==='string') NI.pa=d.pa; if(d.fmt==='icm') N.fmt='icm'; if(d.mode==='vs') NI.mode='vs'; if(Number.isInteger(d.vs)) NI.vs=d.vs; } }catch{} })();
+function saveIcm(){ try{ localStorage.setItem('rangebook.icm.v1',JSON.stringify({ph:NI.ph,sid:NI.sid,pa:NI.pa,fmt:N.fmt,mode:NI.mode,vs:NI.vs})); }catch{} }
+function icmIngest(snap){ icmIngestList(snap.docs.map(d=>[d.id,d.data()])); }
+function icmIngestList(list){
+  let idx=null; const data={}; let sig='';
+  list.forEach(([id,v])=>{ if(!v) return;
+    if(id==='icm_index'&&v.phases){ idx=v; sig+='i'+(v.updatedAt||0); return; }
+    if(v.icm&&v.nodes&&v.ph!=null&&v.sid!=null){ const P=data[v.ph]=data[v.ph]||{}; const T=P[v.sid]=P[v.sid]||{nodes:{},parts:new Set(),n:v.parts||1};
+      T.parts.add(v.part||0); Object.assign(T.nodes,v.nodes); sig+=id+(v.updatedAt||0); } });
+  if(sig===ICMX.sig) return; ICMX.sig=sig; ICMX.index=idx; ICMX.data=data;
+}
+function icmPhases(){ const P=ICMX.index&&ICMX.index.phases||{}; return ICMORD.filter(k=>P[k]); }
+function icmSits(ph){ const P=ICMX.index&&ICMX.index.phases&&ICMX.index.phases[ph]; if(!P) return [];
+  return P.sits.map(([id,st,avg])=>({id,stacks:String(st).split(',').map(Number),avg})); }
+function icmCur(){ const sits=icmSits(NI.ph); let s=sits.find(x=>x.id===NI.sid); if(!s&&sits.length){ s=sits.find(x=>icmHas(NI.ph,x.id))||sits[0]; NI.sid=s.id; } if(s&&!icmHas(NI.ph,s.id)&&typeof window.icmFetch==='function') window.icmFetch(NI.ph,s.id); return s||null; }
+function icmHas(ph,id){ const T=ICMX.data[ph]&&ICMX.data[ph][id]; return !!(T&&Object.keys(T.nodes).length); }
+function icmCount(ph,id){ const T=ICMX.data[ph]&&ICMX.data[ph][id]; return T?Object.keys(T.nodes).length:0; }
+function icmNode(pa){ const T=ICMX.data[NI.ph]&&ICMX.data[NI.ph][NI.sid]; const r=T&&T.nodes[pa]; if(!r) return null;
+  if(!r._p){ const [pos,acts,rng,rpw,st]=r; const A=acts.map(a=>({code:a[0],type:a[1],allin:!!a[2],size:+a[3],freq:+a[4]}));
+    const rs=A.filter(a=>a.type==='RAISE'&&!a.allin).sort((x,y)=>x.size-y.size);
+    A.forEach(a=>{ a.cls=a.type==='FOLD'?'f':(a.type==='CALL'||a.type==='CHECK')?'c':a.allin?'j':(rs.indexOf(a)===0?'r':'b');
+      a.lab=a.type==='FOLD'?'Fold':a.type==='CHECK'?'Check':a.type==='CALL'?'Call':(a.allin?'Allin ':'Raise ')+fmtStack(a.size); });
+    const w=new Array(169).fill(100); if(rng!=='1') for(let i=0;i<169;i++){ const c=rng[i]; w[i]=c==='1'?100:c==='0'?0:((rpw||{})[handName(i)]||0); }
+    const F=Array.from({length:169},()=>new Array(A.length).fill(0)); const idx={}; for(let i=0;i<169;i++) idx[handName(i)]=i;
+    (st||'').split(' ').forEach(t=>{ if(!t) return; const [h,v]=t.split('='); const i=idx[h]; if(i==null) return; v.split('+').forEach(x=>{ const [k,f]=x.split(':'); F[i][+k]=+f; }); });
+    for(let i=0;i<169;i++){ const fi=A.findIndex(a=>a.type==='FOLD'); if(fi>=0){ let s=0; F[i].forEach((v,k)=>{ if(k!==fi) s+=v; }); F[i][fi]=Math.max(0,100-s); } }
+    r._p={pos,A,w,F}; }
+  return r._p; }
+/* betting state from the action path (stacks include the 0.125 ante) */
+function icmState(stacks,pa){ const n=8, S=stacks.map(x=>x), put=Array(n).fill(0); put[6]=Math.min(.5,S[6]); put[7]=Math.min(1,S[7]);
+  const fold=Array(n).fill(false), allin=Array(n).fill(false); let bet=1, toAct=new Set([0,1,2,3,4,5,6,7]), last=-1;
+  const nextOf=i=>{ for(let k=1;k<=n;k++){ const j=(i+k)%n; if(toAct.has(j)) return j; } return -1; };
+  const acts=pa?pa.split('-'):[];
+  for(const a of acts){ const i=last<0?0:nextOf(last); if(i<0) break;
+    if(a==='F'){ fold[i]=true; toAct.delete(i); }
+    else if(a==='C'||a==='X'){ put[i]=Math.min(bet,S[i]); if(put[i]>=S[i]-1e-9) allin[i]=true; toAct.delete(i); }
+    else if(a[0]==='R'){ const to=a==='RAI'?S[i]:Math.min(parseFloat(a.slice(1)),S[i]); put[i]=to; if(to>=S[i]-1e-9) allin[i]=true;
+      if(to>bet){ bet=to; toAct=new Set([...Array(n).keys()].filter(j=>j!==i&&!fold[j]&&!allin[j])); } else toAct.delete(i); }
+    last=i; }
+  const alive=[...Array(n).keys()].filter(j=>!fold[j]);
+  const term=alive.length<=1||toAct.size===0;
+  return {term,actor:term?-1:(last<0?0:nextOf(last)),alive,put,behind:S.map((x,i)=>Math.max(0,x-put[i]))};
+}
+function icmPath(pa,code){ return pa?pa+'-'+code:code; }
+function icmWalk(){ const sit=icmCur(); if(!sit) return null;
+  const tok=NI.pa?NI.pa.split('-'):[]; const past=[]; let pre='';
+  for(let k=0;k<tok.length;k++){ const nd=icmNode(pre); if(!nd) break; const a=nd.A.find(x=>x.code===tok[k]); if(!a) break;
+    past.push({pa:pre,nd,sel:a.code,k}); pre=icmPath(pre,tok[k]); }
+  if(pre!==NI.pa){ NI.pa=pre; }
+  const st=icmState(sit.stacks,pre); const cur=st.term?null:icmNode(pre); let fut=[], end=null, miss=false;
+  if(cur){ let q=pre; for(let g=0;g<8;g++){ q=icmPath(q,'F'); if(icmState(sit.stacks,q).term) break; const nd=icmNode(q); if(!nd) break; fut.push({pa:q,nd,folds:g+1}); } }
+  else if(st.term){ const al=st.alive.map(i=>POS[i]); end= al.length===1? `${al[0]} vince il piatto.` : `Fine del preflop: vanno al flop ${al.join(', ')}.`; }
+  else { miss=true; end='Questo spot non è stato scaricato: nella soluzione la linea che porta qui è giocata meno dello 0,5% delle volte.'; }
+  return {sit,past,cur:cur?{pa:pre,nd:cur,k:past.length}:null,fut,end,miss,state:st};
+}
+function icmBg(nd,i){ const segs=nd.A.map((a,k)=>[a.cls,nd.F[i][k]]).filter(x=>x[1]>0);
+  const ord='jbrcf'; segs.sort((x,y)=>ord.indexOf(x[0])-ord.indexOf(y[0]));
+  if(!segs.length) return 'var(--g-f)'; if(segs.length===1) return `var(${NVAR[segs[0][0]]})`;
+  const st=[]; let x=0; for(const [c,v] of segs){ st.push(`var(${NVAR[c]}) ${x}% ${x+v}%`); x+=v; } return `linear-gradient(to right,${st.join(',')})`; }
+function icmStackTxt(sit,i,pa){ const st=icmState(sit.stacks,pa||''); return fmtStack(st.behind[i]); }
+function navFmtUi(){ const icm=N.fmt==='icm';
+  [...$('nFmt').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===N.fmt));
+  $('nStacks').hidden=icm; $('nIcmCtl').hidden=!icm; $('nOpen').hidden=icm; $('nImp').hidden=icm||$('nImp').hidden; }
+$('nFmt').addEventListener('click',e=>{ const b=e.target.closest('[data-f]'); if(!b) return; N.fmt=b.dataset.f; saveIcm(); if(N.fmt==='chip') $('nImp').hidden=false; renderNav(); });
+function icmCtlHtml(){ const phs=icmPhases(); const sit=icmCur(); const sits=icmSits(NI.ph);
+  return `<div class="iphs">${phs.map(k=>`<button class="gchip${k===NI.ph?' on':''}" data-iph="${k}">${ICMPH[k]}</button>`).join('')}</div>`+
+    (sits.length?`<select id="nIcmSit" aria-label="Situazione">${sits.map(x=>`<option value="${x.id}"${sit&&x.id===sit.id?' selected':''}>${icmHas(NI.ph,x.id)?'●':'○'} Medio ${x.avg} · ${x.stacks.join(' / ')}</option>`).join('')}</select>`:''); }
+$('nIcmCtl').addEventListener('click',e=>{ const b=e.target.closest('[data-iph]'); if(!b) return; NI.ph=b.dataset.iph; NI.pa=''; NI.view=null; icmKeepSit(); saveIcm(); renderNav(); });
+$('nIcmCtl').addEventListener('change',e=>{ if(e.target.id!=='nIcmSit') return; NI.sid=+e.target.value; NI.pa=''; NI.view=null; saveIcm(); renderNav(); });
+/* switching phase keeps the same stack configuration when that phase has it */
+function icmKeepSit(){ const prev=Object.values(ICMX.index&&ICMX.index.phases||{}).flatMap(p=>p.sits).find(s=>s[0]===NI.sid);
+  const sits=icmSits(NI.ph); const m=prev&&sits.find(x=>x.stacks.join(',')===String(prev[1])); NI.sid=m?m.id:(sits[0]&&sits[0].id); }
+function icmCard(sit,item,kind,shown){ const nd=item.nd, i=POS.indexOf(nd.pos);
+  let cls='gcol '+kind; if(shown&&shown.pa===item.pa) cls+=' shown';
+  const opts=nd.A.filter(a=>a.freq>0||a.code===item.sel||a.type==='FOLD').map(a=>`<button class="gopt o-${a.cls}${item.sel===a.code?' sel':''}" data-ipa="${icmPath(item.pa,a.code)}">${a.lab}<small style="float:right;color:var(--g-muted);margin-left:6px">${a.freq.toFixed(a.freq<10?1:0)}%</small></button>`).join('');
+  return `<div class="${cls}"><button class="ghead" data-ipa="${item.pa}" aria-label="Vai al range di ${nd.pos}"><b>${nd.pos}</b><span>${icmStackTxt(sit,i,item.pa)}</span></button><div class="gopts">${opts}</div></div>`; }
+function renderNavIcm(){
+  $('nIcmCtl').innerHTML=icmCtlHtml();
+  const w=icmWalk(); const cells=$('nMatrix').children;
+  if(!w){ $('nBar').innerHTML=''; $('nTitle').textContent='ICM'; $('nSub').textContent='Nessuna soluzione ICM caricata per ora.'; $('nBoxes').innerHTML=''; $('nStrip').style.background=''; $('nNote').hidden=true; $('nLine').textContent=''; $('nMatrix').classList.add('nodata'); $('nBack').disabled=true; $('nReset').disabled=true; renderNavIcmHand(); return; }
+  const all=[...w.past,...(w.cur?[w.cur]:[])];
+  const shown=(NI.view!=null&&all[NI.view])||w.cur||w.past[w.past.length-1]||null;
+  let h=w.past.map(x=>icmCard(w.sit,x,'past',shown)).join('');
+  if(w.cur) h+=icmCard(w.sit,w.cur,'cur',shown);
+  h+=w.fut.map(x=>icmCard(w.sit,x,'future',shown)).join('');
+  if(w.end) h+=`<div class="gcol gendc"><div class="ghead"><b>Fine</b></div><div class="gopts"><span class="gnone">${w.end}</span></div></div>`;
+  if(!icmHas(NI.ph,w.sit.id)) h=`<div class="gcol gendc" style="flex-basis:100%"><div class="ghead"><b>In arrivo</b></div><div class="gopts"><span class="gnone">I range di questa situazione non sono ancora stati caricati.</span></div></div>`;
+  $('nBar').innerHTML=h;
+  const cc=$('nBar').querySelector('.gcol.cur')||$('nBar').querySelector('.gcol.shown'); if(cc) cc.scrollIntoView({block:'nearest',inline:'nearest'});
+  const nd=shown&&shown.nd; $('nMatrix').classList.toggle('nodata',!nd);
+  for(let i=0;i<169;i++){ let bg=''; if(nd){ const wt=nd.w[i]; bg=icmBg(nd,i);
+      if(wt===0) bg='var(--g-empty)'; else if(wt<99.5) bg=`linear-gradient(var(--g-empty),var(--g-empty)) 0 0/100% ${Math.round(100-Math.max(wt,6))}% no-repeat,${bg.startsWith('var(')?`linear-gradient(${bg},${bg})`:bg}`;
+      cells[i].classList.toggle('out',wt===0); } else cells[i].classList.remove('out');
+    if(cells[i].style.background!==bg) cells[i].style.background=bg; }
+  const lineTxt=k=>w.past.slice(0,k).filter(x=>x.sel!=='F').map(x=>{ const a=x.nd.A.find(y=>y.code===x.sel); return `<b>${x.nd.pos}</b> ${a?a.lab:x.sel}`; }).join(' · ');
+  if(nd){ const i=POS.indexOf(nd.pos);
+    $('nTitle').innerHTML=`${nd.pos}<span>${icmStackTxt(w.sit,i,shown.pa)}bb · ${ICMPH[NI.ph]}</span>`;
+    const lt=lineTxt(shown.k!=null?shown.k:w.past.length); $('nSub').innerHTML= lt||(nd.pos==='UTG'?'Primo a parlare.':`Foldano tutti fino a ${nd.pos}.`);
+    let den=0; for(let j=0;j<169;j++) den+=combos(j)*nd.w[j]/100;
+    const can=w.cur&&shown.pa===w.cur.pa;
+    $('nBoxes').innerHTML=nd.A.map(a=>{ const cb=den*a.freq/100;
+      return `<button class="gbox o-${a.cls}${can?' can':''}${shown.sel===a.code?' sel':''}" data-ipa="${icmPath(shown.pa,a.code)}" ${can?'':'tabindex="-1"'}><b>${a.lab}</b><div><strong>${a.freq.toFixed(1)}%</strong><small>${Math.round(cb*10)/10}<br>combo</small></div></button>`; }).join('');
+    let x=0; $('nStrip').style.background='linear-gradient(to right,'+nd.A.filter(a=>a.freq>0).sort((p,q)=>'jbrcf'.indexOf(p.cls)-'jbrcf'.indexOf(q.cls)).map(a=>{ const s=`var(${NVAR[a.cls]}) ${x}% ${x+a.freq}%`; x+=a.freq; return s; }).join(',')+')';
+  } else { $('nTitle').innerHTML=`${ICMPH[NI.ph]}<span>Medio ${w.sit.avg}bb</span>`; $('nSub').textContent=''; $('nBoxes').innerHTML=''; $('nStrip').style.background=''; }
+  const notes=[]; if(w.end&&(!shown||shown===w.past[w.past.length-1])) notes.push(w.end);
+  $('nNote').hidden=!notes.length; $('nNote').className='gnote'+(w.miss?' warn':''); $('nNote').textContent=notes.join(' ');
+  const stk=w.sit.stacks.map((v,i)=>`${POS[i]} ${fmtStack(v)}`).join(' · ');
+  const lt=lineTxt(w.past.length); $('nLine').innerHTML=(lt?'Linea: '+lt+'<br>':'')+`Stack: ${stk}`;
+  $('nBack').disabled=!NI.pa; $('nReset').disabled=!NI.pa;
+  renderNavIcmHand();
+}
+function renderNavIcmHand(){ const w=icmWalk(); const all=w?[...w.past,...(w.cur?[w.cur]:[])]:[];
+  const shown=w&&((NI.view!=null&&all[NI.view])||w.cur||w.past[w.past.length-1]); const nd=shown&&shown.nd, i=N.hover;
+  [...$('nMatrix').children].forEach((c,k)=>c.classList.toggle('hot',k===i));
+  if(i==null||!nd){ $('nHand').innerHTML='<p class="ghint">Passa sopra una mano per vedere le frequenze di ogni azione. Clicca un’azione nella barra in alto o nei riquadri per andare avanti nella linea.</p>'; return; }
+  if(nd.w[i]===0){ $('nHand').innerHTML=`<h4>${handName(i)}<span>fuori dal range</span></h4><p class="ghint">Con questa mano non arrivi a questo spot.</p>`; return; }
+  $('nHand').innerHTML=`<h4>${handName(i)}<span>${combos(i)} combo${nd.w[i]<99.5?' · '+Math.round(nd.w[i])+'% nel range':''}</span></h4>`+nd.A.map((a,k)=>{ const v=nd.F[i][k];
+    return `<div class="grow"><span>${a.lab}</span><i><em style="width:${v}%;background:var(${NVAR[a.cls]})"></em></i><span>${v}%</span></div>`; }).join(''); }
+
+/* ---------- ICM section ---------- */
+function icmMini(nd){ let h=''; for(let i=0;i<169;i++){ const wt=nd.w[i]; h+= wt===0?'<i class="out"></i>':`<i style="background:${icmBg(nd,i)}"></i>`; } return `<div class="imini">${h}</div>`; }
+function icmOpenCode(nd){ const r=nd.A.filter(a=>a.type==='RAISE'&&a.freq>0).sort((x,y)=>(x.allin-y.allin)||(y.freq-x.freq)); return r[0]||null; }
+function renderIcm(){ if(S.view!=='icm') return;
+  const phs=icmPhases();
+  if(!phs.length){ $('iPh').innerHTML=''; $('iSit').innerHTML=''; $('iOv').innerHTML=''; $('iNote').textContent='Le soluzioni ICM non sono ancora state caricate.'; return; }
+  if(!phs.includes(NI.ph)) NI.ph=phs[0];
+  $('iPh').innerHTML=phs.map(k=>{ const sits=icmSits(k), got=sits.filter(x=>icmHas(k,x.id)).length;
+    return `<button class="gchip${k===NI.ph?' on':''}${got?'':' dim'}" data-iph="${k}">${ICMPH[k]}<small>${got}/${sits.length}</small></button>`; }).join('');
+  const sits=icmSits(NI.ph), cur=icmCur();
+  $('iSit').innerHTML=`<thead><tr><th style="text-align:left">Dati</th><th>Medio</th>${POS.map(p=>`<th>${p}</th>`).join('')}</tr></thead><tbody>`+
+    sits.map(x=>{ const n=icmCount(NI.ph,x.id); return `<tr data-sid="${x.id}"${cur&&x.id===cur.id?' class="on"':''}><td class="st">${n?`<b>●</b> ${n} spot`:'in arrivo'}</td><td>${x.avg}</td>${x.stacks.map(v=>`<td class="${v>=x.avg*1.5?'big':v<=x.avg*.5?'small':''}">${fmtStack(v)}</td>`).join('')}</tr>`; }).join('')+'</tbody>';
+  [...$('iMode').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===NI.mode));
+  const has=cur&&icmHas(NI.ph,cur.id); let cards=[];
+  if(cur&&has){
+    if(NI.mode==='open'){
+      for(let p=0;p<7;p++){ const pa=Array(p).fill('F').join('-'); const nd=icmNode(pa);
+        if(!nd){ cards.push(`<div class="icard none"><header><b>${POS[p]}</b><span>${fmtStack(cur.stacks[p])}bb</span></header><footer>non raggiunto</footer></div>`); continue; }
+        const open=nd.A.filter(a=>a.type!=='FOLD').reduce((s,a)=>s+a.freq,0), j=nd.A.filter(a=>a.allin).reduce((s,a)=>s+a.freq,0);
+        cards.push(`<button class="icard" data-ipa="${pa}"><header><b>${POS[p]}</b><span>${icmStackTxt(cur,p,pa)}bb</span></header>${icmMini(nd)}<footer><span>gioca ${open.toFixed(1)}%</span><span>${j>0?'all-in '+j.toFixed(1)+'%':''}</span></footer></button>`); }
+      $('iVs').hidden=true;
+    } else {
+      const ops=[]; for(let p=0;p<7;p++){ const nd=icmNode(Array(p).fill('F').join('-')); const oc=nd&&icmOpenCode(nd); if(oc) ops.push([p,oc]); }
+      if(!ops.find(o=>o[0]===NI.vs)&&ops.length) NI.vs=ops[0][0];
+      $('iVs').hidden=!ops.length; $('iVs').innerHTML=ops.map(([p,oc])=>`<button class="gchip${p===NI.vs?' on':''}" data-ivs="${p}">${POS[p]} <small>${oc.lab}</small></button>`).join('');
+      const o=ops.find(x=>x[0]===NI.vs);
+      if(o){ const base=icmPath(Array(o[0]).fill('F').join('-'),o[1].code);
+        for(let q=o[0]+1;q<8;q++){ const pa=base+'-'+Array(q-o[0]-1).fill('F').join('-'); const p2=pa.endsWith('-')?pa.slice(0,-1):pa; const nd=icmNode(p2);
+          if(!nd){ cards.push(`<div class="icard none"><header><b>${POS[q]}</b><span>${fmtStack(cur.stacks[q])}bb</span></header><footer>non scaricato</footer></div>`); continue; }
+          const play=nd.A.filter(a=>a.type!=='FOLD').map(a=>`${a.lab.split(' ')[0]} ${a.freq.toFixed(1)}%`).join(' · ');
+          cards.push(`<button class="icard" data-ipa="${p2}"><header><b>${POS[q]}</b><span>${icmStackTxt(cur,q,p2)}bb</span></header>${icmMini(nd)}<footer><span>${play}</span></footer></button>`); } }
+    }
+  } else $('iVs').hidden=true;
+  $('iOv').innerHTML=cards.join('');
+  $('iNote').textContent= !cur?'': has?'Clicca un range per aprirlo nel Navigatore e seguire tutta la linea (3-bet, 4-bet, multiway).':'I range di questa situazione non sono ancora stati caricati: la raccolta procede una fase alla volta.';
+}
+$('iPh').addEventListener('click',e=>{ const b=e.target.closest('[data-iph]'); if(!b) return; NI.ph=b.dataset.iph; NI.pa=''; icmKeepSit(); saveIcm(); renderIcm(); });
+$('iSit').addEventListener('click',e=>{ const r=e.target.closest('tr[data-sid]'); if(!r) return; NI.sid=+r.dataset.sid; NI.pa=''; saveIcm(); renderIcm(); });
+$('iMode').addEventListener('click',e=>{ const b=e.target.closest('[data-m]'); if(!b) return; NI.mode=b.dataset.m; saveIcm(); renderIcm(); });
+$('iVs').addEventListener('click',e=>{ const b=e.target.closest('[data-ivs]'); if(!b) return; NI.vs=+b.dataset.ivs; saveIcm(); renderIcm(); });
+$('iOv').addEventListener('click',e=>{ const b=e.target.closest('.icard[data-ipa]'); if(!b) return; NI.pa=b.dataset.ipa; NI.view=null; N.fmt='icm'; saveIcm(); setView('nav'); });
 
 /* ---------- equity calculator ---------- */
 const EQCOL=['#e04b45','#4f87c7','#3fa862','#c9921a'];
@@ -2064,17 +2365,23 @@ const IDB={p:null,
 };
 /* copia locale cifrata AES-GCM con una chiave non esportabile che resta sul dispositivo */
 async function cacheKey(){ let k=await IDB.get('ck'); if(!k){ k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']); await IDB.set('ck',k); } return k; }
-let syncMeta={uid:null,lastTs:null}; let cacheT=null;
+let syncMeta={uid:null,lastTs:null}; let cacheT=null; let ICMROWS={};
+function isIcmRow(v){ return !!(v&&(v.icm||v.icmIndex)); }
+const ICMGOT=new Set();
+/* the nodes of an ICM situation are downloaded only when you open it */
+window.icmFetch=async(ph,sid)=>{ const k=ph+'_'+sid; if(ICMGOT.has(k)||!HAS_CLOUD||!auth) return; ICMGOT.add(k);
+  try{ const rows=await api('ranges?select=id,data,deleted&id=like.'+encodeURIComponent('icm_'+k+'_*')); let n=0; for(const r of rows){ if(!r.deleted&&isIcmRow(r.data)){ ICMROWS[r.id]=r.data; n++; } } if(n){ icmRefresh(); cacheSave(); } }catch(e){ ICMGOT.delete(k); } };
+function icmRefresh(){ icmIngestList(Object.entries(ICMROWS)); if(S.view==='icm') renderIcm(); if(S.view==='nav') renderNav(); }
 function cacheSave(){ clearTimeout(cacheT); cacheT=setTimeout(cacheWrite,400); }
 async function cacheWrite(){
   try{ const k=await cacheKey(), iv=crypto.getRandomValues(new Uint8Array(12));
-    const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify({syncMeta,spots:S.spots})));
+    const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify({syncMeta,spots:S.spots,icm:ICMROWS})));
     await IDB.set('cache',{iv,ct}); }catch(e){ console.warn('cache',e); }
 }
 async function cacheRead(){
   try{ const c=await IDB.get('cache'); if(!c) return false; const k=await cacheKey();
     const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:c.iv},k,c.ct); const d=JSON.parse(new TextDecoder().decode(pt));
-    syncMeta=d.syncMeta||syncMeta; const next={}; for(const [id,v] of Object.entries(d.spots||{})) if(validSpot(v)) next[id]=cleanSpot(v); S.spots=next; return true;
+    syncMeta=d.syncMeta||syncMeta; ICMROWS=d.icm&&typeof d.icm==='object'?d.icm:{}; icmIngestList(Object.entries(ICMROWS)); const next={}; for(const [id,v] of Object.entries(d.spots||{})) if(validSpot(v)) next[id]=cleanSpot(v); S.spots=next; return true;
   }catch(e){ console.warn('cache',e); return false; }
 }
 
@@ -2147,20 +2454,21 @@ async function pull(full){
   setStatus('Sincronizzazione…','warn');
   try{
     const since=full?null:syncMeta.lastTs; let off=0, maxTs=full?null:syncMeta.lastTs, n=0, any=false;
-    const next=full?{}:{...S.spots};
+    const next=full?{}:{...S.spots}; const icmNext=full?{}:{...ICMROWS};
     for(;;){
-      let q='ranges?select=id,data,deleted,updated_at&order=updated_at.asc,id.asc&limit=1000&offset='+off;
+      let q='ranges?select=id,data,deleted,updated_at&order=updated_at.asc,id.asc&limit=1000&offset='+off+'&or=(id.eq.icm_index,id.not.like.icm_*)';
       if(since) q+='&updated_at=gte.'+encodeURIComponent(since);
       const rows=await api(q);
       for(const r of rows){
         if(!maxTs||r.updated_at>maxTs) maxTs=r.updated_at; any=true;
+        if(isIcmRow(r.data)||r.id.startsWith('icm_')){ if(r.deleted||!isIcmRow(r.data)) delete icmNext[r.id]; else icmNext[r.id]=r.data; continue; }
         if(pending.has(r.id)) continue;
         if(r.deleted||!validSpot(r.data)) delete next[r.id]; else { next[r.id]=cleanSpot(r.data); n++; }
       }
       if(rows.length<1000) break; off+=1000; if(full) setStatus('Scarico i range… '+off,'warn');
     }
     if(full) for(const id of pending) if(S.spots[id]) next[id]=S.spots[id];
-    S.spots=next; syncMeta={uid:auth.user.id,lastTs:maxTs};
+    S.spots=next; ICMROWS=icmNext; icmRefresh(); syncMeta={uid:auth.user.id,lastTs:maxTs};
     TC.m=new WeakMap(); CIDX=null;
     renderMap(); if(!painting) renderViewer(); trainDataChanged(); cacheSave();
     setStatus(pending.size?'Modifiche in attesa di invio…':'Sincronizzato','');
@@ -2202,20 +2510,22 @@ function showLogin(){
   });
   const sk=o.querySelector('#rbSkip'); if(sk) sk.addEventListener('click',closeOverlay);
 }
-function showImport(){
-  const o=overlay(`<h2>Importa i range</h2><p>L’archivio online è vuoto. Scegli il file <b>ranges_export.json</b> che ti ho preparato: i range vengono caricati nel tuo database Supabase (serve solo la prima volta).</p>
+function showImport(empty=true){
+  if(!auth){ showLogin(); return; }
+  const o=overlay(`<h2>Importa i range</h2><p>${empty?'L’archivio online è vuoto. Scegli il file <b>ranges_export.json</b> che ti ho preparato: i range vengono caricati nel tuo database Supabase.':'Scegli un file .json di range preparato da Claude. I range con lo stesso nome vengono aggiornati, quelli nuovi aggiunti; nessun range viene cancellato.'}</p>
     <input type="file" id="rbFile" accept=".json,application/json">
     <div class="rbbar"><i id="rbBar"></i></div><div class="rbmsg" id="rbMsg"></div>
-    <button class="btn" id="rbSkip">Più tardi</button>`);
+    <button class="btn" id="rbSkip">${empty?'Più tardi':'Annulla'}</button>`);
   o.querySelector('#rbSkip').addEventListener('click',closeOverlay);
   o.querySelector('#rbFile').addEventListener('change',async e=>{
     const f=e.target.files[0]; if(!f) return; const m=$('rbMsg'); m.style.color='var(--muted)'; m.textContent='Lettura del file…';
     try{
       const d=JSON.parse(await f.text()); const uid=auth.user.id;
-      const rows=Object.entries(d).filter(([id,v])=>validSpot(v)).map(([id,v])=>({user_id:uid,id,deleted:false,data:v}));
+      const src=d&&d.ranges&&typeof d.ranges==='object'?d.ranges:d;
+      const rows=Object.entries(src).filter(([id,v])=>validSpot(v)).map(([id,v])=>({user_id:uid,id,deleted:false,data:v}));
       if(!rows.length) throw new Error('Nel file non ci sono range validi.');
       await upsertRows(rows,(a,b)=>{ $('rbBar').style.width=(a/b*100)+'%'; m.textContent='Caricati '+a+' di '+b+' range…'; });
-      m.textContent='Fatto: '+rows.length+' range caricati.'; syncMeta.lastTs=null; setTimeout(()=>{ closeOverlay(); pull(true); },700);
+      m.textContent='Fatto: '+rows.length+' range caricati.'; setTimeout(()=>{ closeOverlay(); pull(empty); },700);
     }catch(err){ m.style.color='var(--bad)'; m.textContent='Importazione non riuscita: '+err.message; }
   });
 }
@@ -2223,6 +2533,9 @@ function acctBtn(){
   let b=$('rbAcct'); if(!HAS_CLOUD) return;
   if(!b){ b=document.createElement('button'); b.id='rbAcct'; b.className='rbacct'; $('status').after(b); }
   b.textContent=auth?'Esci':'Accedi';
+  let ib=$('rbImp');
+  if(!ib){ ib=document.createElement('button'); ib.id='rbImp'; ib.className='rbacct'; ib.textContent='Importa range'; ib.onclick=()=>showImport(false); b.before(ib); }
+  ib.hidden=!auth;
   b.onclick=async ()=>{
     if(!auth){ showLogin(); return; }
     if(pending.size&&!confirm('Ci sono modifiche non ancora sincronizzate: uscendo restano solo su questo dispositivo. Uscire comunque?')) return;
