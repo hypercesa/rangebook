@@ -605,6 +605,7 @@ table.isit{border-collapse:collapse;width:100%;font-family:var(--mono);font-size
           <button id="t-sq2" aria-pressed="false">Multiway</button>
           <button id="t-vc4" aria-pressed="false">Vs cold 4-bet</button>
           <button id="t-vsq2" aria-pressed="false">Vs squeeze multiway</button>
+          <button id="t-icm" aria-pressed="false">ICM casuale</button>
         </div>
         <label class="hint" style="display:inline-flex;gap:6px;align-items:center;margin-left:6px"><input type="checkbox" id="tSplit"> Includi il confine raise / all-in</label>
         <span class="pool" id="tPool"></span>
@@ -1294,7 +1295,8 @@ function cellSpots(stack,hero){ if(!CIDX) CIDX=cellIndex(); return {length:CIDX.
 function cellKey(stack,hero){ return `${T.type}|${stack}|${hero}`; }
 
 function renderTrainFilters(){
-  [...TMODES,'all'].forEach(x=>$('t-'+x).setAttribute('aria-pressed',T.type===x));
+  [...TMODES,'all','icm'].forEach(x=>$('t-'+x).setAttribute('aria-pressed',T.type===x));
+  if(T.type==='icm'){ $('tm-rand').setAttribute('aria-pressed',false); $('tm-single').setAttribute('aria-pressed',false); $('tSplit').checked=T.split; icmTrainFilters(); return; }
   if(T.type==='all') T.qmode='rand';
   $('tm-rand').setAttribute('aria-pressed',T.qmode==='rand'&&T.type!=='all'); $('tm-single').setAttribute('aria-pressed',T.qmode==='single'&&T.type!=='all');
   $('tSplit').checked=T.split;
@@ -1321,14 +1323,14 @@ function renderTrainFilters(){
   $('tSelSum').textContent=sps.length?`· ${sps.length} accesi`:'· nessuno acceso';
   saveSel();
 }
-function filtersChanged(){ T.review=T.review.filter(r=>passes(S.spots[r.id])); renderTrainFilters(); if(!T.cur||!passes(S.spots[T.cur.id])||T.answered) nextQ(); }
+function filtersChanged(){ T.review=T.review.filter(r=>r.icm?T.type==='icm':passes(S.spots[r.id])); renderTrainFilters(); if(!T.cur||(T.cur.icm?T.type!=='icm':(T.type==='icm'||!passes(S.spots[T.cur.id])))||T.answered) nextQ(); }
 $('tSplit').addEventListener('change',e=>{ T.split=e.target.checked; T.review=[]; T.cur=null; filtersChanged(); });
 $('t-open').addEventListener('click',()=>{ if(T.type!=='open'){ T.type='open'; T.review=[]; filtersChanged(); } });
 $('t-vs').addEventListener('click',()=>{ if(T.type!=='vs'){ T.type='vs'; T.review=[]; filtersChanged(); } });
 ['vsj','v3','v4','v3j','v4j','bvb','sq','vsq','sqj','c4','sq2','vc4','vsq2'].forEach(t=>$('t-'+t).addEventListener('click',()=>{ if(T.type!==t){ T.type=t; T.review=[]; filtersChanged(); } }));
 $('t-all').addEventListener('click',()=>{ if(T.type!=='all'){ T.prevType=T.type; T.type='all'; T.review=[]; filtersChanged(); } });
 /* leaving "all types": back to the type used before */
-function leaveAll(){ if(T.type!=='all') return false; T.type=T.prevType&&T.prevType!=='all'?T.prevType:'open'; T.review=[]; return true; }
+function leaveAll(){ if(T.type!=='all'&&T.type!=='icm') return false; T.type=T.prevType&&T.prevType!=='all'?T.prevType:'open'; T.review=[]; return true; }
 $('tm-rand').addEventListener('click',()=>{ const left=leaveAll(); if(T.qmode!=='rand'||left){ T.qmode='rand'; filtersChanged(); } });
 $('tm-single').addEventListener('click',()=>{ const left=leaveAll(); if(T.qmode!=='single'||left){ T.qmode='single';
   const c=T.cur&&S.spots[T.cur.id]; if(c&&spotKind(c)===T.type) T.single={stack:c.stack,hero:c.hero}; filtersChanged(); } });
@@ -1354,6 +1356,7 @@ function dealSuits(i){
   return [[n[0],sh[0]],[n[1],s2]];
 }
 function nextQ(){
+  if(T.type==='icm') return nextQIcm();
   const wasAns=T.answered&&!!T.cur;
   T.asked++;
   let q=null;
@@ -1389,12 +1392,23 @@ function showEmpty(){
 }
 function openSizeOf(stack,pos){ return openSize(stack,pos); }
 function openSize(stack,pos){ const o=S.spots[`open_${stack}_${PC(pos)}`]; return (o&&o.size)||2; }
+/* chips each seat has put in before the hero acts (blinds included); null when a size is unknown */
+function seqBets(sp){ const seq=seqFor(sp), st=sp.stack, bet=[0,0,0,0,0,0,.5,1]; let mx=1;
+  for(const e of seq){ if(e.a==='f') continue; let v;
+    if(e.a==='l') v=1; else if(e.a==='c') v=e.amt||mx; else if(e.a==='j') v=st; else { if(!e.amt) return null; v=e.amt; }
+    bet[e.p]=Math.min(st,v); mx=Math.max(mx,bet[e.p]); } return bet; }
+/* what the hero still has to add to call: only the difference over the chips already in (e.g. BB vs a 2bb open calls 1) */
+function callAmt(sp){ const b=seqBets(sp); if(!b) return null; const h=POS.indexOf(sp.hero), c=Math.min(Math.max(...b),sp.stack)-b[h]; return c>0?c:null; }
+function callLab(sp,base){ const c=callAmt(sp); return c?`${base} ${fmtSize(c)}`:base; }
+/* size of the 3-bet vs an open (from the opener's vs-3-bet spot) and of the 4-bet vs a 3-bet */
+function size3(stack,opener,hero){ const pre=`ln_${stack}_${PC(opener)}r.${PC(hero)}r_`; for(const id in S.spots){ if(!id.startsWith(pre)) continue; const n=noteSz(S.spots[id],/3-bet a? ?(\d+(?:\.\d+)?)bb/); if(n) return n; } return null; }
+function size4(sp){ return noteSz(sp,/4-bet \(non all-in\) è a (\d+(?:\.\d+)?)bb/)||noteSz(sp,/fa 4-bet (\d+(?:\.\d+)?)bb/); }
 function answersFor(sp){
   const kd=spotKind(sp), J=`All-in ${sp.stack}`;
   if(kd==='v3j') return [['.','Fold'],['c',`Call ${fmtSize(sp.stack-openSize(sp.stack,sp.hero))}`]];
-  if(kd==='v4j'||kd==='vsj') return [['.','Fold'],['c','Call']];
-  if(kd==='bvb'||kd==='c4'||kd==='sq2'||kd==='vc4'||kd==='vsq2'||kd==='sq'||kd==='vsq'||kd==='sqj'){ const L=sp.lab||{}, chk=L.c==='Check'; return [...(chk?[]:[['.','Fold']]),...'cbrj'.split('').filter(a=>L[a]).map(a=>[a,L[a]])].sort((x,y)=>'.crbj'.indexOf(x[0])-'.crbj'.indexOf(y[0])); }
-  if(kd!=='open'){ const vl=spotVillain(sp); return [['.','Fold'],['c',kd==='vs'?`Call ${fmtSize(openSize(sp.stack,vl))}`:'Call'],['r',actLabel(kd,'r')],['j',J]]; }
+  if(kd==='v4j'||kd==='vsj') return [['.','Fold'],['c',callLab(sp,'Call')]];
+  if(kd==='bvb'||kd==='c4'||kd==='sq2'||kd==='vc4'||kd==='vsq2'||kd==='sq'||kd==='vsq'||kd==='sqj'){ const L=sp.lab||{}, chk=L.c==='Check'; return [...(chk?[]:[['.','Fold']]),...'cbrj'.split('').filter(a=>L[a]).map(a=>[a,a==='c'&&!chk&&!/\d/.test(L.c)?callLab(sp,L.c):L[a]])].sort((x,y)=>'.crbj'.indexOf(x[0])-'.crbj'.indexOf(y[0])); }
+  if(kd!=='open'){ const vl=spotVillain(sp), rs=kd==='vs'?size3(sp.stack,vl,sp.hero):kd==='v3'?size4(sp):null; return [['.','Fold'],['c',callLab(sp,'Call')],['r',actLabel(kd,'r')+(rs?' '+fmtSize(rs):'')],['j',J]]; }
   const R=lbl(sp,'open','r'); return sp.hero==='SB'?[['.','Fold'],['l','Limp'],['r',R],['j',J]]:[['.','Fold'],['r',R],['j',J]];
 }
 /* the betting sequence before the hero acts: [{p:index, a:'f'|'r'|'3'|'4', amt}] */
@@ -1483,6 +1497,7 @@ function shortF(sp,f){ const mode=sp.mode;
   return keys.map(a=>`${lbl(sp,mode,a)} ${f[a]}%`).join(' · ')+(fold>0?` · Fold ${fold}%`:'');
 }
 function answer(a){
+  if(T.cur&&T.cur.icm) return answerIcm(a);
   if(!T.cur||T.answered) return;
   const q=T.cur, sp0=S.spots[q.id], sp={...sp0,mode:spotKind(sp0)}, f=getF(sp,q.i), F={...f,'.':100-fsum(f)};
   const best=Math.max(...Object.values(F)), v=F[a]||0;
@@ -1523,16 +1538,16 @@ function renderStats(){
   $('sN').textContent=T.n; $('sAcc').textContent=T.n?Math.round(T.score/T.n*100)+'%':'—'; $('sStreak').textContent=T.streak;
   const life=loadLife(); $('sLife').textContent=life.n?`In totale: ${life.n} mani, precisione ${Math.round(life.score/life.n*100)}%.`:'';
   if(T.misses.length){
-    $('tMisses').innerHTML=T.misses.map((m,k)=>{ const sp=S.spots[m.id]; if(!sp) return '';
+    $('tMisses').innerHTML=T.misses.map((m,k)=>{ if(m.icm){ const nd=icmNodeAt(m.ph,m.sid,m.pa); return nd?`<li><button data-k="${k}"><span><b>${handName(m.i)}</b> · ICM ${ICMPH[m.ph]} ${nd.pos}</span><i>${m.grade===1?'mista':'errore'}</i></button></li>`:''; } const sp=S.spots[m.id]; if(!sp) return '';
       const kd=spotKind(sp), where=kd==='open'?`${sp.hero} ${sp.stack}bb`:`${spotTitle(kd,sp.hero,spotVillain(sp),sp.line)} ${sp.stack}bb`;
       return `<li><button data-k="${k}"><span><b>${handName(m.i)}</b> · ${where}</span><i>${m.grade===1?'mista':'errore'}</i></button></li>`; }).join('');
   }
 }
-$('tMisses').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(!b) return; const m=T.misses[+b.dataset.k]; if(!m||!S.spots[m.id]) return;
+$('tMisses').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(!b) return; const m=T.misses[+b.dataset.k]; if(m&&m.icm){ if(!icmNodeAt(m.ph,m.sid,m.pa)) return; T.cur={icm:true,ph:m.ph,sid:m.sid,pa:m.pa,i:m.i,review:true,cards:dealSuits(m.i)}; T.answered=false; renderQIcm(); return; } if(!m||!S.spots[m.id]) return;
   T.cur={id:m.id,i:m.i,review:true,cards:dealSuits(m.i)}; T.answered=false; renderQ(); });
 $('tAnswers').addEventListener('click',e=>{ const b=e.target.closest('.abtn'); if(b) answer(b.dataset.a); });
 $('tNext').addEventListener('click',nextQ);
-$('tOpen').addEventListener('click',()=>{ const sp=S.spots[T.cur.id]; if(!sp) return; openInRange(spotKind(sp),sp.stack,sp.hero,spotVillain(sp)); });
+$('tOpen').addEventListener('click',()=>{ if(T.cur&&T.cur.icm){ icmOpenInNav(T.cur); return; } const sp=S.spots[T.cur.id]; if(!sp) return; openInRange(spotKind(sp),sp.stack,sp.hero,spotVillain(sp)); });
 function openInRange(mode,stack,hero,villain){ if(!mode) return;
   if(mode!=='open') S.hero=hero; S.mode=mode; syncModeButtons();
   S.pinned={mode,stack,hero,villain:villain||null}; S.stackPref=stack; S.hover=null;
@@ -1544,6 +1559,127 @@ document.addEventListener('keydown',e=>{
   else if(T.answered&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); nextQ(); }
 });
 function buildMini(){ let h=''; for(let i=0;i<169;i++){ const r=Math.floor(i/13),c=i%13; h+=`<div class="h${r===c?' pair':''}">${handName(i)}</div>`; } $('tMatrix').innerHTML=h; $('tMatrix').style.visibility='hidden'; $('tVMatrix').innerHTML=h; }
+/* ---------- training on ICM solutions: random situation, random decision point, borderline hand ---------- */
+/* a node of any loaded situation (same parser as the navigator) */
+function icmTrainSits(){ const out=[]; for(const ph of icmPhases()) for(const s of icmSits(ph)) if(icmHas(ph,s.id)) out.push({ph,sit:s}); return out; }
+/* ask the cloud copy (site) for every situation not on this device yet */
+function icmTrainFetchAll(){ if(typeof window.icmFetch!=='function'||ICMT.fetching||ICMT.fetched) return; ICMT.fetching=true; ICMT.fetched=true;
+  (async()=>{ let have=null; try{ if(typeof window.icmList==='function') have=new Set(await window.icmList()); }catch(e){}
+    for(const ph of icmPhases()) for(const s of icmSits(ph)){ if(icmHas(ph,s.id)||(have&&!have.has(ph+'_'+s.id))) continue;
+      try{ await window.icmFetch(ph,s.id); }catch(e){}
+      if(T.type==='icm'&&S.view==='train'){ icmTrainFilters(); if(!T.cur) nextQIcm(); } }
+    ICMT.fetching=false; })(); }
+/* how often a line happens: product of the frequencies of the non-fold actions on the way (folds ignored) */
+function icmReach(ph,sid,pa){ if(!pa) return 1; const t=pa.split('-'); let r=1;
+  for(let k=0;k<t.length;k++){ if(t[k]==='F') continue; const nd=icmNodeAt(ph,sid,t.slice(0,k).join('-')); if(!nd) return 0; const a=nd.A.find(x=>x.code===t[k]); r*=a?a.freq/100:0; } return r; }
+/* decision points worth asking: at least two actions really used; weighted so common lines come up more often */
+const ICMT={nodes:new Map()};
+function icmTrainNodes(ph,sid){ const key=ph+'|'+sid, T0=ICMX.data[ph]&&ICMX.data[ph][sid]; if(!T0) return [];
+  let e=ICMT.nodes.get(key); if(e&&e.n===Object.keys(T0.nodes).length) return e.list;
+  const list=[]; for(const pa of Object.keys(T0.nodes)){ const nd=icmNodeAt(ph,sid,pa); if(!nd) continue;
+    if(nd.A.filter(a=>a.freq>=1).length<2) continue; const r=icmReach(ph,sid,pa); if(r<=0) continue; list.push([pa,Math.sqrt(r)]); }
+  ICMT.nodes.set(key,{n:Object.keys(T0.nodes).length,list}); return list; }
+function icmPick(list){ let s=0; for(const x of list) s+=x[1]; let u=Math.random()*s; for(const x of list){ u-=x[1]; if(u<=0) return x[0]; } return list.length?list[list.length-1][0]:null; }
+/* hand -> {r,b,j,c,l} percentages, the shape the training grid and colours use (fold left out) */
+function icmF(nd,i){ const f={}; nd.A.forEach((a,k)=>{ if(a.cls==='f') return; const v=Math.round(nd.F[i][k]); if(v>0) f[a.cls]=(f[a.cls]||0)+v; }); return f; }
+function icmBorder(nd){ const cat=i=>{ const f=clean(icmF(nd,i)), s=fsum(f); if(s<50) return '.'; return T.split?primary(f):'P'; };
+  const mix=i=>{ const f=clean(icmF(nd,i)), s=fsum(f); if(s>0&&s<=95) return true; return T.split&&Object.keys(f).length>1; };
+  const cats=[]; for(let i=0;i<169;i++) cats[i]=cat(i);
+  const out=[]; for(let i=0;i<169;i++){ if(nd.w[i]===0) continue; if(mix(i)){ out.push(i); continue; }
+    const [li,p]=LINEPOS[i], l=LINES[li]; for(let d=-2;d<=2;d++){ const q=p+d; if(d&&q>=0&&q<l.length&&nd.w[l[q]]!==0&&cats[l[q]]!==cats[i]){ out.push(i); break; } } }
+  return out; }
+/* chips: what each seat has put in, and what the hero must add to call */
+function icmBets(sit,pa){ const st=icmState(sit.stacks,pa), h=st.actor; const mx=Math.max(...st.put); return {st,h,call:h>=0?Math.min(mx-st.put[h],st.behind[h]):0}; }
+function icmAnsLabel(a,b){ if(a.cls==='c'&&a.type==='CALL') return `Call ${fmtStack(b.call)}`; return a.lab; }
+function nextQIcm(){
+  const wasAns=T.answered&&!!T.cur; T.asked++;
+  let q=null; const di=T.review.findIndex(r=>r.icm&&r.due<=T.asked);
+  if(di>=0){ const r=T.review.splice(di,1)[0]; if(icmNodeAt(r.ph,r.sid,r.pa)) q={icm:true,ph:r.ph,sid:r.sid,pa:r.pa,i:r.i,review:true}; }
+  if(!q){ const sits=icmTrainSits();
+    for(let t=0;t<40&&sits.length;t++){ const {ph,sit}=sits[Math.floor(Math.random()*sits.length)]; const pa=icmPick(icmTrainNodes(ph,sit.id)); if(pa==null) continue;
+      const nd=icmNodeAt(ph,sit.id,pa), b=icmBorder(nd); if(!b.length) continue; const i=b[Math.floor(Math.random()*b.length)];
+      if(T.last&&T.last.pa===pa&&T.last.sid===sit.id&&T.last.i===i) continue; q={icm:true,ph,sid:sit.id,pa,i}; break; } }
+  if(!q){ showEmpty(); $('tEmpty').textContent=Object.keys(ICMX.data).length?'Nessuno spot ICM utilizzabile per ora.':'Le soluzioni ICM non sono ancora caricate su questo dispositivo: attendi qualche secondo.'; return; }
+  q.cards=dealSuits(q.i); T.cur=q; T.answered=false; renderQIcm();
+  if(wasAns){ const top=$('tCrumbs').getBoundingClientRect().top, bot=$('tAnswers').getBoundingClientRect().bottom;
+    if(top<0||bot>innerHeight){ const smooth=!matchMedia('(prefers-reduced-motion: reduce)').matches; $('tCrumbs').scrollIntoView({block:'start',behavior:smooth?'smooth':'auto'}); } }
+}
+function icmSitOf(ph,sid){ return icmSits(ph).find(x=>x.id===sid)||null; }
+function renderQIcm(){
+  const q=T.cur, sit=icmSitOf(q.ph,q.sid), nd=icmNodeAt(q.ph,q.sid,q.pa); if(!sit||!nd){ nextQIcm(); return; }
+  const b=icmBets(sit,q.pa), h=POS.indexOf(nd.pos);
+  $('tEmpty').hidden=true; $('tFeedback').hidden=true; $('tNextRow').hidden=true;
+  $('tSpot').innerHTML=`${nd.pos}<span class="bb">${fmtStack(b.st.behind[h]+b.st.put[h])}bb · ${ICMPH[q.ph]}</span>`;
+  /* the line in words: every non-fold action before the hero */
+  const tok=q.pa?q.pa.split('-'):[], acts=[]; let pre='';
+  for(const c of tok){ const n0=icmNodeAt(q.ph,q.sid,pre), a=n0&&n0.A.find(x=>x.code===c); if(a&&a.cls!=='f') acts.push(n0.pos===nd.pos?`tu ${a.type==='CALL'?'chiami':a.allin?'vai all-in':'rilanci a '+fmtStack(a.size)}`:`${n0.pos} ${a.type==='CALL'?'chiama':a.allin?'va all-in':'rilancia a '+fmtStack(a.size)}`); pre=pre?pre+'-'+c:c; }
+  $('tSit').textContent=(acts.length?acts.join(', ')+', gli altri foldano.':(h===0?'Sei il primo a parlare.':'Foldano tutti fino a te.'))+` Medio ${sit.avg}bb. Tocca a te.`;
+  $('tTags').innerHTML=(q.review?'<span class="tag review">Ripasso</span>':'')+'<span class="tag">ICM</span>';
+  $('tTableWrap').hidden=false; renderTableIcm(sit,q.ph,q.sid,q.pa,b);
+  $('tCards').innerHTML=q.cards.map(([r,s])=>`<div class="tc s-${s}" aria-label="${r} ${s}"><span>${r==='T'?'10':r}</span><i>${SUIT[s]}</i></div>`).join('');
+  const ans=nd.A.filter(a=>a.freq>0||a.cls==='f');
+  $('tAnswers').innerHTML=ans.map((a,k)=>`<button class="abtn a-${a.cls}" data-a="${a.code}">${icmAnsLabel(a,b)}<kbd>${k+1}</kbd></button>`).join('');
+  $('tMatrix').style.visibility='hidden'; $('tMiniCap').textContent='La griglia dello spot compare dopo la risposta.'; $('tVWrap').hidden=true; $('tEq').hidden=true;
+}
+function renderTableIcm(sit,ph,sid,pa,b){
+  const st=b.st, h=b.h; let html='';
+  const folded=Array(8).fill(false), agg=Array(8).fill(false); let pre='';
+  for(const c of (pa?pa.split('-'):[])){ const n0=icmNodeAt(ph,sid,pre); if(n0){ const p=POS.indexOf(n0.pos); if(c==='F') folded[p]=true; else if(c[0]==='R') agg[p]=true; } pre=pre?pre+'-'+c:c; }
+  for(let i=0;i<8;i++){ const k=(i-h+8)%8, xy=SLOT[k], me=i===h;
+    html+=`<div class="seat${folded[i]?' out':''}${me?' me':''}${agg[i]&&!me?' agg':''}" style="left:${xy[0]}%;top:${xy[1]}%"><b>${POS[i]}</b><span>${fmtStack(st.behind[i])}</span></div>`;
+    const bp=lerp(xy,CENTER,k===0?.36:.42);
+    if(st.put[i]>0) html+=`<div class="tbet${st.put[i]>1?' big':''}" style="left:${bp[0]}%;top:${bp[1]}%"><i></i>${fmtStack(st.put[i])}</div>`;
+    if(POS[i]==='BTN'){ const d=lerp(xy,CENTER,.24); html+=`<div class="tdealer" style="left:${d[0]+(k<4?4:-4)}%;top:${d[1]+(k>2&&k<6?6:-6)}%">D</div>`; } }
+  $('tSeats').innerHTML=html;
+  const pot=1+st.put.reduce((a,x)=>a+x,0);
+  let ph2=`<small>ICM · ${ICMPH[ph]} · ante 1bb</small><b>${fmtStack(pot)} bb</b>`;
+  T.need=b.call>0?b.call/(pot+b.call)*100:null; if(b.call>0) ph2+=`<em>pot odds ${(b.call/(pot+b.call)*100).toFixed(1)}%</em>`;
+  $('tPot').innerHTML=ph2;
+  pre=''; const cr=[];
+  for(const c of (pa?pa.split('-'):[])){ const n0=icmNodeAt(ph,sid,pre), a=n0&&n0.A.find(x=>x.code===c); if(n0&&a) cr.push(`<span class="crumb"><b>${n0.pos}</b><em class="ca-${a.cls==='f'?'f':a.cls==='c'?'c':a.allin?'j':'r'}">${a.lab}</em></span>`); pre=pre?pre+'-'+c:c; }
+  const nd=icmNodeAt(ph,sid,pa);
+  $('tCrumbs').innerHTML=cr.join('')+`<span class="crumb me"><b>${nd.pos} ${fmtStack(st.behind[h]+st.put[h])}</b><em>Scegli azione</em></span>`;
+}
+function icmShort(nd,i,b){ const parts=nd.A.map((a,k)=>[a,Math.round(nd.F[i][k])]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]);
+  if(parts.length===1) return icmAnsLabel(parts[0][0],b); return parts.map(([a,v])=>`${icmAnsLabel(a,b)} ${v}%`).join(' · '); }
+function answerIcm(code){
+  if(!T.cur||T.answered) return;
+  const q=T.cur, sit=icmSitOf(q.ph,q.sid), nd=icmNodeAt(q.ph,q.sid,q.pa); if(!nd) return;
+  const b=icmBets(sit,q.pa), k=nd.A.findIndex(a=>a.code===code), v=k>=0?nd.F[q.i][k]:0, best=Math.max(...nd.F[q.i]);
+  const grade=v>=best-10?2:(v>=20?1:0);
+  T.answered=true; T.last={pa:q.pa,sid:q.sid,i:q.i}; T.n++; T.score+=grade===2?1:grade===1?.5:0; T.streak=grade===2?T.streak+1:0;
+  const life=loadLife(); life.n++; life.score+=grade===2?1:grade===1?.5:0; saveLife(life);
+  const same=m=>m.icm&&m.ph===q.ph&&m.sid===q.sid&&m.pa===q.pa&&m.i===q.i;
+  if(grade<2){ if(!T.review.some(same)) T.review.push({icm:true,ph:q.ph,sid:q.sid,pa:q.pa,i:q.i,due:T.asked+4});
+    T.misses=[{icm:true,ph:q.ph,sid:q.sid,pa:q.pa,i:q.i,grade},...T.misses.filter(m=>!same(m))].slice(0,10); }
+  else if(q.review) T.misses=T.misses.filter(m=>!same(m));
+  $('tAnswers').querySelectorAll('.abtn').forEach(x=>{ x.disabled=true; if(x.dataset.a===code){ x.classList.add('chosen'); const hc=$('tCrumbs').querySelector('.crumb.me em'); if(hc){ hc.textContent=x.firstChild.textContent; hc.classList.add('done'); } } });
+  const vd=$('tVerdict'); vd.className='verdict '+(grade===2?'ok':grade===1?'mid':'ko');
+  vd.textContent=grade===2?'Giusto':grade===1?'Accettabile, è una mano mista':'Sbagliato';
+  $('tBar').style.background=gradient(icmF(nd,q.i),'vs');
+  $('tDesc').textContent=`${handName(q.i)}: ${icmShort(nd,q.i,b)}`;
+  const [li,p]=LINEPOS[q.i], l=LINES[li]; let rows='';
+  for(let d=-2;d<=2;d++){ const kk=p+d; if(kk<0||kk>=l.length) continue; const j=l[kk];
+    rows+=`<div class="lrow${d===0?' me':''}"><b>${handName(j)}</b><div class="lbar" style="background:${gradient(icmF(nd,j),'vs')}"></div><span class="t">${nd.w[j]===0?'fuori range':icmShort(nd,j,b)}</span></div>`; }
+  $('tLine').innerHTML='<div class="label">Le mani vicine</div>'+rows;
+  $('tFeedback').hidden=false; $('tNextRow').hidden=false;
+  const cells=$('tMatrix').children;
+  for(let i=0;i<169;i++){ paintCell(cells[i],i,icmF(nd,i),'vs',nd.w[i]); cells[i].classList.toggle('target',i===q.i); }
+  $('tMatrix').style.visibility='visible'; $('tVWrap').hidden=true; $('tEq').hidden=true;
+  $('tMiniCap').textContent=`ICM · ${ICMPH[q.ph]} · ${nd.pos} · medio ${sit.avg}bb`;
+  renderStats(); $('tNext').focus({preventScroll:true});
+  if($('tNextRow').getBoundingClientRect().bottom>innerHeight) $('tNextRow').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+function icmTrainFilters(){
+  icmTrainFetchAll();
+  $('tGridWrap').hidden=true; $('tSingle').hidden=true;
+  const sits=icmTrainSits(); let tot=0; for(const ph of icmPhases()) tot+=icmSits(ph).length;
+  $('tPool').textContent=sits.length?`${sits.length} situazioni ICM su ${tot} disponibili · tutte le fasi, a caso`:'Soluzioni ICM non ancora caricate';
+  $('tSelSum').textContent=''; saveSel();
+}
+function icmOpenInNav(q){ N.fmt='icm'; NI.ph=q.ph; NI.sid=q.sid; NI.pa=q.pa; NI.view=null; saveIcm(); setView('nav'); }
+$('t-icm').addEventListener('click',()=>{ if(T.type!=='icm'){ T.prevType=T.type; T.type='icm'; T.review=[]; T.cur=null; icmTrainFetchAll(); filtersChanged(); } });
+
 /* ---------- equity: Monte Carlo of the hero's exact cards vs the villain's range for the previous action ---------- */
 const ER='23456789TJQKA', ES='shdc';
 const cardId=(r,s)=>ER.indexOf(r)*4+ES.indexOf(s);
@@ -1857,8 +1993,11 @@ function icmSits(ph){ const P=ICMX.index&&ICMX.index.phases&&ICMX.index.phases[p
 function icmCur(){ const sits=icmSits(NI.ph); let s=sits.find(x=>x.id===NI.sid); if(!s&&sits.length){ s=sits.find(x=>icmHas(NI.ph,x.id))||sits[0]; NI.sid=s.id; } if(s&&!icmHas(NI.ph,s.id)&&typeof window.icmFetch==='function') window.icmFetch(NI.ph,s.id); return s||null; }
 function icmHas(ph,id){ const T=ICMX.data[ph]&&ICMX.data[ph][id]; return !!(T&&Object.keys(T.nodes).length); }
 function icmCount(ph,id){ const T=ICMX.data[ph]&&ICMX.data[ph][id]; return T?Object.keys(T.nodes).length:0; }
-function icmNode(pa){ const T=ICMX.data[NI.ph]&&ICMX.data[NI.ph][NI.sid]; const r=T&&T.nodes[pa]; if(!r) return null;
-  if(!r._p){ const [pos,acts,rng,rpw,st]=r; const A=acts.map(a=>({code:a[0],type:a[1],allin:!!a[2],size:+a[3],freq:+a[4]}));
+/* parsed nodes are cached in a WeakMap: the database hands out frozen objects, so a property set on them is silently dropped */
+const ICMP=new WeakMap();
+function icmNode(pa){ return icmNodeAt(NI.ph,NI.sid,pa); }
+function icmNodeAt(ph,sid,pa){ const T=ICMX.data[ph]&&ICMX.data[ph][sid]; const r=T&&T.nodes[pa]; if(!r) return null;
+  let p=ICMP.get(r); if(!p){ const [pos,acts,rng,rpw,st]=r; const A=acts.map(a=>({code:a[0],type:a[1],allin:!!a[2],size:+a[3],freq:+a[4]}));
     const rs=A.filter(a=>a.type==='RAISE'&&!a.allin).sort((x,y)=>x.size-y.size);
     A.forEach(a=>{ a.cls=a.type==='FOLD'?'f':(a.type==='CALL'||a.type==='CHECK')?'c':a.allin?'j':(rs.indexOf(a)===0?'r':'b');
       a.lab=a.type==='FOLD'?'Fold':a.type==='CHECK'?'Check':a.type==='CALL'?'Call':(a.allin?'Allin ':'Raise ')+fmtStack(a.size); });
@@ -1866,8 +2005,8 @@ function icmNode(pa){ const T=ICMX.data[NI.ph]&&ICMX.data[NI.ph][NI.sid]; const 
     const F=Array.from({length:169},()=>new Array(A.length).fill(0)); const idx={}; for(let i=0;i<169;i++) idx[handName(i)]=i;
     (st||'').split(' ').forEach(t=>{ if(!t) return; const [h,v]=t.split('='); const i=idx[h]; if(i==null) return; v.split('+').forEach(x=>{ const [k,f]=x.split(':'); F[i][+k]=+f; }); });
     for(let i=0;i<169;i++){ const fi=A.findIndex(a=>a.type==='FOLD'); if(fi>=0){ let s=0; F[i].forEach((v,k)=>{ if(k!==fi) s+=v; }); F[i][fi]=Math.max(0,100-s); } }
-    r._p={pos,A,w,F}; }
-  return r._p; }
+    p={pos,A,w,F}; ICMP.set(r,p); }
+  return p; }
 /* betting state from the action path (stacks include the 0.125 ante) */
 function icmState(stacks,pa){ const n=8, S=stacks.map(x=>x), put=Array(n).fill(0); put[6]=Math.min(.5,S[6]); put[7]=Math.min(1,S[7]);
   const fold=Array(n).fill(false), allin=Array(n).fill(false); let bet=1, toAct=new Set([0,1,2,3,4,5,6,7]), last=-1;
@@ -1892,7 +2031,7 @@ function icmWalk(){ const sit=icmCur(); if(!sit) return null;
   const st=icmState(sit.stacks,pre); const cur=st.term?null:icmNode(pre); let fut=[], end=null, miss=false;
   if(cur){ let q=pre; for(let g=0;g<8;g++){ q=icmPath(q,'F'); if(icmState(sit.stacks,q).term) break; const nd=icmNode(q); if(!nd) break; fut.push({pa:q,nd,folds:g+1}); } }
   else if(st.term){ const al=st.alive.map(i=>POS[i]); end= al.length===1? `${al[0]} vince il piatto.` : `Fine del preflop: vanno al flop ${al.join(', ')}.`; }
-  else { miss=true; end='Questo spot non è stato scaricato: nella soluzione la linea che porta qui è giocata meno dello 0,5% delle volte.'; }
+  else { miss=true; end='Questo spot non è stato scaricato: la linea che porta qui è troppo rara (un’azione sotto l’1%, linea sotto 1 su 10.000) o è un piatto multiway.'; }
   return {sit,past,cur:cur?{pa:pre,nd:cur,k:past.length}:null,fut,end,miss,state:st};
 }
 function icmBg(nd,i){ const segs=nd.A.map((a,k)=>[a.cls,nd.F[i][k]]).filter(x=>x[1]>0);
@@ -2371,6 +2510,8 @@ const ICMGOT=new Set();
 /* the nodes of an ICM situation are downloaded only when you open it */
 window.icmFetch=async(ph,sid)=>{ const k=ph+'_'+sid; if(ICMGOT.has(k)||!HAS_CLOUD||!auth) return; ICMGOT.add(k);
   try{ const rows=await api('ranges?select=id,data,deleted&id=like.'+encodeURIComponent('icm_'+k+'_*')); let n=0; for(const r of rows){ if(!r.deleted&&isIcmRow(r.data)){ ICMROWS[r.id]=r.data; n++; } } if(n){ icmRefresh(); cacheSave(); } }catch(e){ ICMGOT.delete(k); } };
+/* which ICM situations exist online (ids icm_<phase>_<id>_<part>), without downloading them */
+window.icmList=async()=>{ const out=new Set(); if(!HAS_CLOUD||!auth) return []; for(let off=0;;off+=1000){ const rows=await api('ranges?select=id&deleted=is.false&id=like.'+encodeURIComponent('icm_*')+'&order=id.asc&limit=1000&offset='+off); for(const r of rows){ const m=/^icm_([A-Z0-9]+)_(\d+)_\d+$/.exec(r.id); if(m) out.add(m[1]+'_'+m[2]); } if(rows.length<1000) break; } return [...out]; };
 function icmRefresh(){ icmIngestList(Object.entries(ICMROWS)); if(S.view==='icm') renderIcm(); if(S.view==='nav') renderNav(); }
 function cacheSave(){ clearTimeout(cacheT); cacheT=setTimeout(cacheWrite,400); }
 async function cacheWrite(){
@@ -2413,10 +2554,10 @@ async function api(path,opt={}){
   return tx?JSON.parse(tx):null;
 }
 async function upsertRows(rows,onProg){
-  for(let i=0;i<rows.length;i+=200){
-    await api('ranges?on_conflict=user_id,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows.slice(i,i+200))});
-    if(onProg) onProg(Math.min(i+200,rows.length),rows.length);
-  }
+  /* batches of at most 200 rows and about 1 MB, so the big ICM documents go through */
+  let i=0; while(i<rows.length){ let j=i, sz=0; while(j<rows.length&&j-i<200){ const n=JSON.stringify(rows[j]).length; if(j>i&&sz+n>1000000) break; sz+=n; j++; }
+    await api('ranges?on_conflict=user_id,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows.slice(i,j))});
+    i=j; if(onProg) onProg(i,rows.length); }
 }
 
 async function flush(){
@@ -2512,7 +2653,7 @@ function showLogin(){
 }
 function showImport(empty=true){
   if(!auth){ showLogin(); return; }
-  const o=overlay(`<h2>Importa i range</h2><p>${empty?'L’archivio online è vuoto. Scegli il file <b>ranges_export.json</b> che ti ho preparato: i range vengono caricati nel tuo database Supabase.':'Scegli un file .json di range preparato da Claude. I range con lo stesso nome vengono aggiornati, quelli nuovi aggiunti; nessun range viene cancellato.'}</p>
+  const o=overlay(`<h2>Importa i range</h2><p>${empty?'L’archivio online è vuoto. Scegli il file <b>ranges_export.json</b> che ti ho preparato: i range vengono caricati nel tuo database Supabase.':'Scegli un file .json di range preparato da Claude: vanno bene sia i range ChipEV sia le soluzioni ICM. I range con lo stesso nome vengono aggiornati, quelli nuovi aggiunti; nessun range viene cancellato.'}</p>
     <input type="file" id="rbFile" accept=".json,application/json">
     <div class="rbbar"><i id="rbBar"></i></div><div class="rbmsg" id="rbMsg"></div>
     <button class="btn" id="rbSkip">${empty?'Più tardi':'Annulla'}</button>`);
@@ -2522,10 +2663,12 @@ function showImport(empty=true){
     try{
       const d=JSON.parse(await f.text()); const uid=auth.user.id;
       const src=d&&d.ranges&&typeof d.ranges==='object'?d.ranges:d;
-      const rows=Object.entries(src).filter(([id,v])=>validSpot(v)).map(([id,v])=>({user_id:uid,id,deleted:false,data:v}));
+      const rows=Object.entries(src).filter(([id,v])=>validSpot(v)||isIcmRow(v)).map(([id,v])=>({user_id:uid,id,deleted:false,data:v}));
+      const nIcm=rows.filter(r=>isIcmRow(r.data)).length;
       if(!rows.length) throw new Error('Nel file non ci sono range validi.');
       await upsertRows(rows,(a,b)=>{ $('rbBar').style.width=(a/b*100)+'%'; m.textContent='Caricati '+a+' di '+b+' range…'; });
-      m.textContent='Fatto: '+rows.length+' range caricati.'; setTimeout(()=>{ closeOverlay(); pull(empty); },700);
+      rows.forEach(r=>{ if(isIcmRow(r.data)) ICMROWS[r.id]=r.data; }); if(nIcm){ icmRefresh(); cacheSave(); }
+      m.textContent='Fatto: '+(rows.length-nIcm)+' range ChipEV'+(nIcm?' e '+nIcm+' documenti ICM':'')+' caricati.'; setTimeout(()=>{ closeOverlay(); pull(empty); },700);
     }catch(err){ m.style.color='var(--bad)'; m.textContent='Importazione non riuscita: '+err.message; }
   });
 }
