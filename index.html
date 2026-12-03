@@ -317,6 +317,8 @@ details[open] summary{margin-bottom:8px}
 .xquick{gap:6px}
 .xquick .btn{padding:5px 10px}
 .xmat div{font-size:clamp(.42rem,1.6vw,.66rem)}
+.xmat div.close{position:relative;outline:1.5px dashed rgba(255,255,255,.9);outline-offset:-3px}
+.xmat div.close::after{content:'≈';position:absolute;top:0;right:2px;font-size:.85em;line-height:1;color:#fff;opacity:.9}
 .xmat div.sel{outline:2px solid var(--ink);outline-offset:-1px}
 .xleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--muted)}
 .xleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
@@ -718,6 +720,8 @@ table.isit{border-collapse:collapse;width:100%;font-family:var(--mono);font-size
         <div class="xh">Range di 3-bet dell’avversario</div>
         <div class="xslide"><label class="label" for="xPct">Quanto 3-betta</label><input type="range" id="xPct" min="1" max="40" step="0.5"><b id="xPctV"></b><span class="hint">GTO <span id="xGtoV"></span></span></div>
         <div class="row xslide"><label class="label" for="xWide">Se allarga, aggiunge</label><select id="xWide"><option value="mix">value e bluff</option><option value="bluff">soprattutto bluff</option><option value="value">soprattutto value</option></select></div>
+        <div class="row xslide"><label class="label" for="xPay">Dopo il flop</label><select id="xPay"><option value="1">si sposa con l’overpair</option><option value="0.75">paga normale</option><option value="0.45">folda facile</option><option value="0">implied odds non contate</option></select></div>
+        <div class="row xslide"><label class="label" for="xProf">Profilo</label><select id="xProf"></select><input id="xProfName" class="eqin" style="width:9em;padding:4px 8px" placeholder="nome" aria-label="Nome del profilo"><button class="btn" id="xProfSave">Salva</button><button class="btn" id="xProfDel">Elimina</button></div>
         <div class="row xquick"><button class="btn" data-xp="0.5">Metà</button><button class="btn" data-xp="0.75">−25%</button><button class="btn" id="xGto">GTO</button><button class="btn" data-xp="1.5">+50%</button><button class="btn" data-xp="2">Doppio</button></div>
         <div class="eqmat xmat" id="xVM" aria-label="Range di 3-bet: tocca una mano per aggiungerla o toglierla"></div>
         <p class="eqinfo" id="xVInfo"></p>
@@ -727,15 +731,15 @@ table.isit{border-collapse:collapse;width:100%;font-family:var(--mono);font-size
       </div>
       <div class="panel xcol">
         <div class="xhrow"><div class="xh">La tua risposta</div><div class="seg xseg"><button id="xShowX" aria-pressed="true">Exploit</button><button id="xShowG" aria-pressed="false">GTO libreria</button></div></div>
+        <div class="xleg"><span><i style="background:var(--jam)"></i>4-bet all-in</span><span><i style="background:var(--raise)"></i>4-bet</span><span><i style="background:var(--call)"></i>Call</span><span><i style="background:var(--fold)"></i>Fold</span><span>≈ quasi pari: le azioni migliori sono entro 0,3 bb</span></div>
         <div class="eqmat xmat" id="xHM"></div>
-        <div class="xleg"><span><i style="background:var(--jam)"></i>4-bet all-in</span><span><i style="background:var(--raise)"></i>4-bet</span><span><i style="background:var(--call)"></i>Call</span><span><i style="background:var(--fold)"></i>Fold</span></div>
         <div class="xsum" id="xSum"></div>
         <div class="xhand" id="xHandBox"></div>
         <div class="xdiff" id="xDiff"></div>
         <details class="xopt"><summary>Opzioni</summary>
           <div class="row"><label class="label" for="xResp">Al tuo all-in lui</label><select id="xResp"><option value="best">chiama nel modo migliore</option><option value="gto">chiama come il GTO</option></select></div>
           <div class="row"><label class="label" for="xReal">Realizzazione del call</label><input type="range" id="xReal" min="-15" max="15" step="1"><b id="xRealV"></b></div>
-          <p class="hint">La realizzazione è quanta della tua equity porti a casa giocando il postflop dopo il call. Viene tarata su ogni spot in modo che, contro il range di 3-bet GTO, il modello foldi quanto il GTO della libreria; poi cresce con la forza della mano ed è più alta per coppie e suited. Alzala se pensi che l’avversario giochi male dopo il flop, abbassala se gioca bene. <span id="xBase"></span></p>
+          <p class="hint">La realizzazione è quanta della tua equity porti a casa giocando il postflop dopo il call. Viene tarata su ogni spot in modo che, contro il range di 3-bet GTO, il modello foldi quanto il GTO della libreria; poi cresce con la forza della mano ed è più alta per coppie e suited. Alzala se pensi che l’avversario giochi male dopo il flop, abbassala se gioca bene. Le implied odds (set e progetti forti che gli vincono lo stack) si regolano con “Dopo il flop”. <span id="xBase"></span></p>
         </details>
       </div>
     </div>
@@ -1971,8 +1975,8 @@ document.addEventListener('keydown',e=>{
 /* ---------- ICM: solutions with different stacks per seat (GTO Wizard MTT ICM 8-max, 1000 players) ----------
    Data: doc icm_index -> phases and situations; docs icm_<phase>_<id>_<part> -> nodes keyed by the action path
    (GTO Wizard codes: F fold, C call, X check, R<x> raise to x bb, allin flagged), node = [pos, acts, rng, rpw, st]. */
-const ICMORD=['PCT50','PCT25','BUBBLE152PT','PCT10','PCT5','T3','T2','FT'];
-const ICMPH={PCT50:'50% rimasti',PCT25:'25% rimasti',BUBBLE152PT:'Vicino a bubble',PCT10:'10% rimasti',PCT5:'5% rimasti',T3:'3 tavoli',T2:'2 tavoli',FT:'Tavolo finale'};
+const ICMORD=['PCT50','PCT25','BUBBLE180PT','BUBBLE160PT','BUBBLE152PT','PCT10','PCT5','T3','T2','FT'];
+const ICMPH={PCT50:'50% rimasti',PCT25:'25% rimasti',BUBBLE180PT:'18% rimasti',BUBBLE160PT:'16% rimasti',BUBBLE152PT:'Vicino a bubble',PCT10:'10% rimasti',PCT5:'5% rimasti',T3:'3 tavoli',T2:'2 tavoli',FT:'Tavolo finale'};
 const ICMX={index:null,data:{},sig:''};
 const NI={ph:'PCT50',sid:null,pa:'',view:null,hover:null,mode:'open',vs:0};
 N.fmt='chip';
@@ -2275,10 +2279,10 @@ const XRANK=(()=>{ let r=null; return ()=>{ if(r) return r; const E=XE(), sc=[];
   for(let i=0;i<169;i++){ let s=0,w=0; for(let j=0;j<169;j++){ s+=E[i*169+j]*combos(j); w+=combos(j); } const n=handName(i); sc.push([i,s/w+(n.endsWith('s')?.02:0)]); }
   r=sc.sort((a,b)=>b[1]-a[1]).map(x=>x[0]); return r; }; })();
 
-const X={use4:true,stack:25,hero:'CO',vil:'BTN',w:null,resp:'best',wide:'mix',real:0,show:'x',sel:null,res:null};
+const X={use4:true,stack:25,hero:'CO',vil:'BTN',w:null,resp:'best',wide:'mix',real:0,pay:.75,show:'x',sel:null,res:null};
 const LS_X='rangebook.x.v1';
-(()=>{ try{ const d=JSON.parse(localStorage.getItem(LS_X)||'null'); if(d) Object.assign(X,{use4:d.use4!==false,wide:d.wide||'mix',stack:d.stack||25,hero:d.hero||'CO',vil:d.vil||'BTN',resp:d.resp||'best',real:+d.real||0,w:Array.isArray(d.w)&&d.w.length===169?d.w:null}); }catch{} })();
-function saveX(){ try{ localStorage.setItem(LS_X,JSON.stringify({use4:X.use4,wide:X.wide,stack:X.stack,hero:X.hero,vil:X.vil,resp:X.resp,real:X.real,w:X.w})); }catch{} }
+(()=>{ try{ const d=JSON.parse(localStorage.getItem(LS_X)||'null'); if(d) Object.assign(X,{use4:d.use4!==false,wide:d.wide||'mix',stack:d.stack||25,hero:d.hero||'CO',vil:d.vil||'BTN',resp:d.resp||'best',real:+d.real||0,pay:d.pay!=null&&isFinite(+d.pay)?+d.pay:.75,w:Array.isArray(d.w)&&d.w.length===169?d.w:null}); }catch{} })();
+function saveX(){ try{ localStorage.setItem(LS_X,JSON.stringify({use4:X.use4,wide:X.wide,stack:X.stack,hero:X.hero,vil:X.vil,resp:X.resp,real:X.real,pay:X.pay,w:X.w})); }catch{} }
 
 const xV3=(st,h,v)=>S.spots[`ln_${st}_${PC(h)}r.${PC(v)}r_${PC(h)}`];
 const xJN=(st,h,v)=>S.spots[`ln_${st}_${PC(h)}r.${PC(v)}r.${PC(h)}j_${PC(v)}`];
@@ -2316,6 +2320,16 @@ function z2(t){ return t*2.2; }
 const xN4=(st,h,v)=>S.spots[`ln_${st}_${PC(h)}r.${PC(v)}r.${PC(h)}r_${PC(v)}`];
 /* hand-type adjustment of postflop realization: pairs and suited realize more, offsuit non-broadway less */
 const XMOD=(()=>{ const m=new Float64Array(169); for(let i=0;i<169;i++){ const n=handName(i); m[i]=n.length===2?.03:n.endsWith('s')?.06:/[AKQJT]{2}/.test(n.slice(0,2))?0:-.07; } return m; })();
+/* implied odds: chance to make a hand that wins his stack (set; strong flush/straight for suited) × how often each of his hands pays it off */
+const XIMP=(()=>{ let m=null; return ()=>{ if(m) return m; m=new Float32Array(169*169); const O='AKQJT98765432';
+  const info=i=>{ const n=handName(i); return {pair:n.length===2,s:n.endsWith('s'),r1:O.indexOf(n[0]),r2:O.indexOf(n[1])}; };
+  const I=[]; for(let i=0;i<169;i++) I.push(info(i)); const E=XE();
+  for(let i=0;i<169;i++){ const h=I[i]; let p=0; if(h.pair) p=.118; else if(h.s) p=(h.r1<=4&&h.r2<=4)?.03:.06; if(!p) continue;
+    for(let j=0;j<169;j++){ const v=I[j]; let pay;
+      if(h.pair) pay=v.pair?(v.r1<h.r1?1:.6):(v.r1<=1?.35:.25);
+      else pay=v.pair?.8:.3;
+      /* only when he is ahead: if you are already ahead the stack is already counted in the equity */
+      m[i*169+j]=p*pay*Math.min(1,Math.max(0,(.5-E[i*169+j])/.3)); } } return m; }; })();
 /* base = calibrated on the library; stronger hands realize more */
 function xReal(i,eq,base){ return Math.max(.3,base+.8*(eq-.45)+XMOD[i]+X.real/100); }
 
@@ -2324,7 +2338,7 @@ function xGtoMap(i,u4){ const f=xGtoF(i), r=(f.r||0)+(f.b||0); return {c:(f.c||0
 /* anchoring: on the GTO 3-bet range our true EVs are taken as "every action the library uses is worth the same, the others are worse".
    D = that anchor minus the model's EV; the same correction is applied when the range changes, so only the model's differences move the strategy */
 const XREF=new Map();
-function xSolve(){ const g=xGtoVil(), c=xCalib(g), z=xSizes(), key=`${X.stack}|${X.hero}|${X.vil}|${X.resp}|${z.use4}|${X.real}`;
+function xSolve(){ const g=xGtoVil(), c=xCalib(g), z=xSizes(), key=`${X.stack}|${X.hero}|${X.vil}|${X.resp}|${z.use4}|${X.real}|${X.pay}`;
   let ref=XREF.get(key);
   if(!ref){ const hf={j:new Float64Array(169),c:new Float64Array(169),r:new Float64Array(169)}; for(let i=0;i<169;i++){ const m=xGtoMap(i,z.use4); hf.j[i]=m.j; hf.c[i]=m.c; hf.r[i]=m.r; }
     const R0=xRun(g,c.base,c.vbase,240,hf), D=new Float64Array(169*3), eps=.15;
@@ -2339,7 +2353,7 @@ const XCAL=new Map();
 /* library strategy of the hero (fixed) used to calibrate the villain's realization */
 function xHeroGto(){ const v3=xV3(X.stack,X.hero,X.vil), j=new Float64Array(169), c=new Float64Array(169), r=new Float64Array(169);
   for(let i=0;i<169;i++){ const f=getF(v3,i); j[i]=(f.j||0)/100; c[i]=(f.c||0)/100; r[i]=((f.r||0)+(f.b||0))/100; } return {j,c,r}; }
-function xCalib(g){ const z=xSizes(), key=`${X.stack}|${X.hero}|${X.vil}|${X.resp}|${z.use4}`; if(XCAL.has(key)) return XCAL.get(key);
+function xCalib(g){ const z=xSizes(), key=`${X.stack}|${X.hero}|${X.vil}|${X.resp}|${z.use4}|${X.pay}`; if(XCAL.has(key)) return XCAL.get(key);
   const adj=X.real; X.real=0;
   /* 1) villain realization: vs our GTO 4-bet range he folds as often as in the library */
   let vbase=.9; const n4=xN4(X.stack,X.hero,X.vil);
@@ -2357,7 +2371,7 @@ function xCalib(g){ const z=xSizes(), key=`${X.stack}|${X.hero}|${X.vil}|${X.res
 /* fictitious play between our response to the 3-bet (fold / call / 4-bet / all-in, and call or fold vs his 5-bet all-in)
    and his response (call or fold vs our all-in; fold / call / all-in vs our 4-bet). Calls that see a flop use realization. */
 function xRun(V,base,vbase,K0,heroFix,D){
-  const E=XE(), CP=XCP(), H=xHeroW(), z=xSizes(), u4=z.use4, gto=X.resp==='gto';
+  const E=XE(), CP=XCP(), H=xHeroW(), z=xSizes(), u4=z.use4, gto=X.resp==='gto', IM=XIMP(), impK=X.pay*.9*Math.max(0,z.eff-z.t);
   const Pnow=z.dead+z.o+z.t, Pfin=z.dead+2*z.eff, Pc=z.dead+2*z.t, P4=z.dead+2*z.F, Pv5=z.dead+z.F+z.t;
   const cj=z.eff-z.o, cc=z.t-z.o, cv=z.eff-z.t, c4=z.F-z.o, cv4=z.F-z.t, rAdj=X.real/100;
   const hs=[],vs=[]; for(let i=0;i<169;i++){ if(H[i]>0) hs.push(i); if(V[i]>0) vs.push(i); }
@@ -2369,13 +2383,13 @@ function xRun(V,base,vbase,K0,heroFix,D){
     if(gto||!gjn){ vc[j]=gjn?(getF(gjn,j).c||0)/100:0; } else { let s=0,w=0; for(const i of hs){ const b=H[i]*CP[i*169+j]; s+=b*(1-E[i*169+j]); w+=b; } vc[j]=w&&s/w*Pfin-cv>=0?1:0; }
     if(u4&&g4){ const f=getF(g4,j); v4c[j]=(f.c||0)/100; v4j[j]=(f.j||0)/100; } }
   if(heroFix) for(const i of hs){ aJ[i]=heroFix.j[i]; aC[i]=heroFix.c[i]; a4[i]=u4?heroFix.r[i]:0; }
-  const evalHero=i=>{ let wT=0,wC=0,eC=0,eA=0,f4=0,ev4c=0,wj4=0,ej4=0;
-    for(const j of vs){ const a=V[j]*CP[i*169+j]; if(!a) continue; const e=E[i*169+j]; wT+=a; eA+=a*e; const ac=a*vc[j]; wC+=ac; eC+=ac*e;
+  const evalHero=i=>{ let wT=0,wC=0,eC=0,eA=0,f4=0,ev4c=0,wj4=0,ej4=0,wI=0;
+    for(const j of vs){ const a=V[j]*CP[i*169+j]; if(!a) continue; const e=E[i*169+j]; wT+=a; eA+=a*e; wI+=a*IM[i*169+j]; const ac=a*vc[j]; wC+=ac; eC+=ac*e;
       if(u4){ f4+=a*(1-v4c[j]-v4j[j]); const cl=a*v4c[j]; if(cl) ev4c+=cl*(Math.max(.3,base+.8*(e-.45)+XMOD[i]+rAdj)*e*P4-c4); const jj=a*v4j[j]; wj4+=jj; ej4+=jj*e; } }
     if(!wT) return null;
-    const f=1-wC/wT, eqC=wC?eC/wC:0, eqA=eA/wT, evJ=f*Pnow+(1-f)*(eqC*Pfin-cj), evC=Math.max(.3,base+.8*(eqA-.45)+XMOD[i]+rAdj)*eqA*Pc-cc;
+    const f=1-wC/wT, eqC=wC?eC/wC:0, eqA=eA/wT, evJ=f*Pnow+(1-f)*(eqC*Pfin-cj), imp=impK*wI/wT, evC=Math.max(.3,base+.8*(eqA-.45)+XMOD[i]+rAdj)*eqA*Pc-cc+imp;
     let ev4=null,eq5=0,call5=0; if(u4){ eq5=wj4?ej4/wj4:0; call5=eq5*Pfin-cj>=-c4?1:0; ev4=(f4*Pnow+ev4c+wj4*(call5?eq5*Pfin-cj:-c4))/wT; }
-    return {f,eqC,eqA,evJ,evC,ev4,f4:f4/wT,p4c:u4?1-f4/wT-wj4/wT:0,p4j:u4?wj4/wT:0,eq5,call5}; };
+    return {f,eqC,eqA,evJ,evC,imp,ev4,f4:f4/wT,p4c:u4?1-f4/wT-wj4/wT:0,p4j:u4?wj4/wT:0,eq5,call5}; };
   const K=gto?1:(K0||240);
   for(let it=1;it<=K;it++){
     for(const i of hs){ const e=evalHero(i); ev[i]=e; if(!e) continue;
@@ -2409,6 +2423,12 @@ function xFreq(i){ const r=X.res; if(!r||!(r.H[i]>0)||!r.ev[i]) return null; con
   const near=acts.filter(a=>v[a]>=M-.08); let w=near.map(a=>g[a]); const sw=w.reduce((x,y)=>x+y,0); if(sw<=0) w=near.map(a=>v[a]===M?1:0);
   const t=w.reduce((x,y)=>x+y,0), o={}; near.forEach((a,k)=>o[a]=w[k]/t); return pct(o); }
 function xGtoF(i){ const v3=xV3(X.stack,X.hero,X.vil); return v3?getF(v3,i):{}; }
+/* gap in bb between the two best actions (fold = 0): under XCLOSE the choice hardly matters */
+const XCLOSE=.3;
+function xGap(i){ const v=xAdj(i); if(!v) return null; const a=[0,v.c,v.j]; if(v.r!=null) a.push(v.r); a.sort((x,y)=>y-x); return a[0]-a[1]; }
+/* EV gained by the exploit over the library strategy against the current 3-bet range (bb, vs fold = 0) */
+function xGain(i){ const r=X.res; if(!r||r.isGto||!(r.H[i]>0)||!r.ev[i]) return 0; const v=xAdj(i), f=xFreq(i)||{}, m=xGtoMap(i,r.z.use4), rv=v.r==null?0:v.r;
+  const ex=(f.c||0)/100*v.c+(f.j||0)/100*v.j+(f.r||0)/100*rv, eg=m.c*v.c+m.j*v.j+m.r*rv; return ex-eg; }
 const xCat=f=>{ const o={j:f.j||0,r:(f.r||0)+(f.b||0),c:f.c||0}; o.f=100-o.j-o.r-o.c; let b='f'; for(const k of ['j','r','c','f']) if(o[k]>o[b]) b=k; return b; };
 function renderX(){
   const pairs=xPairs(X.stack);
@@ -2417,7 +2437,7 @@ function renderX(){
   const heros=[...new Set(pairs.map(p=>p[0]))], vils=pairs.filter(p=>p[0]===X.hero).map(p=>p[1]);
   $('xHero').innerHTML=heros.map(p=>`<option ${p===X.hero?'selected':''}>${p}</option>`).join('');
   $('xVil').innerHTML=vils.map(p=>`<option ${p===X.vil?'selected':''}>${p}</option>`).join('');
-  $('xResp').value=X.resp; $('xWide').value=X.wide; $('xReal').value=X.real; $('xRealV').textContent=(X.real>0?'+':'')+X.real+'%';
+  $('xResp').value=X.resp; $('xWide').value=X.wide; $('xPay').value=String(X.pay); xProfFill(); $('xReal').value=X.real; $('xRealV').textContent=(X.real>0?'+':'')+X.real+'%';
   $('xBody').hidden=!pairs.length; $('xEmpty').hidden=!!pairs.length; if(!pairs.length){ $('xEmpty').textContent='Nella libreria non ci sono ancora range vs 3-bet per questo stack.'; $('x4wrap').hidden=true; return; }
   const g=xGtoVil(); if(!X.w) X.w=g.slice();
   const z=xSizes(), gp=xCombos(g)/13.26, cp=xCombos(X.w)/13.26;
@@ -2436,6 +2456,7 @@ function paintX(){
   for(let i=0;i<169;i++){ const el=hm.children[i], H=r.H[i]; el.classList.toggle('sel',X.sel===i);
     if(!(H>0)){ el.className=X.sel===i?'sel':''; el.style.background=''; continue; }
     const f=show==='x'?(xFreq(i)||{}):xGtoF(i); el.classList.add('on'); el.style.background=gradient(f,'v3');
+    const gp=show==='x'?xGap(i):null; el.classList.toggle('close',gp!=null&&gp<XCLOSE);
     const w=combos(i)*H/100; tot+=w; const xf=xFreq(i)||{}; a.j+=w*(xf.j||0)/100; a.r+=w*(xf.r||0)/100; a.c+=w*(xf.c||0)/100; a.f+=w*(100-fsum(xf))/100;
     const gf=xGtoF(i); ga.j+=w*(gf.j||0)/100; ga.r+=w*((gf.r||0)+(gf.b||0))/100; ga.c+=w*(gf.c||0)/100; ga.f+=w*(100-fsum(gf))/100; }
   let vt=0,vc=0,f4=0,c4=0,j4=0; for(let i=0;i<169;i++){ const w=combos(i)*X.w[i]/100; vt+=w; vc+=w*r.vcall[i]; c4+=w*r.v4c[i]; j4+=w*r.v4j[i]; }
@@ -2443,7 +2464,9 @@ function paintX(){
   $('xVInfo').innerHTML=`<b>${(vt/13.26).toFixed(1)}%</b> delle mani (${Math.round(vt)} combo) · al tuo all-in ${X.resp==='gto'?'chiama come il GTO':'chiama nel modo migliore'}: <b>${Q(vc)}</b> del suo range di 3-bet`+
     (u4?`<br>Al tuo 4-bet: folda <b>${Q(vt-c4-j4)}</b>, chiama <b>${Q(c4)}</b>, va all-in <b>${Q(j4)}</b>`:'');
   const row=(lab,o,always4)=>`<div><span>${lab}</span><b style="color:var(--jam)">All-in ${P(o.j)}</b>${(always4||o.r>tot*.005)?`<b style="color:var(--raise)">4-bet ${P(o.r)}</b>`:''}<b style="color:var(--call)">Call ${P(o.c)}</b><b style="color:var(--fold)">Fold ${P(o.f)}</b></div>`;
-  $('xSum').innerHTML=row('Exploit',a,u4)+row('GTO libreria',ga,false);
+  let gw=0,gs=0; for(let i=0;i<169;i++){ if(!(r.H[i]>0)||!r.ev[i]) continue; const w=combos(i)*r.H[i]/100; gw+=w; gs+=w*xGain(i); }
+  const gain=gw?gs/gw:0;
+  $('xSum').innerHTML=row('Exploit',a,u4)+row('GTO libreria',ga,false)+(r.isGto?'':`<div><span>Guadagno</span><b>${gain>=0?'+':''}${gain.toFixed(2)} bb</b><span style="min-width:0">ogni volta che ti 3-betta, rispetto a giocare il GTO</span></div>`);
   /* hands whose main action changes vs the library solution */
   const mv={j:[],r:[],c:[],f:[]}; for(let i=0;i<169;i++){ if(!(r.H[i]>=30)||!r.ev[i]) continue; const xc=xCat(xFreq(i)||{}), gm=xGtoMap(i,u4), gc=xCat({j:gm.j*100,r:gm.r*100,c:gm.c*100}); if(xc!==gc) mv[xc].push(handName(i)); }
   const L={j:'Passa a 4-bet all-in',r:'Passa a 4-bet',c:'Passa a call',f:'Passa a fold'};
@@ -2453,18 +2476,28 @@ function paintX(){
 function xHand(){ const i=X.sel, r=X.res, box=$('xHandBox');
   if(i==null||!r||!(r.H[i]>0)||!r.ev[i]){ box.innerHTML='<p class="hint">Tocca una mano della tua matrice per vedere i numeri.</p>'; return; }
   const e={...r.ev[i]}, v=xAdj(i), f=xFreq(i)||{}, g=xGtoF(i), s=x=>(x>=0?'+':'')+x.toFixed(2)+' bb', k=xCat(f); e.evC=v.c; e.evJ=v.j; if(v.r!=null) e.ev4=v.r;
-  const act={j:'4-bet all-in',r:'4-bet',c:'Call',f:'Fold'}[k]+(Object.keys(f).length>1||(fsum(f)>0&&fsum(f)<100)?' (mista)':'');
-  box.innerHTML=`<div class="xhh"><b>${handName(i)}</b><span>${act}</span></div>
+  const act={j:'4-bet all-in',r:'4-bet',c:'Call',f:'Fold'}[k]+(Object.keys(f).length>1||(fsum(f)>0&&fsum(f)<100)?' (mista)':''), gp=xGap(i);
+  box.innerHTML=`<div class="xhh"><b>${handName(i)}</b><span>${act}</span></div>`+(gp!=null&&gp<XCLOSE?`<p class="hint" style="margin:0 0 4px">≈ Quasi pari: le due azioni migliori sono a ${gp.toFixed(2)} bb, puoi scegliere quella che preferisci.</p>`:'')+`
    <div class="xrow"><span>4-bet all-in</span><b>${s(e.evJ)}</b></div>
    <div class="xrow sub"><span>lui folda ${Math.round(e.f*100)}% · se chiama hai ${(e.eqC*100).toFixed(1)}% di equity</span></div>`+
    (e.ev4!=null?`<div class="xrow"><span>4-bet a ${fmtSize(r.z.F)}bb <small>(stima)</small></span><b>${s(e.ev4)}</b></div>
    <div class="xrow sub"><span>lui folda ${Math.round(e.f4*100)}%, chiama ${Math.round(e.p4c*100)}%, va all-in ${Math.round(e.p4j*100)}%`+(e.p4j>.005?` · al suo all-in ${e.call5?'chiami':'foldi'} (${(e.eq5*100).toFixed(1)}% di equity)`:'')+`</span></div>`:'')+
    `<div class="xrow"><span>Call <small>(stima)</small></span><b>${s(e.evC)}</b></div>
-   <div class="xrow sub"><span>${(e.eqA*100).toFixed(1)}% di equity contro tutto il suo 3-bet</span></div>
+   <div class="xrow sub"><span>${(e.eqA*100).toFixed(1)}% di equity contro tutto il suo 3-bet`+(e.imp>.005?` · implied odds ${s(e.imp)}`:'')+`</span></div>
    <div class="xrow"><span>Fold</span><b>0.00 bb</b></div>
-   <div class="xrow sub"><span>GTO libreria: ${shortF(xV3(X.stack,X.hero,X.vil),g)||'fold'}</span></div>
+   <div class="xrow sub"><span>GTO libreria: ${shortF(xV3(X.stack,X.hero,X.vil),g)||'fold'}`+(r.isGto?'':` · l’exploit guadagna ${s(xGain(i))} su questa mano`)+`</span></div>
    <p class="hint" style="margin-top:4px">EV in bb rispetto al fold, ancorati al GTO: contano le differenze rispetto al range GTO dell’avversario.</p>`; }
 function xSetW(w){ X.w=w; renderX(); }
+/* profiles of the opponent: how much he 3-bets compared with GTO and how he plays, reusable on any spot */
+const LS_XP='rangebook.xprof.v1';
+function xProfs(){ try{ const a=JSON.parse(localStorage.getItem(LS_XP)||'[]'); return Array.isArray(a)?a:[]; }catch{ return []; } }
+function xProfFill(){ const sel=$('xProf'), cur=sel.value; sel.replaceChildren(new Option('—',''),...xProfs().map((p,k)=>new Option(`${p.name} (${p.ratio>=1?'+':''}${Math.round((p.ratio-1)*100)}% vs GTO)`,String(k)))); if([...sel.options].some(o=>o.value===cur)) sel.value=cur; }
+$('xPay').addEventListener('change',e=>{ X.pay=+e.target.value; renderX(); });
+$('xProf').addEventListener('change',e=>{ const p=xProfs()[+e.target.value]; if(!p||e.target.value==='') return; Object.assign(X,{wide:p.wide||'mix',pay:p.pay!=null?+p.pay:.75,real:+p.real||0,resp:p.resp||'best'}); $('xProfName').value=p.name; const g=xGtoVil(); xSetW(xScale(g,xCombos(g)/13.26*p.ratio)); });
+$('xProfSave').addEventListener('click',()=>{ const name=$('xProfName').value.trim(); if(!name) return; const g=xGtoVil(), gp=xCombos(g); if(!gp) return;
+  const list=xProfs().filter(p=>p.name!==name); list.push({name,ratio:xCombos(X.w)/gp,wide:X.wide,pay:X.pay,real:X.real,resp:X.resp});
+  try{ localStorage.setItem(LS_XP,JSON.stringify(list)); }catch{} xProfFill(); $('xProf').value=String(list.length-1); });
+$('xProfDel').addEventListener('click',()=>{ const k=$('xProf').value; if(k==='') return; const list=xProfs(); list.splice(+k,1); try{ localStorage.setItem(LS_XP,JSON.stringify(list)); }catch{} $('xProf').value=''; $('xProfName').value=''; xProfFill(); });
 $('xStack').addEventListener('change',e=>{ X.stack=+e.target.value; X.w=null; X.sel=null; renderX(); });
 $('xHero').addEventListener('change',e=>{ X.hero=e.target.value; const v=xPairs(X.stack).filter(p=>p[0]===X.hero).map(p=>p[1]); if(!v.includes(X.vil)) X.vil=v[0]; X.w=null; X.sel=null; renderX(); });
 $('xVil').addEventListener('change',e=>{ X.vil=e.target.value; X.w=null; X.sel=null; renderX(); });

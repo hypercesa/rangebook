@@ -1,6 +1,6 @@
 // Service worker: salva l'app sul dispositivo per l'uso offline.
 // Ad ogni aggiornamento dei file, cambia VERSION per forzare il ricaricamento.
-const VERSION = 'rb-v3';
+const VERSION = 'rb-v6';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
