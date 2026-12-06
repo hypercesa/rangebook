@@ -254,11 +254,14 @@ details[open] summary{margin-bottom:8px}
 .tbet{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:clamp(.7rem,1.7vw,.88rem);color:#e9eef3;font-weight:500;white-space:nowrap;z-index:1}
 .tbet i{width:10px;height:10px;border-radius:50%;background:#3d7fd1;box-shadow:inset 0 0 0 2px #2a5a96}
 .tbet.big i{background:#e04b45;box-shadow:inset 0 0 0 2px #9e2f2b}
-.tdealer{position:absolute;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;background:#f3f4f2;color:#111;font:700 .7rem/20px var(--body);text-align:center;z-index:2}
+/* dealer button: on the rim of the BTN seat, on the side away from the bets (--dx/--dy = direction) */
+.tdealer{position:absolute;--sz:clamp(48px,10.5vw,68px);transform:translate(calc(-50% + var(--dx)*var(--sz)*.56),calc(-50% + var(--dy)*var(--sz)*.56));width:20px;height:20px;border-radius:50%;background:#f3f4f2;color:#111;font:700 .7rem/20px var(--body);text-align:center;z-index:3;box-shadow:0 0 0 2px #101317}
 .tpot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:#e9eef3;line-height:1.15;z-index:1}
 .tpot small{display:block;font-family:var(--mono);font-size:.72rem;color:#8b96a3}
 .tpot b{font-family:var(--mono);font-weight:500;font-size:clamp(1rem,2.6vw,1.35rem)}
 .tpot em{font-style:normal;font-family:var(--mono);font-size:.74rem;color:#8b96a3;margin-left:6px}
+/* phone: pot odds on their own line and only the amount next to the chip, so side bets never cover the pot */
+@media (max-width:560px){.tpot em{display:block;margin-left:0;white-space:nowrap} .tpot small,.tpot b{white-space:nowrap} .tbet .tw{display:none} .tsetup .seg{flex-wrap:wrap;max-width:100%} .tsetup .seg button{padding:6px 9px;font-size:.92rem;white-space:nowrap}}
 .tcards{position:absolute;left:calc(50% + clamp(30px,6.4vw,42px));top:91%;transform:translateY(-50%);display:flex;gap:3px;z-index:3}
 .tc{width:clamp(30px,6.4vw,46px);aspect-ratio:46/66;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;
   font-family:"Roboto","Helvetica Neue",Arial,sans-serif;font-weight:500;line-height:.95;box-shadow:0 3px 10px rgba(0,0,0,.45)}
@@ -589,6 +592,15 @@ table.isit{border-collapse:collapse;width:100%;font-family:var(--mono);font-size
 
   <div class="train" id="train" hidden>
     <section class="panel tsetup" aria-label="Impostazioni allenamento">
+      <div class="frow">
+        <span class="label">Temi</span>
+        <div class="chips" id="tThemes" role="group" aria-label="Allenamenti a tema"></div>
+        <label class="hint" id="tMixWrap" style="display:inline-flex;gap:6px;align-items:center;margin-left:6px"><input type="checkbox" id="tMixIcm" checked> Mischia anche spot ICM</label>
+      </div>
+      <div class="frow" id="tPhRow" hidden>
+        <span class="label">Fasi ICM</span>
+        <div class="chips" id="tPhases" role="group" aria-label="Fasi del torneo"></div>
+      </div>
       <div class="frow">
         <span class="label">Tipo</span>
         <div class="seg" role="group" aria-label="Tipo di spot">
@@ -1238,7 +1250,7 @@ window.addEventListener('hashchange',()=>setView(viewFromHash()));
 
 /* ---------- training ---------- */
 const T={type:'open',
-  cur:null,answered:false,split:false,qmode:"rand",sel:new Set(),single:null,asked:0,n:0,score:0,streak:0,review:[],misses:[],last:null};
+  cur:null,answered:false,split:false,qmode:"rand",sel:new Set(),single:null,asked:0,n:0,score:0,streak:0,review:[],misses:[],last:null,theme:'mix',mixIcm:true,icmPh:[],bags:{}};
 const LS_T='rangebook.train.v1';
 function loadLife(){ try{ const d=JSON.parse(localStorage.getItem(LS_T)||'{}'); return {n:d.n||0,score:d.score||0}; }catch{ return {n:0,score:0}; } }
 function saveLife(l){ try{ localStorage.setItem(LS_T,JSON.stringify(l)); }catch{} }
@@ -1277,8 +1289,8 @@ const LS_SEL='rangebook.trainsel.v1';
 function selectAll(types=TMODES){ for(const st of STACKS) for(const t of types) (t==='bvb'?['SB','BB']:(t==='sq'||t==='sqj'||t==='c4')?POS.slice(2):t==='sq2'?POS.slice(3):(t==='vsq'||t==='vc4'||t==='vsq2')?POS.slice(0,7):t==='open'||t==='v3'||t==='v3j'?POS.slice(0,-1):POS.slice(1)).forEach(p=>T.sel.add(`${t}|${st}|${p}`)); }
 selectAll(); for(const st of STACKS) TMODES.forEach(t=>T.sel.add(`all|${st}|${t}`));
 (function loadSel(){ try{ const d=JSON.parse(localStorage.getItem(LS_SEL)||'null'); if(!d) return;
-  if(Array.isArray(d.sel)){ T.sel=new Set(d.sel); ['vsj','v3','v4','v3j','v4j','bvb','sq','vsq','sqj','c4','sq2','vc4','vsq2'].forEach(t=>{ if(![...T.sel].some(x=>x.startsWith(t+'|'))) selectAll([t]); }); if(![...T.sel].some(x=>x.startsWith('all|'))) for(const st of STACKS) TMODES.forEach(t=>T.sel.add(`all|${st}|${t}`)); } if(d.qmode) T.qmode=d.qmode; if(d.type) T.type=d.type; if(d.single) T.single=d.single; T.split=!!d.split; }catch{} })();
-function saveSel(){ try{ localStorage.setItem(LS_SEL,JSON.stringify({sel:[...T.sel],qmode:T.qmode,type:T.type,single:T.single,split:T.split})); }catch{} }
+  if(Array.isArray(d.sel)){ T.sel=new Set(d.sel); ['vsj','v3','v4','v3j','v4j','bvb','sq','vsq','sqj','c4','sq2','vc4','vsq2'].forEach(t=>{ if(![...T.sel].some(x=>x.startsWith(t+'|'))) selectAll([t]); }); if(![...T.sel].some(x=>x.startsWith('all|'))) for(const st of STACKS) TMODES.forEach(t=>T.sel.add(`all|${st}|${t}`)); } if(d.qmode) T.qmode=d.qmode; if(d.type) T.type=d.type; if(d.single) T.single=d.single; T.split=!!d.split; if(typeof d.theme==='string') T.theme=d.theme; T.mixIcm=d.mixIcm!==false; if(Array.isArray(d.icmPh)) T.icmPh=d.icmPh; }catch{} })();
+function saveSel(){ try{ localStorage.setItem(LS_SEL,JSON.stringify({sel:[...T.sel],qmode:T.qmode,type:T.type,single:T.single,split:T.split,theme:T.theme,mixIcm:T.mixIcm,icmPh:T.icmPh})); }catch{} }
 /* per-spot cache (kind, % played, borderline hands): computed once, cleared when a range is edited or reloaded */
 const TC={m:new WeakMap()};
 function meta(sp){ let e=TC.m.get(sp); if(!e){ e={k:spotKind(sp),pp:playedPct(sp)}; TC.m.set(sp,e); } return e; }
@@ -1286,10 +1298,75 @@ function bl(sp){ const e=meta(sp), key=T.split?'b1':'b0'; if(!e[key]) e[key]=bor
 function usable(sp){ if(!sp||sp.example) return false; const e=meta(sp); return (T.type==='all'?TMODES.includes(e.k):e.k===T.type)&&e.pp>0; }
 function passes(sp){
   if(!usable(sp)) return false;
-  if(T.type==='all') return T.sel.has(`all|${sp.stack}|${meta(sp).k}`);
+  if(T.type==='all') return T.theme!=='err'&&T.sel.has(`all|${sp.stack}|${meta(sp).k}`)&&themeOk(descOf(sp));
   if(T.qmode==='single') return (T.single.stack==='*'||sp.stack===T.single.stack)&&(T.single.hero==='*'||sp.hero===T.single.hero);
   return T.sel.has(selKey(sp));
 }
+/* ---------- themes: ready-made quizzes across all spot types. d = {k kind, h hero, v villain, st effective stack, j facing an all-in} */
+const isBl=p=>p==='SB'||p==='BB', isLate=p=>p==='CO'||p==='BTN'||p==='SB';
+const THEMES={mix:['Tutto',()=>true],
+  short:['Fino a 20bb',d=>d.st<=20], mid:['Tra 20 e 50bb',d=>d.st>20&&d.st<50], deep:['50bb e oltre',d=>d.st>=50],
+  bb:['Difesa del BB',d=>d.h==='BB'&&['vs','vsj','sq','sq2','bvb'].includes(d.k)],
+  steal:['Furto dei bui',d=>(d.k==='open'&&isLate(d.h))||((d.k==='vs'||d.k==='vsj')&&isLate(d.v)&&isBl(d.h))],
+  blinds:['SB contro BB',d=>d.k==='bvb'||(d.k==='open'&&d.h==='SB')||(isBl(d.h)&&isBl(d.v)&&['vs','vsj','v3','v3j','v4','v4j'].includes(d.k))],
+  allin:['Contro all-in',d=>d.j],
+  p3:['Pot 3-bet e 4-bet',d=>['v3','v4','c4','vc4'].includes(d.k)&&!d.j],
+  multi:['Squeeze e multiway',d=>['sq','sq2','vsq','vsq2','sqj'].includes(d.k)],
+  err:['I miei errori',()=>true]};
+if(!THEMES[T.theme]) T.theme='mix';
+function themeOk(d){ return T.type!=='all'||THEMES[T.theme][1](d); }
+function descOf(sp){ const e=meta(sp); return e.d||(e.d={k:e.k,h:sp.hero,v:spotVillain(sp),st:sp.stack,j:/j$/.test(sp.line||'')}); }
+/* mistakes kept on this device: a question leaves the list after two right answers */
+const LS_MISS='rangebook.trainmiss.v1', LS_HIST='rangebook.trainhist.v1';
+function lsArr(k){ try{ const a=JSON.parse(localStorage.getItem(k)||'[]'); return Array.isArray(a)?a:[]; }catch{ return []; } }
+let MISS=lsArr(LS_MISS), HIST=lsArr(LS_HIST);
+const qSpot=q=>q.icm?`${q.ph}|${q.sid}|${q.pa}`:q.id;
+function missUpdate(q,grade){ const s=qSpot(q), k=MISS.findIndex(m=>m.i===q.i&&qSpot(m)===s);
+  if(grade===0){ if(k>=0) MISS.splice(k,1); MISS.unshift({...(q.icm?{icm:true,ph:q.ph,sid:q.sid,pa:q.pa}:{id:q.id}),i:q.i,ok:0}); MISS=MISS.slice(0,300); }
+  else if(k>=0&&grade===2&&++MISS[k].ok>=2) MISS.splice(k,1);
+  else if(k<0) return;
+  try{ localStorage.setItem(LS_MISS,JSON.stringify(MISS)); }catch{} renderThemes(); }
+function qExists(q){ return q.icm?!!(icmSitOf(q.ph,q.sid)&&icmNodeAt(q.ph,q.sid,q.pa)):!!S.spots[q.id]; }
+/* is a question still allowed by the current filters? */
+function qOk(q){ if(!q||!qExists(q)) return false; if(T.type==='all'&&T.theme==='err') return true;
+  if(!q.icm) return T.type!=='icm'&&passes(S.spots[q.id]);
+  return (T.type==='icm'&&icmPhOk(q.ph))||(T.type==='all'&&T.mixIcm&&themeOk(icmDesc(q.ph,q.sid,q.pa))); }
+/* ---------- variety: the last 300 questions are remembered (also between sessions); among many random candidates
+   the quiz asks the one least similar to them. Entry: [spot, hand, hero, villain, stack, kind, right answer] */
+function qInfo(q){ if(q.icm){ const d=icmDesc(q.ph,q.sid,q.pa), nd=icmNodeAt(q.ph,q.sid,q.pa), F=nd.F[q.i]; return [qSpot(q),q.i,d.h,d.v,d.st,d.k,nd.A[F.indexOf(Math.max(...F))].cls]; }
+  const sp=S.spots[q.id], d=descOf(sp), f=getF(sp,q.i), p=fsum(f)<50?'f':primary(f); return [q.id,q.i,d.h,d.v,d.st,d.k,p]; }
+const rankKey=i=>handName(i).slice(0,2);
+function similar(x){ let s=Math.random()*2; const rk=rankKey(x[1]);
+  for(let n=0;n<HIST.length;n++){ const e=HIST[n], near=(m,w)=>n<m?w*(1-n/m):0, sameSpot=e[0]===x[0];
+    if(sameSpot) s+=near(150,10);
+    if(e[1]===x[1]) s+=near(60,14)+(sameSpot?near(300,100):0); else if(n<15&&rankKey(e[1])===rk) s+=near(15,5);
+    if(n<40&&e[5]===x[5]&&e[2]===x[2]&&e[3]===x[3]) s+=near(40,4);
+    if(n<5){ if(e[2]===x[2]) s+=near(5,3); if(e[4]===x[4]) s+=near(5,3); if(e[6]===x[6]) s+=near(5,1.5); } }
+  return s; }
+function leastSeen(list){ let b=null, bs=Infinity; for(const q of list){ const s=similar(qInfo(q)); if(s<bs){ bs=s; b=q; } } return b; }
+function remember(q){ HIST.unshift(qInfo(q)); if(HIST.length>300) HIST.length=300; try{ localStorage.setItem(LS_HIST,JSON.stringify(HIST)); }catch{} }
+/* spot types are dealt from a "bag": common situations more often, rare ones still all come up, well spread */
+const BAG={open:3,vs:4,bvb:3,v3:2,v3j:2,sq:2,vsj:1,v4:1,v4j:1,vsq:1,sqj:1,c4:1,sq2:1,vc4:1,vsq2:1};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function fromBag(name,W,ok){ for(let t=0;t<2;t++){ const b=T.bags[name]||[], k=b.findIndex(ok); if(k>=0) return b.splice(k,1)[0];
+    T.bags[name]=Object.entries(W).flatMap(([x,w])=>Array.from({length:w},(_,m)=>[x,(m+Math.random())/w])).sort((a,b)=>a[1]-b[1]).map(x=>x[0]); } return null; }
+function pickChip(sps){ const c=[];
+  for(let t=0;t<60&&c.length<30&&sps.length;t++){ let pool=sps;
+    /* single spot with random position/stack: pick the position (then the stack) first, so each comes up equally often */
+    if(T.type!=='all'&&T.qmode==='single'){ const pick=f=>{ const v=rnd([...new Set(pool.map(([,x])=>x[f]))]); pool=pool.filter(([,x])=>x[f]===v); };
+      if(T.single.hero==='*') pick('hero'); if(T.single.stack==='*') pick('stack'); }
+    const [id,sp]=rnd(pool), b=bl(sp); if(b.length) c.push({id,i:rnd(b)}); }
+  return leastSeen(c); }
+function pickAll(){ const G={}; for(const e of trainSpots()) (G[meta(e[1]).k]=G[meta(e[1]).k]||[]).push(e);
+  /* one question in four is ICM, when mixed in */
+  const any=Object.keys(G).length, icm=T.mixIcm&&icmTrainSits().length;
+  if(icm&&(!any||fromBag('mix',{chip:3,icm:1},()=>true)==='icm')){ const q=pickIcm(); if(q) return q; }
+  const no=new Set(); for(let t=0;t<20;t++){ const k=fromBag('all',BAG,x=>!no.has(x)&&!!G[x]); if(!k) return null; const q=pickChip(G[k]); if(q) return q; no.add(k); }
+  return null; }
+function pickErr(){ for(const m of MISS) if(m.icm&&!qExists(m)&&typeof window.icmFetch==='function') window.icmFetch(m.ph,m.sid);
+  const q=leastSeen(MISS.filter(qExists)); if(!q) return null; const {ok,...r}=q; return {...r,review:true}; }
+function renderThemes(){ $('tThemes').innerHTML=Object.entries(THEMES).map(([k,[l]])=>`<button class="chip sm" data-th="${k}" aria-pressed="${T.type==='all'&&T.theme===k}">${l}${k==='err'?` (${MISS.length})`:''}</button>`).join('');
+  $('tMixWrap').hidden=T.type!=='all'||T.theme==='err'; $('tMixWrap').style.display=$('tMixWrap').hidden?'none':'inline-flex'; $('tMixIcm').checked=T.mixIcm; }
 function trainSpots(){ return Object.entries(S.spots).filter(([,sp])=>passes(sp)); }
 /* spots that exist for a grid cell (for vs open: any opener) */
 /* one pass over all spots: how many usable ranges each grid cell has */
@@ -1300,11 +1377,13 @@ function cellKey(stack,hero){ return `${T.type}|${stack}|${hero}`; }
 
 function renderTrainFilters(){
   [...TMODES,'all','icm'].forEach(x=>$('t-'+x).setAttribute('aria-pressed',T.type===x));
+  renderThemes(); $('tPhRow').hidden=T.type!=='icm';
   if(T.type==='icm'){ $('tm-rand').setAttribute('aria-pressed',false); $('tm-single').setAttribute('aria-pressed',false); $('tSplit').checked=T.split; icmTrainFilters(); return; }
   if(T.type==='all') T.qmode='rand';
   $('tm-rand').setAttribute('aria-pressed',T.qmode==='rand'&&T.type!=='all'); $('tm-single').setAttribute('aria-pressed',T.qmode==='single'&&T.type!=='all');
   $('tSplit').checked=T.split;
-  $('tGridWrap').hidden=T.qmode!=='rand'; $('tSingle').hidden=T.qmode!=='single';
+  $('tGridWrap').hidden=T.qmode!=='rand'||(T.type==='all'&&T.theme==='err'); $('tSingle').hidden=T.qmode!=='single';
+  if(T.type==='all'&&T.mixIcm) icmTrainFetch(8);
   const cols=tCols(); CIDX=cellIndex();
   if(T.qmode==='rand'){
     const avail=(st,p)=>cellSpots(st,p).length>0, on=(st,p)=>T.sel.has(cellKey(st,p));
@@ -1324,15 +1403,20 @@ function renderTrainFilters(){
   }
   const sps=trainSpots(); let nh=0; for(const [,sp] of sps) nh+=bl(sp).length;
   $('tPool').textContent=sps.length?`${sps.length} range nel quiz · ${nh} mani di confine`:'Nessun range selezionato';
+  if(T.type==='all'&&T.theme==='err') $('tPool').textContent=MISS.length?`${MISS.length} mani da ripassare: escono dopo 2 risposte giuste`:'Nessun errore da ripassare';
+  else if(T.type==='all'&&T.mixIcm){ const n=icmTrainSits().length; if(n) $('tPool').textContent+=` · ${n} situazioni ICM`; }
   $('tSelSum').textContent=sps.length?`· ${sps.length} accesi`:'· nessuno acceso';
   saveSel();
 }
-function filtersChanged(){ T.review=T.review.filter(r=>r.icm?T.type==='icm':passes(S.spots[r.id])); renderTrainFilters(); if(!T.cur||(T.cur.icm?T.type!=='icm':(T.type==='icm'||!passes(S.spots[T.cur.id])))||T.answered) nextQ(); }
+function filtersChanged(){ T.review=T.review.filter(qOk); renderTrainFilters(); if(!T.cur||!qOk(T.cur)||T.answered) nextQ(); }
+$('tThemes').addEventListener('click',e=>{ const b=e.target.closest('[data-th]'); if(!b) return; if(T.type!=='all') T.prevType=T.type; T.type='all'; T.theme=b.dataset.th; T.bags={}; T.review=[]; T.cur=null; filtersChanged(); });
+$('tMixIcm').addEventListener('change',e=>{ T.mixIcm=e.target.checked; filtersChanged(); });
+$('tPhases').addEventListener('click',e=>{ const b=e.target.closest('[data-ph]'); if(!b) return; const p=b.dataset.ph; T.icmPh=p==='*'?[]:T.icmPh.includes(p)?T.icmPh.filter(x=>x!==p):[...T.icmPh,p]; filtersChanged(); });
 $('tSplit').addEventListener('change',e=>{ T.split=e.target.checked; T.review=[]; T.cur=null; filtersChanged(); });
 $('t-open').addEventListener('click',()=>{ if(T.type!=='open'){ T.type='open'; T.review=[]; filtersChanged(); } });
 $('t-vs').addEventListener('click',()=>{ if(T.type!=='vs'){ T.type='vs'; T.review=[]; filtersChanged(); } });
 ['vsj','v3','v4','v3j','v4j','bvb','sq','vsq','sqj','c4','sq2','vc4','vsq2'].forEach(t=>$('t-'+t).addEventListener('click',()=>{ if(T.type!==t){ T.type=t; T.review=[]; filtersChanged(); } }));
-$('t-all').addEventListener('click',()=>{ if(T.type!=='all'){ T.prevType=T.type; T.type='all'; T.review=[]; filtersChanged(); } });
+$('t-all').addEventListener('click',()=>{ if(T.type!=='all'||T.theme!=='mix'){ if(T.type!=='all') T.prevType=T.type; T.type='all'; T.theme='mix'; T.review=[]; filtersChanged(); } });
 /* leaving "all types": back to the type used before */
 function leaveAll(){ if(T.type!=='all'&&T.type!=='icm') return false; T.type=T.prevType&&T.prevType!=='all'?T.prevType:'open'; T.review=[]; return true; }
 $('tm-rand').addEventListener('click',()=>{ const left=leaveAll(); if(T.qmode!=='rand'||left){ T.qmode='rand'; filtersChanged(); } });
@@ -1360,28 +1444,14 @@ function dealSuits(i){
   return [[n[0],sh[0]],[n[1],s2]];
 }
 function nextQ(){
-  if(T.type==='icm') return nextQIcm();
-  const wasAns=T.answered&&!!T.cur;
+  const wasAns=T.answered&&!!T.cur, err=T.type==='all'&&T.theme==='err';
   T.asked++;
   let q=null;
-  const di=T.review.findIndex(r=>r.due<=T.asked);
-  if(di>=0){ const r=T.review.splice(di,1)[0]; if(passes(S.spots[r.id])) q={id:r.id,i:r.i,review:true}; }
-  if(!q){
-    const sps=trainSpots();
-    for(let t=0;t<40&&sps.length;t++){
-      /* with "Tutto" pick the spot type first, so rare types come up as often as open raises */
-      let pool=sps; if(T.type==='all'){ const ks=[...new Set(sps.map(([,x])=>meta(x).k))], kk=ks[Math.floor(Math.random()*ks.length)]; pool=sps.filter(([,x])=>meta(x).k===kk); }
-      /* single spot with random position/stack: pick the position (then the stack) first, so each comes up equally often */
-      else if(T.qmode==='single'){ const pick=f=>{ const vs=[...new Set(pool.map(([,x])=>x[f]))], v=vs[Math.floor(Math.random()*vs.length)]; pool=pool.filter(([,x])=>x[f]===v); };
-        if(T.single.hero==='*') pick('hero'); if(T.single.stack==='*') pick('stack'); }
-      const [id,sp]=pool[Math.floor(Math.random()*pool.length)], b=bl(sp); if(!b.length) continue;
-      const i=b[Math.floor(Math.random()*b.length)];
-      if(T.last&&T.last.id===id&&T.last.i===i) continue;
-      q={id,i}; break;
-    }
-  }
+  const di=err?-1:T.review.findIndex(r=>r.due<=T.asked);
+  if(di>=0){ const {due,...r}=T.review.splice(di,1)[0]; if(qOk(r)) q={...r,review:true}; }
+  if(!q) q=err?pickErr():T.type==='icm'?pickIcm():T.type==='all'?pickAll():pickChip(trainSpots());
   if(!q){ showEmpty(); return; }
-  q.cards=dealSuits(q.i); T.cur=q; T.answered=false; renderQ();
+  remember(q); q.cards=dealSuits(q.i); T.cur=q; T.answered=false; if(q.icm) renderQIcm(); else renderQ();
   /* bring the table and the answer buttons back into view for the new hand */
   if(wasAns){ const top=$('tCrumbs').getBoundingClientRect().top, bot=$('tAnswers').getBoundingClientRect().bottom;
     if(top<0||bot>innerHeight){ const smooth=!matchMedia('(prefers-reduced-motion: reduce)').matches; $('tCrumbs').scrollIntoView({block:'start',behavior:smooth?'smooth':'auto'}); } }
@@ -1391,8 +1461,8 @@ function showEmpty(){
   $('tSpot').textContent=''; $('tSit').textContent=''; $('tTags').innerHTML=''; $('tCards').innerHTML=''; $('tCrumbs').innerHTML=''; $('tTableWrap').hidden=true; $('tAnswers').innerHTML=''; $('tFeedback').hidden=true; $('tNextRow').hidden=true;
   const loaded=Object.keys(S.spots).length>0;
   $('tEmpty').hidden=false;
-  $('tEmpty').textContent=!loaded?'Caricamento dei range…':
-    (T.type==='all'?'Nessun range selezionato: apri “Scegli i range del quiz” e accendi almeno una casella.':T.type!=='open'?`Non ci sono ancora range ${T.type==='vs'?'vs open':T.type==='vsj'?'vs open all-in':T.type==='bvb'?'blind vs blind':T.type==='sq'?'squeeze':T.type==='vsq'?'vs squeeze':T.type==='sqj'?'squeeze vs 4-bet / all-in':T.type==='c4'?'cold 4-bet':T.type==='sq2'?'multiway':T.type==='vc4'?'vs cold 4-bet':T.type==='vsq2'?'vs squeeze multiway':T.type==='v3'?'vs 3-bet':T.type==='v3j'?'vs 3-bet all-in':T.type==='v4j'?'vs 4-bet all-in':'vs 4-bet'} caricati per questi filtri. Quando li aggiungi compariranno qui.`:'Nessuno spot corrisponde ai filtri. Seleziona almeno uno stack e una posizione.');
+  $('tEmpty').textContent=T.type==='icm'?(icmTrainSits().length?'Nessuno spot ICM utilizzabile per ora.':'Le soluzioni ICM di queste fasi non sono ancora su questo dispositivo: attendi qualche secondo.'):!loaded?'Caricamento dei range…':
+    (T.type==='all'&&T.theme==='err'?(MISS.length?'Sto caricando gli spot da ripassare: riprova tra qualche secondo.':'Nessun errore da ripassare. Le mani che sbagli negli altri allenamenti finiscono qui.'):T.type==='all'?'Nessun range selezionato: apri “Scegli i range del quiz” e accendi almeno una casella.':T.type!=='open'?`Non ci sono ancora range ${T.type==='vs'?'vs open':T.type==='vsj'?'vs open all-in':T.type==='bvb'?'blind vs blind':T.type==='sq'?'squeeze':T.type==='vsq'?'vs squeeze':T.type==='sqj'?'squeeze vs 4-bet / all-in':T.type==='c4'?'cold 4-bet':T.type==='sq2'?'multiway':T.type==='vc4'?'vs cold 4-bet':T.type==='vsq2'?'vs squeeze multiway':T.type==='v3'?'vs 3-bet':T.type==='v3j'?'vs 3-bet all-in':T.type==='v4j'?'vs 4-bet all-in':'vs 4-bet'} caricati per questi filtri. Quando li aggiungi compariranno qui.`:'Nessuno spot corrisponde ai filtri. Seleziona almeno uno stack e una posizione.');
 }
 function openSizeOf(stack,pos){ return openSize(stack,pos); }
 function openSize(stack,pos){ const o=S.spots[`open_${stack}_${PC(pos)}`]; return (o&&o.size)||2; }
@@ -1436,11 +1506,14 @@ function seqFor(sp){
 }
 const SLOT=[[50,92],[19,82],[7,50],[19,18],[50,8],[81,18],[93,50],[81,82]];
 const CENTER=[50,50];
+/* where the dealer button sits on the rim of each seat: never towards the centre, where the bets are */
+const DDIR=[[-1,0],[-.71,.71],[0,-1],[-.71,-.71],[-1,0],[.71,-.71],[0,-1],[.71,.71]];
+function dealerHtml(k){ return `<div class="tdealer" style="left:${SLOT[k][0]}%;top:${SLOT[k][1]}%;--dx:${DDIR[k][0]};--dy:${DDIR[k][1]}">D</div>`; }
 function lerp(a,b,t){ return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]; }
 function renderTable(sp){
   const h=POS.indexOf(sp.hero), st=sp.stack, seq=seqFor(sp);
   const bet=[0,0,0,0,0,0,.5,1], tag=Array(8).fill(null), out=Array(8).fill(false), agg=Array(8).fill(false), unk=Array(8).fill(false);
-  for(const e of seq){ if(e.a==='f') out[e.p]=true; else if(e.a==='l') bet[e.p]=1; else if(e.a==='c') bet[e.p]=e.amt||0; else if(e.a==='r'){ bet[e.p]=e.amt; agg[e.p]=true; } else if(e.a==='j'){ bet[e.p]=st; agg[e.p]=true; } else { agg[e.p]=true; if(e.amt){ bet[e.p]=e.amt; tag[e.p]=`${e.a==='3'?'3-bet':'4-bet'} ${fmtSize(e.amt)}`; } else { tag[e.p]=e.a==='3'?'3-bet':'4-bet'; unk[e.p]=true; } } }
+  for(const e of seq){ if(e.a==='f') out[e.p]=true; else if(e.a==='l') bet[e.p]=1; else if(e.a==='c') bet[e.p]=e.amt||0; else if(e.a==='r'){ bet[e.p]=e.amt; agg[e.p]=true; } else if(e.a==='j'){ bet[e.p]=st; agg[e.p]=true; } else { agg[e.p]=true; if(e.amt){ bet[e.p]=e.amt; tag[e.p]=`<span class="tw">${e.a==='3'?'3-bet':'4-bet'}</span>${fmtSize(e.amt)}`; } else { tag[e.p]=e.a==='3'?'3-bet':'4-bet'; unk[e.p]=true; } } }
   const unknown=unk.some(Boolean);
   let html='';
   for(let i=0;i<8;i++){
@@ -1451,7 +1524,7 @@ function renderTable(sp){
     const b=lerp(xy,CENTER,k===0?.36:.42);
     if(tag[i]) html+=`<div class="tbet big" style="left:${b[0]}%;top:${b[1]}%"><i></i>${tag[i]}</div>`;
     else if(bet[i]>0) html+=`<div class="tbet${bet[i]>1?' big':''}" style="left:${b[0]}%;top:${b[1]}%"><i></i>${fmtSize(bet[i])}</div>`;
-    if(POS[i]==='BTN'){ const d=lerp(xy,CENTER,.24); html+=`<div class="tdealer" style="left:${d[0]+(k<4?4:-4)}%;top:${d[1]+(k>2&&k<6?6:-6)}%">D</div>`; }
+    if(POS[i]==='BTN') html+=dealerHtml(k);
   }
   $('tSeats').innerHTML=html;
   const pot=1+bet.reduce((a,b)=>a+b,0);
@@ -1506,11 +1579,11 @@ function answer(a){
   const q=T.cur, sp0=S.spots[q.id], sp={...sp0,mode:spotKind(sp0)}, f=getF(sp,q.i), F={...f,'.':100-fsum(f)};
   const best=Math.max(...Object.values(F)), v=F[a]||0;
   const grade=v>=best-10?2:(v>=20?1:0);
-  T.answered=true; T.last={id:q.id,i:q.i}; T.n++; T.score+=grade===2?1:grade===1?.5:0;
+  T.answered=true; missUpdate(q,grade); T.last={id:q.id,i:q.i}; T.n++; T.score+=grade===2?1:grade===1?.5:0;
   T.streak=grade===2?T.streak+1:0;
   const life=loadLife(); life.n++; life.score+=grade===2?1:grade===1?.5:0; saveLife(life);
   if(grade<2){
-    if(!T.review.some(r=>r.id===q.id&&r.i===q.i)) T.review.push({id:q.id,i:q.i,due:T.asked+4});
+    if(!T.review.some(r=>r.id===q.id&&r.i===q.i)) T.review.push({id:q.id,i:q.i,due:T.asked+15+Math.floor(Math.random()*10)});
     T.misses=[{id:q.id,i:q.i,grade},...T.misses.filter(m=>!(m.id===q.id&&m.i===q.i))].slice(0,10);
   } else if(q.review){ T.misses=T.misses.filter(m=>!(m.id===q.id&&m.i===q.i)); }
   // buttons
@@ -1565,14 +1638,18 @@ document.addEventListener('keydown',e=>{
 function buildMini(){ let h=''; for(let i=0;i<169;i++){ const r=Math.floor(i/13),c=i%13; h+=`<div class="h${r===c?' pair':''}">${handName(i)}</div>`; } $('tMatrix').innerHTML=h; $('tMatrix').style.visibility='hidden'; $('tVMatrix').innerHTML=h; }
 /* ---------- training on ICM solutions: random situation, random decision point, borderline hand ---------- */
 /* a node of any loaded situation (same parser as the navigator) */
-function icmTrainSits(){ const out=[]; for(const ph of icmPhases()) for(const s of icmSits(ph)) if(icmHas(ph,s.id)) out.push({ph,sit:s}); return out; }
-/* ask the cloud copy (site) for every situation not on this device yet */
-function icmTrainFetchAll(){ if(typeof window.icmFetch!=='function'||ICMT.fetching||ICMT.fetched) return; ICMT.fetching=true; ICMT.fetched=true;
+function icmTrainSits(){ const out=[]; for(const ph of icmPhases()) for(const s of icmSits(ph)) if(icmHas(ph,s.id)&&(T.type!=='icm'||icmPhOk(ph))) out.push({ph,sit:s}); return out; }
+function icmPhOk(ph){ return !T.icmPh.length||T.icmPh.includes(ph); }
+/* ask the cloud copy (site) for situations not on this device yet, one phase after the other so all phases arrive together.
+   ICM quiz: all of them; mixed quiz: only a few more each time the app is opened (they are big) */
+function icmTrainFetch(max){ if(typeof window.icmFetch!=='function'||!icmPhases().length) return; ICMT.max=Math.max(ICMT.max||0,max); if(ICMT.fetching) return; ICMT.got=ICMT.got||0; if(ICMT.got>=ICMT.max||ICMT.done) return; ICMT.fetching=true;
   (async()=>{ let have=null; try{ if(typeof window.icmList==='function') have=new Set(await window.icmList()); }catch(e){}
-    for(const ph of icmPhases()) for(const s of icmSits(ph)){ if(icmHas(ph,s.id)||(have&&!have.has(ph+'_'+s.id))) continue;
-      try{ await window.icmFetch(ph,s.id); }catch(e){}
-      if(T.type==='icm'&&S.view==='train'){ icmTrainFilters(); if(!T.cur) nextQIcm(); } }
-    ICMT.fetching=false; })(); }
+    const by=icmPhases().map(ph=>icmSits(ph).filter(s=>!icmHas(ph,s.id)&&(!have||have.has(ph+'_'+s.id))).sort(()=>Math.random()-.5).map(s=>[ph,s.id])), todo=[];
+    for(let k=0;by.some(l=>k<l.length);k++) for(const l of by) if(k<l.length) todo.push(l[k]);
+    while(todo.length&&ICMT.got<ICMT.max){ let k=T.type==='icm'?todo.findIndex(x=>icmPhOk(x[0])):0; if(k<0) k=0; const [ph,sid]=todo.splice(k,1)[0]; ICMT.got++;
+      try{ await window.icmFetch(ph,sid); }catch(e){}
+      if(T.type==='icm'&&S.view==='train'){ icmTrainFilters(); if(!T.cur) nextQ(); } }
+    ICMT.done=!todo.length&&!!have&&have.size>0; ICMT.fetching=false; })(); }
 /* how often a line happens: product of the frequencies of the non-fold actions on the way (folds ignored) */
 function icmReach(ph,sid,pa){ if(!pa) return 1; const t=pa.split('-'); let r=1;
   for(let k=0;k<t.length;k++){ if(t[k]==='F') continue; const nd=icmNodeAt(ph,sid,t.slice(0,k).join('-')); if(!nd) return 0; const a=nd.A.find(x=>x.code===t[k]); r*=a?a.freq/100:0; } return r; }
@@ -1581,9 +1658,28 @@ const ICMT={nodes:new Map()};
 function icmTrainNodes(ph,sid){ const key=ph+'|'+sid, T0=ICMX.data[ph]&&ICMX.data[ph][sid]; if(!T0) return [];
   let e=ICMT.nodes.get(key); if(e&&e.n===Object.keys(T0.nodes).length) return e.list;
   const list=[]; for(const pa of Object.keys(T0.nodes)){ const nd=icmNodeAt(ph,sid,pa); if(!nd) continue;
-    if(nd.A.filter(a=>a.freq>=1).length<2) continue; const r=icmReach(ph,sid,pa); if(r<=0) continue; list.push([pa,Math.sqrt(r)]); }
+    if(nd.A.filter(a=>a.freq>=1).length<2) continue; const r=icmReach(ph,sid,pa); if(r<=0) continue; list.push([pa,Math.sqrt(r),icmDesc(ph,sid,pa)]); }
   ICMT.nodes.set(key,{n:Object.keys(T0.nodes).length,list}); return list; }
 function icmPick(list){ let s=0; for(const x of list) s+=x[1]; let u=Math.random()*s; for(const x of list){ u-=x[1]; if(u<=0) return x[0]; } return list.length?list[list.length-1][0]:null; }
+/* the same description as the ChipEV spots (kind, hero, villain, effective stack, facing an all-in) read from the line */
+function icmDesc(ph,sid,pa){ const sit=icmSitOf(ph,sid), nd=icmNodeAt(ph,sid,pa), h=nd.pos, A=[]; let pre='';
+  for(const c of (pa?pa.split('-'):[])){ const n0=icmNodeAt(ph,sid,pre); if(n0&&c!=='F'){ const a=n0.A.find(x=>x.code===c); A.push({p:n0.pos,a:c[0]!=='R'?'c':a&&a.allin?'j':'r'}); } pre=pre?pre+'-'+c:c; }
+  const R=A.filter(x=>x.a!=='c'), C=A.filter((x,n)=>x.a==='c'&&A.slice(0,n).some(y=>y.a!=='c')), L=R[R.length-1], j=!!L&&L.a==='j', mine=R.some(x=>x.p===h), n=R.length;
+  const k=!A.length?'open':A.every(x=>isBl(x.p))&&isBl(h)?(n===1&&A.length===1?(j?'vsj':'vs'):'bvb'):n===0?'sq'
+    :n===1?(C.length>1?'sq2':C.length?'sq':j?'vsj':'vs')
+    :C.length?(n===2?(C.length>1?'vsq2':'vsq'):'sqj')
+    :n===2?(R[0].p===h?(j?'v3j':'v3'):'c4')
+    :(mine&&(n>3||L.p===R[0].p))?(j?'v4j':'v4'):'vc4';
+  const me=POS.indexOf(h), o=icmState(sit.stacks,pa).alive.filter(x=>x!==me).map(x=>sit.stacks[x]);
+  return {k,h,v:L?L.p:A.length?A[A.length-1].p:null,st:Math.min(sit.stacks[me],Math.max(...o)),j}; }
+/* phase, then situation, then kind of spot from the bag: three situations at a time, least seen question wins */
+function pickIcm(){ const sits=icmTrainSits(); if(!sits.length) return null; const P={}; for(const x of sits) (P[x.ph]=P[x.ph]||[]).push(x);
+  for(let t=0;t<6;t++){ const S3=[0,1,2].map(()=>rnd(P[rnd(Object.keys(P))])), L=S3.map(x=>icmTrainNodes(x.ph,x.sit.id).filter(n=>themeOk(n[2])));
+    const has=new Set(L.flat().map(n=>n[2].k)); if(!has.size) continue;
+    const kd=fromBag('icm',BAG,x=>has.has(x)); if(!kd) continue;
+    const c=[]; S3.forEach(({ph,sit},m)=>{ const l=L[m].filter(n=>n[2].k===kd); for(let u=0;u<4&&l.length;u++){ const pa=icmPick(l), b=icmBorder(icmNodeAt(ph,sit.id,pa)); for(let w=0;w<3&&b.length;w++) c.push({icm:true,ph,sid:sit.id,pa,i:rnd(b)}); } });
+    const q=leastSeen(c); if(q) return q; }
+  return null; }
 /* hand -> {r,b,j,c,l} percentages, the shape the training grid and colours use (fold left out) */
 function icmF(nd,i){ const f={}; nd.A.forEach((a,k)=>{ if(a.cls==='f') return; const v=Math.round(nd.F[i][k]); if(v>0) f[a.cls]=(f[a.cls]||0)+v; }); return f; }
 function icmBorder(nd){ const cat=i=>{ const f=clean(icmF(nd,i)), s=fsum(f); if(s<50) return '.'; return T.split?primary(f):'P'; };
@@ -1595,22 +1691,9 @@ function icmBorder(nd){ const cat=i=>{ const f=clean(icmF(nd,i)), s=fsum(f); if(
 /* chips: what each seat has put in, and what the hero must add to call */
 function icmBets(sit,pa){ const st=icmState(sit.stacks,pa), h=st.actor; const mx=Math.max(...st.put); return {st,h,call:h>=0?Math.min(mx-st.put[h],st.behind[h]):0}; }
 function icmAnsLabel(a,b){ if(a.cls==='c'&&a.type==='CALL') return `Call ${fmtStack(b.call)}`; return a.lab; }
-function nextQIcm(){
-  const wasAns=T.answered&&!!T.cur; T.asked++;
-  let q=null; const di=T.review.findIndex(r=>r.icm&&r.due<=T.asked);
-  if(di>=0){ const r=T.review.splice(di,1)[0]; if(icmNodeAt(r.ph,r.sid,r.pa)) q={icm:true,ph:r.ph,sid:r.sid,pa:r.pa,i:r.i,review:true}; }
-  if(!q){ const sits=icmTrainSits();
-    for(let t=0;t<40&&sits.length;t++){ const {ph,sit}=sits[Math.floor(Math.random()*sits.length)]; const pa=icmPick(icmTrainNodes(ph,sit.id)); if(pa==null) continue;
-      const nd=icmNodeAt(ph,sit.id,pa), b=icmBorder(nd); if(!b.length) continue; const i=b[Math.floor(Math.random()*b.length)];
-      if(T.last&&T.last.pa===pa&&T.last.sid===sit.id&&T.last.i===i) continue; q={icm:true,ph,sid:sit.id,pa,i}; break; } }
-  if(!q){ showEmpty(); $('tEmpty').textContent=Object.keys(ICMX.data).length?'Nessuno spot ICM utilizzabile per ora.':'Le soluzioni ICM non sono ancora caricate su questo dispositivo: attendi qualche secondo.'; return; }
-  q.cards=dealSuits(q.i); T.cur=q; T.answered=false; renderQIcm();
-  if(wasAns){ const top=$('tCrumbs').getBoundingClientRect().top, bot=$('tAnswers').getBoundingClientRect().bottom;
-    if(top<0||bot>innerHeight){ const smooth=!matchMedia('(prefers-reduced-motion: reduce)').matches; $('tCrumbs').scrollIntoView({block:'start',behavior:smooth?'smooth':'auto'}); } }
-}
 function icmSitOf(ph,sid){ return icmSits(ph).find(x=>x.id===sid)||null; }
 function renderQIcm(){
-  const q=T.cur, sit=icmSitOf(q.ph,q.sid), nd=icmNodeAt(q.ph,q.sid,q.pa); if(!sit||!nd){ nextQIcm(); return; }
+  const q=T.cur, sit=icmSitOf(q.ph,q.sid), nd=icmNodeAt(q.ph,q.sid,q.pa); if(!sit||!nd){ nextQ(); return; }
   const b=icmBets(sit,q.pa), h=POS.indexOf(nd.pos);
   $('tEmpty').hidden=true; $('tFeedback').hidden=true; $('tNextRow').hidden=true;
   $('tSpot').innerHTML=`${nd.pos}<span class="bb">${fmtStack(b.st.behind[h]+b.st.put[h])}bb · ${ICMPH[q.ph]}</span>`;
@@ -1633,10 +1716,10 @@ function renderTableIcm(sit,ph,sid,pa,b){
     html+=`<div class="seat${folded[i]?' out':''}${me?' me':''}${agg[i]&&!me?' agg':''}" style="left:${xy[0]}%;top:${xy[1]}%"><b>${POS[i]}</b><span>${fmtStack(st.behind[i])}</span></div>`;
     const bp=lerp(xy,CENTER,k===0?.36:.42);
     if(st.put[i]>0) html+=`<div class="tbet${st.put[i]>1?' big':''}" style="left:${bp[0]}%;top:${bp[1]}%"><i></i>${fmtStack(st.put[i])}</div>`;
-    if(POS[i]==='BTN'){ const d=lerp(xy,CENTER,.24); html+=`<div class="tdealer" style="left:${d[0]+(k<4?4:-4)}%;top:${d[1]+(k>2&&k<6?6:-6)}%">D</div>`; } }
+    if(POS[i]==='BTN') html+=dealerHtml(k); }
   $('tSeats').innerHTML=html;
   const pot=1+st.put.reduce((a,x)=>a+x,0);
-  let ph2=`<small>ICM · ${ICMPH[ph]} · ante 1bb</small><b>${fmtStack(pot)} bb</b>`;
+  let ph2=`<small>ICM · ante 1bb</small><b>${fmtStack(pot)} bb</b>`;
   T.need=b.call>0?b.call/(pot+b.call)*100:null; if(b.call>0) ph2+=`<em>pot odds ${(b.call/(pot+b.call)*100).toFixed(1)}%</em>`;
   $('tPot').innerHTML=ph2;
   pre=''; const cr=[];
@@ -1651,10 +1734,10 @@ function answerIcm(code){
   const q=T.cur, sit=icmSitOf(q.ph,q.sid), nd=icmNodeAt(q.ph,q.sid,q.pa); if(!nd) return;
   const b=icmBets(sit,q.pa), k=nd.A.findIndex(a=>a.code===code), v=k>=0?nd.F[q.i][k]:0, best=Math.max(...nd.F[q.i]);
   const grade=v>=best-10?2:(v>=20?1:0);
-  T.answered=true; T.last={pa:q.pa,sid:q.sid,i:q.i}; T.n++; T.score+=grade===2?1:grade===1?.5:0; T.streak=grade===2?T.streak+1:0;
+  T.answered=true; missUpdate(q,grade); T.last={pa:q.pa,sid:q.sid,i:q.i}; T.n++; T.score+=grade===2?1:grade===1?.5:0; T.streak=grade===2?T.streak+1:0;
   const life=loadLife(); life.n++; life.score+=grade===2?1:grade===1?.5:0; saveLife(life);
   const same=m=>m.icm&&m.ph===q.ph&&m.sid===q.sid&&m.pa===q.pa&&m.i===q.i;
-  if(grade<2){ if(!T.review.some(same)) T.review.push({icm:true,ph:q.ph,sid:q.sid,pa:q.pa,i:q.i,due:T.asked+4});
+  if(grade<2){ if(!T.review.some(same)) T.review.push({icm:true,ph:q.ph,sid:q.sid,pa:q.pa,i:q.i,due:T.asked+15+Math.floor(Math.random()*10)});
     T.misses=[{icm:true,ph:q.ph,sid:q.sid,pa:q.pa,i:q.i,grade},...T.misses.filter(m=>!same(m))].slice(0,10); }
   else if(q.review) T.misses=T.misses.filter(m=>!same(m));
   $('tAnswers').querySelectorAll('.abtn').forEach(x=>{ x.disabled=true; if(x.dataset.a===code){ x.classList.add('chosen'); const hc=$('tCrumbs').querySelector('.crumb.me em'); if(hc){ hc.textContent=x.firstChild.textContent; hc.classList.add('done'); } } });
@@ -1675,14 +1758,15 @@ function answerIcm(code){
   if($('tNextRow').getBoundingClientRect().bottom>innerHeight) $('tNextRow').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
 function icmTrainFilters(){
-  icmTrainFetchAll();
+  icmTrainFetch(Infinity);
   $('tGridWrap').hidden=true; $('tSingle').hidden=true;
-  const sits=icmTrainSits(); let tot=0; for(const ph of icmPhases()) tot+=icmSits(ph).length;
-  $('tPool').textContent=sits.length?`${sits.length} situazioni ICM su ${tot} disponibili · tutte le fasi, a caso`:'Soluzioni ICM non ancora caricate';
+  $('tPhases').innerHTML=`<button class="chip sm" data-ph="*" aria-pressed="${!T.icmPh.length}">Tutte</button>`+icmPhases().map(p=>`<button class="chip sm" data-ph="${p}" aria-pressed="${T.icmPh.includes(p)}">${ICMPH[p]}</button>`).join('');
+  const sits=icmTrainSits(); let tot=0; for(const ph of icmPhases()) if(icmPhOk(ph)) tot+=icmSits(ph).length;
+  $('tPool').textContent=sits.length?`${sits.length} situazioni ICM su ${tot} disponibili`:'Soluzioni ICM non ancora caricate';
   $('tSelSum').textContent=''; saveSel();
 }
 function icmOpenInNav(q){ N.fmt='icm'; NI.ph=q.ph; NI.sid=q.sid; NI.pa=q.pa; NI.view=null; saveIcm(); setView('nav'); }
-$('t-icm').addEventListener('click',()=>{ if(T.type!=='icm'){ T.prevType=T.type; T.type='icm'; T.review=[]; T.cur=null; icmTrainFetchAll(); filtersChanged(); } });
+$('t-icm').addEventListener('click',()=>{ if(T.type!=='icm'){ T.prevType=T.type; T.type='icm'; T.review=[]; T.cur=null; filtersChanged(); } });
 
 /* ---------- equity: Monte Carlo of the hero's exact cards vs the villain's range for the previous action ---------- */
 const ER='23456789TJQKA', ES='shdc';
