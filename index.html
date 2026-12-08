@@ -1476,13 +1476,16 @@ function callAmt(sp){ const b=seqBets(sp); if(!b) return null; const h=POS.index
 function callLab(sp,base){ const c=callAmt(sp); return c?`${base} ${fmtSize(c)}`:base; }
 /* size of the 3-bet vs an open (from the opener's vs-3-bet spot) and of the 4-bet vs a 3-bet */
 function size3(stack,opener,hero){ const pre=`ln_${stack}_${PC(opener)}r.${PC(hero)}r_`; for(const id in S.spots){ if(!id.startsWith(pre)) continue; const n=noteSz(S.spots[id],/3-bet a? ?(\d+(?:\.\d+)?)bb/); if(n) return n; } return null; }
+/* size of the next raise from a ChipEV spot: 3-bet (vs open), 4-bet (vs 3-bet), 5-bet (vs 4-bet); null when unknown */
+function nextSize(sp){ const k=spotKind(sp); if(k==='vs'){ const o=PC(sp.villain), d=S.spots[`ln_${sp.stack}_${o}r.${PC(sp.hero)}r_${o}`]; return noteSz(d,/fa 3-bet a? ?(\d+(?:\.\d+)?)bb/)||size3(sp.stack,sp.villain,sp.hero); }
+  return k==='v3'?size4(sp):k==='v4'?noteSz(sp,/5-bet \(non all-in\) è a (\d+(?:\.\d+)?)bb/):null; }
 function size4(sp){ return noteSz(sp,/4-bet \(non all-in\) è a (\d+(?:\.\d+)?)bb/)||noteSz(sp,/fa 4-bet (\d+(?:\.\d+)?)bb/); }
 function answersFor(sp){
   const kd=spotKind(sp), J=`All-in ${sp.stack}`;
   if(kd==='v3j') return [['.','Fold'],['c',`Call ${fmtSize(sp.stack-openSize(sp.stack,sp.hero))}`]];
   if(kd==='v4j'||kd==='vsj') return [['.','Fold'],['c',callLab(sp,'Call')]];
   if(kd==='bvb'||kd==='c4'||kd==='sq2'||kd==='vc4'||kd==='vsq2'||kd==='sq'||kd==='vsq'||kd==='sqj'){ const L=sp.lab||{}, chk=L.c==='Check'; return [...(chk?[]:[['.','Fold']]),...'cbrj'.split('').filter(a=>L[a]).map(a=>[a,a==='c'&&!chk&&!/\d/.test(L.c)?callLab(sp,L.c):L[a]])].sort((x,y)=>'.crbj'.indexOf(x[0])-'.crbj'.indexOf(y[0])); }
-  if(kd!=='open'){ const vl=spotVillain(sp), rs=kd==='vs'?size3(sp.stack,vl,sp.hero):kd==='v3'?size4(sp):null; return [['.','Fold'],['c',callLab(sp,'Call')],['r',actLabel(kd,'r')+(rs?' '+fmtSize(rs):'')],['j',J]]; }
+  if(kd!=='open'){ const vl=spotVillain(sp), rs=nextSize(sp); return [['.','Fold'],['c',callLab(sp,'Call')],['r',actLabel(kd,'r')+(rs?' '+fmtSize(rs):'')],['j',J]]; }
   const R=lbl(sp,'open','r'); return sp.hero==='SB'?[['.','Fold'],['l','Limp'],['r',R],['j',J]]:[['.','Fold'],['r',R],['j',J]];
 }
 /* the betting sequence before the hero acts: [{p:index, a:'f'|'r'|'3'|'4', amt}] */
@@ -1888,6 +1891,8 @@ function nApply(s,p,a){
   if(a==='r'){ s.bet=Math.floor(s.bet)+1; s.inv[p]=s.bet; s.level++; return; }
   if(a==='j'){ s.bet=Infinity; s.inv[p]=Infinity; s.allin[p]=true; s.level++; }
 }
+/* raise sizes already looked up, per spot */
+const NSZ=new WeakMap();
 function nNode(s,p){
   const pos=POS[p], t=s.tokens;
   let key,mode,villain=null,line=null;
@@ -1897,6 +1902,7 @@ function nNode(s,p){
   const opts=nOpts(s,p), lab={}; opts.forEach(a=>lab[a]=nLabel(s,p,a));
   const spx=S.spots[key]; if(spx&&spx.lab){ for(const a in spx.lab) if(opts.includes(a)||a==='b') lab[a]=spx.lab[a]; if(spx.lab.b&&!opts.includes('b')&&opts.includes('r')) opts.splice(opts.indexOf('r')+1,0,'b'); }
   if(mode==='open'&&lab.r){ const osp=S.spots[key]; if(showSize(osp)) lab.r=`Raise ${fmtSize(osp.size)}`; }
+  if(mode!=='open'&&lab.r&&spx&&!(spx.lab&&spx.lab.r)){ const z=NSZ.get(spx)||nextSize(spx); if(z){ NSZ.set(spx,z); lab.r+=' '+fmtSize(z); } }
   return {p,pos,mode,villain,line,key,opts,lab,level:s.level,state:nClone(s)};
 }
 /* replay the line: past decisions, current decision, players still to act (if everyone before them folds), end text */
