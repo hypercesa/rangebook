@@ -2220,24 +2220,36 @@ function renderNavIcmHand(){ const w=icmWalk(); const all=w?[...w.past,...(w.cur
 /* ---------- bubble factor (ICM Malmuth-Harville, come Cesa Solver) ---------- */
 const BFPAY=(()=>{ const t='1:15.19,2:10.96,3:7.94,4:5.76,5:4.17,6:3.06,7:2.24,8:1.64,9:1.39,10:1.02,11:0.95,12-13:0.82,14:0.77,15-17:0.70,18-21:0.60,22-23:0.55,24-25:0.51,26-33:0.46,34-35:0.44,36-41:0.41,42-53:0.38,54-57:0.35,58-73:0.33,74-77:0.31,78-89:0.29,90-101:0.27,102-116:0.23,117-125:0.22,126-150:0.20';
   const out=[]; for(const p of t.split(',')){ const [pl,v]=p.split(':'); const [a,b]=pl.split('-').map(Number); for(let k=a;k<=(b||a);k++) out.push(+v); } return out; })();
-function icmEq(target,others,fieldN,fieldS,pay){
-  if(!(fieldS>0)) fieldN=0; const len=pay.length; if(!len) return 0;
-  if(target<=0){ const alive=others.filter(s=>s>0).length+fieldN; return pay[alive]||0; }
-  const ratios=others.filter(s=>s>0).map(s=>s/target), fr=fieldS/target;
-  let pmf=new Float64Array(len), nx=new Float64Array(len);
-  const binom=(lnq)=>{ pmf.fill(0); if(fieldN===0||lnq===0){ pmf[0]=1; return; }
-    const lnp=Math.log(-Math.expm1(lnq)); let lnc=0;
-    for(let k=0;k<len&&k<=fieldN;k++){ if(k>0) lnc+=Math.log(fieldN-k+1)-Math.log(k); const v=lnc+k*lnp+(fieldN-k)*lnq; pmf[k]=v>-745?Math.exp(v):0; } };
+/* altri tavoli: n stack con distribuzione gamma (forma 2.5) di media avg, raggruppati in gruppi di stack uguale */
+const BFSHAPE=2.5, BFGROUPS=16;
+function bfField(n,avg){ if(n<=0) return []; const k=BFSHAPE, pdf=x=>Math.pow(x,k-1)*Math.exp(-x*k);
+  const cdf=[],dx=.002; let c=0; for(let x=dx;x<12;x+=dx){ c+=pdf(x)*dx; cdf.push([x,c]); }
+  const q=[]; let j=0; for(let i=0;i<n;i++){ const p=(i+.5)/n*c; while(cdf[j][1]<p) j++; q.push(cdf[j][0]); }
+  const m=q.reduce((a,b)=>a+b)/n, G=Math.min(BFGROUPS,n), out=[];
+  for(let g=0;g<G;g++){ const a=Math.round(g*n/G), b=Math.round((g+1)*n/G); if(b<=a) continue; let s=0; for(let i=a;i<b;i++) s+=q[i]; out.push([b-a,s/(b-a)*avg/m]); }
+  return out; }
+function icmEq(target,others,groups,pay){
+  const len=pay.length; if(!len) return 0;
+  if(target<=0){ const alive=others.filter(s=>s>0).length+groups.reduce((a,g)=>a+g[0],0); return pay[alive]||0; }
+  const ratios=others.filter(s=>s>0).map(s=>s/target), gr=groups.map(g=>[g[0],g[1]/target]);
+  let pmf=new Float64Array(len), nx=new Float64Array(len); const bn=new Float64Array(len);
   const H=1/32, n=128, hp=Math.PI/2; let sum=0;
   for(let j=-n;j<=n;j++){ const t=j*H, u=hp*Math.sinh(t), x=-2*u;
     const lnw=-(x>30?x:Math.log1p(Math.exp(x))); const ch=Math.cosh(u), wt=hp*Math.cosh(t)/(2*ch*ch); if(!(wt>=1e-300)) continue;
-    binom(fr*lnw);
-    for(const r of ratios){ const p=-Math.expm1(r*lnw); nx[0]=pmf[0]*(1-p); for(let k=1;k<len;k++) nx[k]=pmf[k]*(1-p)+pmf[k-1]*p; const tmp=pmf; pmf=nx; nx=tmp; }
-    let e=0; for(let k=0;k<len;k++) e+=pmf[k]*pay[k]; sum+=wt*e; }
+    pmf.fill(0); pmf[0]=1; let hi=0; // hi = ultimo indice non nullo di pmf
+    for(const [cnt,r] of gr){ const lnq=r*lnw; if(lnq===0) continue; const lnp=Math.log(-Math.expm1(lnq));
+      // binomiale del gruppo, solo i valori non trascurabili
+      let lnc=0, lo=-1, bh=-1; const top=Math.min(cnt,len-1);
+      for(let k=0;k<=top;k++){ if(k>0) lnc+=Math.log(cnt-k+1)-Math.log(k); const v=lnc+k*lnp+(cnt-k)*lnq; const e=v>-40?Math.exp(v):0; bn[k]=e; if(e>0){ if(lo<0) lo=k; bh=k; } }
+      if(lo<0) continue; nx.fill(0); const nh=Math.min(len-1,hi+bh);
+      for(let a=0;a<=hi;a++){ const pa=pmf[a]; if(pa===0) continue; const lim=Math.min(bh,len-1-a); for(let k=lo;k<=lim;k++) nx[a+k]+=pa*bn[k]; }
+      const tmp=pmf; pmf=nx; nx=tmp; hi=nh; }
+    for(const r of ratios){ const p=-Math.expm1(r*lnw); const top=Math.min(len-1,hi+1); for(let k=top;k>=1;k--) pmf[k]=pmf[k]*(1-p)+pmf[k-1]*p; pmf[0]*=(1-p); hi=top; }
+    let e=0; for(let k=0;k<=hi;k++) e+=pmf[k]*pay[k]; sum+=wt*e; }
   return sum*H; }
 /* griglia GTO Wizard: [bubble factor, risk premium %] di i (chi decide) contro j, all-in senza piatto */
-function bfGrid(stacks,fieldN,fieldS){ const n=stacks.length, pay=BFPAY.slice(0,n+fieldN);
-  const val=(s,i)=>icmEq(s[i],s.filter((_,k)=>k!==i),fieldN,fieldS,pay);
+function bfGrid(stacks,fieldN,fieldAvg){ const n=stacks.length, pay=BFPAY.slice(0,n+fieldN), groups=bfField(fieldN,fieldAvg);
+  const val=(s,i)=>icmEq(s[i],s.filter((_,k)=>k!==i),groups,pay);
   const now=stacks.map((_,i)=>val(stacks,i)); const g=stacks.map(()=>Array(n).fill(null));
   for(let i=0;i<n;i++) for(let j=0;j<n;j++){ if(i===j) continue; const a=Math.min(stacks[i],stacks[j]), s=stacks.slice();
     s[i]+=a; s[j]-=a; const win=val(s,i); s[i]-=2*a; s[j]+=2*a; const lose=val(s,i); const gain=win-now[i];
@@ -2268,7 +2280,7 @@ function renderIcm(){ if(S.view!=='icm') return;
   $('iOv').className='iov';
   if(NI.mode==='bf'){ $('iVs').hidden=true; $('iOv').className='iov bfw'; $('iOv').innerHTML=cur?bfHtml(cur):'';
     const pr=icmPr(NI.ph);
-    $('iNote').textContent=cur?`Riga = chi decide se chiamare l'all-in, colonna = chi va all-in. Sopra il risk premium (equity in più che serve rispetto al chip EV), sotto il bubble factor (valore perso se perdi / valore guadagnato se vinci). All-in dello stack effettivo senza piatto in mezzo, come la griglia di GTO Wizard. ICM sui premi del torneo da 1000 giocatori con ${pr} rimasti${pr>8?` (gli altri ${pr-8} con lo stack medio)`:''}.`:'';
+    $('iNote').textContent=cur?`Riga = chi decide se chiamare l'all-in, colonna = chi va all-in. Sopra il risk premium (equity in più che serve rispetto al chip EV), sotto il bubble factor (valore perso se perdi / valore guadagnato se vinci). All-in dello stack effettivo senza piatto in mezzo, come la griglia di GTO Wizard. ICM sui premi del torneo da 1000 giocatori con ${pr} rimasti${pr>8?`: i ${pr-8} degli altri tavoli hanno stack stimati intorno alla media (molti corti, pochi grandi), come fa GTO Wizard, quindi i numeri possono differire di qualche centesimo`:''}.`:'';
     return; }
   const has=cur&&icmHas(NI.ph,cur.id); let cards=[];
   if(cur&&has){
