@@ -449,6 +449,17 @@ table.isit{border-collapse:collapse;width:100%;font-family:var(--mono);font-size
 .isit td.small{color:#ff8a80}
 .iov{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .iov.bfw{display:block;overflow-x:auto}
+.gmw{position:relative}
+.bfpop{position:absolute;inset:6px 6px auto 6px;z-index:5;background:var(--g-panel);border:1px solid var(--g-line);border-radius:10px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.45);max-height:calc(100% - 12px);overflow:auto}
+.bfpop header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-weight:600}
+.bfpop header button{background:none;border:0;color:var(--g-muted);font-size:1.2rem;line-height:1;padding:2px 6px;cursor:pointer}
+.bfpop .ghint{margin:6px 2px 0;font-size:.72rem}
+.gchip.bfbtn{display:inline-flex;align-items:center;gap:5px;font-family:var(--body);font-size:.84rem;cursor:pointer}
+.gchip.bfbtn svg{width:16px;height:16px}
+.gchip.bfbtn.on{color:#08130c}
+@media(max-width:600px){.gmw{display:flex;flex-direction:column} .bfpop{position:static;order:-1;max-height:none;box-shadow:none;margin-bottom:10px;padding:6px}}
+table.bfg tr.hi th{color:var(--g-acc)}
+table.bfg tr.hi th b{color:var(--g-acc)}
 table.bfg{border-collapse:collapse;font-family:var(--mono);font-size:.72rem;font-variant-numeric:tabular-nums;margin:0 auto}
 table.bfg th{color:var(--g-muted);font-weight:500;padding:3px 5px;white-space:nowrap;line-height:1.2}
 table.bfg th b{color:var(--g-ink);display:block}
@@ -792,7 +803,7 @@ table.bfg td b{display:block;font-size:.78rem}
     </div>
     <div class="gbar" id="nBar"></div>
     <div class="gmain">
-      <div class="gpanel"><div class="gmatrix" id="nMatrix"></div></div>
+      <div class="gpanel gmw"><div class="gmatrix" id="nMatrix"></div><div class="bfpop" id="nBf" hidden></div></div>
       <div class="gside">
         <div class="gpanel" style="display:flex;flex-direction:column;gap:10px">
           <div><div class="gtitle" id="nTitle"></div><div class="gsub" id="nSub"></div></div>
@@ -2143,12 +2154,13 @@ function icmBg(nd,i){ const segs=nd.A.map((a,k)=>[a.cls,nd.F[i][k]]).filter(x=>x
 function icmStackTxt(sit,i,pa){ const st=icmState(sit.stacks,pa||''); return fmtStack(st.behind[i]); }
 function navFmtUi(){ const icm=N.fmt==='icm';
   [...$('nFmt').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===N.fmt));
-  $('nStacks').hidden=icm; $('nIcmCtl').hidden=!icm; $('nOpen').hidden=icm; $('nImp').hidden=icm||$('nImp').hidden; }
+  $('nStacks').hidden=icm; $('nIcmCtl').hidden=!icm; if(!icm) $('nBf').hidden=true; $('nOpen').hidden=icm; $('nImp').hidden=icm||$('nImp').hidden; }
 $('nFmt').addEventListener('click',e=>{ const b=e.target.closest('[data-f]'); if(!b) return; N.fmt=b.dataset.f; saveIcm(); if(N.fmt==='chip') $('nImp').hidden=false; renderNav(); });
 function icmCtlHtml(){ const phs=icmPhases(); const sit=icmCur(); const sits=icmSits(NI.ph);
   return `<div class="iphs">${phs.map(k=>`<button class="gchip${k===NI.ph?' on':''}" data-iph="${k}">${ICMPH[k]}</button>`).join('')}</div>`+
-    (sits.length?`<select id="nIcmSit" aria-label="Situazione">${sits.map(x=>`<option value="${x.id}"${sit&&x.id===sit.id?' selected':''}>${icmHas(NI.ph,x.id)?'●':'○'} Medio ${x.avg} · ${x.stacks.join(' / ')}</option>`).join('')}</select>`:''); }
-$('nIcmCtl').addEventListener('click',e=>{ const b=e.target.closest('[data-iph]'); if(!b) return; NI.ph=b.dataset.iph; NI.pa=''; NI.view=null; icmKeepSit(); saveIcm(); renderNav(); });
+    (sits.length?`<select id="nIcmSit" aria-label="Situazione">${sits.map(x=>`<option value="${x.id}"${sit&&x.id===sit.id?' selected':''}>${icmHas(NI.ph,x.id)?'●':'○'} Medio ${x.avg} · ${x.stacks.join(' / ')}</option>`).join('')}</select>`:'')+
+    (sit?`<button class="gchip bfbtn${NI.bf?' on':''}" data-ibf aria-pressed="${!!NI.bf}" title="Fattori di bubble"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="14" r="6"/><circle cx="17.5" cy="6.5" r="3.5"/><path d="M6.5 12.2a3 3 0 0 1 2.3-1.7" stroke-linecap="round"/></svg>Bubble</button>`:''); }
+$('nIcmCtl').addEventListener('click',e=>{ if(e.target.closest('[data-ibf]')){ NI.bf=!NI.bf; renderNav(); return; } const b=e.target.closest('[data-iph]'); if(!b) return; NI.ph=b.dataset.iph; NI.pa=''; NI.view=null; icmKeepSit(); saveIcm(); renderNav(); });
 $('nIcmCtl').addEventListener('change',e=>{ if(e.target.id!=='nIcmSit') return; NI.sid=+e.target.value; NI.pa=''; NI.view=null; saveIcm(); renderNav(); });
 /* switching phase keeps the same stack configuration when that phase has it */
 function icmKeepSit(){ const prev=Object.values(ICMX.index&&ICMX.index.phases||{}).flatMap(p=>p.sits).find(s=>s[0]===NI.sid);
@@ -2160,7 +2172,7 @@ function icmCard(sit,item,kind,shown){ const nd=item.nd, i=POS.indexOf(nd.pos);
 function renderNavIcm(){
   $('nIcmCtl').innerHTML=icmCtlHtml();
   const w=icmWalk(); const cells=$('nMatrix').children;
-  if(!w){ $('nBar').innerHTML=''; $('nTitle').textContent='ICM'; $('nSub').textContent='Nessuna soluzione ICM caricata per ora.'; $('nBoxes').innerHTML=''; $('nStrip').style.background=''; $('nNote').hidden=true; $('nLine').textContent=''; $('nMatrix').classList.add('nodata'); $('nBack').disabled=true; $('nReset').disabled=true; renderNavIcmHand(); return; }
+  if(!w){ $('nBar').innerHTML=''; $('nTitle').textContent='ICM'; $('nSub').textContent='Nessuna soluzione ICM caricata per ora.'; $('nBoxes').innerHTML=''; $('nStrip').style.background=''; $('nNote').hidden=true; $('nLine').textContent=''; $('nMatrix').classList.add('nodata'); $('nBack').disabled=true; $('nReset').disabled=true; renderNavBf(-1); renderNavIcmHand(); return; }
   const all=[...w.past,...(w.cur?[w.cur]:[])];
   const shown=(NI.view!=null&&all[NI.view])||w.cur||w.past[w.past.length-1]||null;
   let h=w.past.map(x=>icmCard(w.sit,x,'past',shown)).join('');
@@ -2190,8 +2202,12 @@ function renderNavIcm(){
   const stk=w.sit.stacks.map((v,i)=>`${POS[i]} ${fmtStack(v)}`).join(' · ');
   const lt=lineTxt(w.past.length); $('nLine').innerHTML=(lt?'Linea: '+lt+'<br>':'')+`Stack: ${stk}`;
   $('nBack').disabled=!NI.pa; $('nReset').disabled=!NI.pa;
+  renderNavBf(nd?POS.indexOf(nd.pos):-1);
   renderNavIcmHand();
 }
+function renderNavBf(hi){ const sit=icmCur(), el=$('nBf'); el.hidden=!(NI.bf&&sit); if(el.hidden) return;
+  el.innerHTML=`<header><span>Fattori di bubble</span><button data-bfx aria-label="Chiudi">×</button></header>${bfHtml(sit,hi)}<p class="ghint">Riga = chi chiama l'all-in, colonna = chi va all-in. Sopra il risk premium, sotto il bubble factor.</p>`; }
+$('nBf').addEventListener('click',e=>{ if(e.target.closest('[data-bfx]')){ NI.bf=false; renderNav(); } });
 function renderNavIcmHand(){ const w=icmWalk(); const all=w?[...w.past,...(w.cur?[w.cur]:[])]:[];
   const shown=w&&((NI.view!=null&&all[NI.view])||w.cur||w.past[w.past.length-1]); const nd=shown&&shown.nd, i=N.hover;
   [...$('nMatrix').children].forEach((c,k)=>c.classList.toggle('hot',k===i));
@@ -2229,14 +2245,14 @@ function bfGrid(stacks,fieldN,fieldS){ const n=stacks.length, pay=BFPAY.slice(0,
   return g; }
 function icmPr(ph){ const P=ICMX.index&&ICMX.index.phases&&ICMX.index.phases[ph]; return P&&P.pr>=8?P.pr:8; }
 const BFC=new Map();
-function bfHtml(sit){ const ph=NI.ph, key=ph+'|'+sit.id; let g=BFC.get(key);
+function bfHtml(sit,hi){ const ph=NI.ph, key=ph+'|'+sit.id; let g=BFC.get(key);
   if(!g){ if(!BFC.has(key+'~')){ BFC.set(key+'~',1); setTimeout(()=>{ const pr=icmPr(ph), A=.125;
-        BFC.set(key,bfGrid(sit.stacks.map(v=>v+A),Math.max(0,pr-8),sit.avg+A)); if(S.view==='icm'&&NI.mode==='bf') renderIcm(); },30); }
+        BFC.set(key,bfGrid(sit.stacks.map(v=>v+A),Math.max(0,pr-8),sit.avg+A)); if(S.view==='icm'&&NI.mode==='bf') renderIcm(); if(S.view==='nav'&&N.fmt==='icm'&&NI.bf) renderNav(); },30); }
     return '<p class="ghint">Calcolo dei bubble factor…</p>'; }
   const col=c=>{ const t=Math.max(0,Math.min(1,c[1]/20)); return `hsl(${Math.round(120-120*t)},70%,72%)`; };
   const hd=i=>`<b>${POS[i]}</b>${fmtStack(sit.stacks[i])}`;
   return `<table class="bfg"><tr><th></th>${sit.stacks.map((_,j)=>`<th>${hd(j)}</th>`).join('')}</tr>`+
-    g.map((row,i)=>`<tr><th>${hd(i)}</th>${row.map(c=>c?`<td style="background:${col(c)}"><b>${c[1]>=0?'+':''}${c[1].toFixed(1)}%</b>${c[0].toFixed(2)}</td>`:'<td class="d"></td>').join('')}</tr>`).join('')+'</table>'; }
+    g.map((row,i)=>`<tr${i===hi?' class="hi"':''}><th>${hd(i)}</th>${row.map(c=>c?`<td style="background:${col(c)}"><b>${c[1]>=0?'+':''}${c[1].toFixed(1)}%</b>${c[0].toFixed(2)}</td>`:'<td class="d"></td>').join('')}</tr>`).join('')+'</table>'; }
 function icmMini(nd){ let h=''; for(let i=0;i<169;i++){ const wt=nd.w[i]; h+= wt===0?'<i class="out"></i>':`<i style="background:${icmBg(nd,i)}"></i>`; } return `<div class="imini">${h}</div>`; }
 function icmOpenCode(nd){ const r=nd.A.filter(a=>a.type==='RAISE'&&a.freq>0).sort((x,y)=>(x.allin-y.allin)||(y.freq-x.freq)); return r[0]||null; }
 function renderIcm(){ if(S.view!=='icm') return;
