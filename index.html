@@ -1382,7 +1382,8 @@ function pickAll(){ const G={}; for(const e of trainSpots()) (G[meta(e[1]).k]=G[
   if(icm&&(!any||fromBag('mix',{chip:3,icm:1},()=>true)==='icm')){ const q=pickIcm(); if(q) return q; }
   const no=new Set(); for(let t=0;t<20;t++){ const k=fromBag('all',BAG,x=>!no.has(x)&&!!G[x]); if(!k) return null; const q=pickChip(G[k]); if(q) return q; no.add(k); }
   return null; }
-function pickErr(){ for(const m of MISS) if(m.icm&&!qExists(m)&&typeof window.icmFetch==='function') window.icmFetch(m.ph,m.sid);
+function pickErr(){ if(typeof window.icmFetch==='function'){ /* a few situations at a time: only some stay in memory */
+    const l=[...new Map(MISS.filter(m=>m.icm&&!qExists(m)).map(m=>[m.ph+'_'+m.sid,m])).values()].sort(()=>Math.random()-.5).slice(0,3); for(const m of l) window.icmFetch(m.ph,m.sid); }
   const q=leastSeen(MISS.filter(qExists)); if(!q) return null; const {ok,...r}=q; return {...r,review:true}; }
 function renderThemes(){ $('tThemes').innerHTML=Object.entries(THEMES).map(([k,[l]])=>`<button class="chip sm" data-th="${k}" aria-pressed="${T.type==='all'&&T.theme===k}">${l}${k==='err'?` (${MISS.length})`:''}</button>`).join('');
   $('tMixWrap').hidden=T.type!=='all'||T.theme==='err'; $('tMixWrap').style.display=$('tMixWrap').hidden?'none':'inline-flex'; $('tMixIcm').checked=T.mixIcm; }
@@ -1637,12 +1638,12 @@ function renderStats(){
   $('sN').textContent=T.n; $('sAcc').textContent=T.n?Math.round(T.score/T.n*100)+'%':'—'; $('sStreak').textContent=T.streak;
   const life=loadLife(); $('sLife').textContent=life.n?`In totale: ${life.n} mani, precisione ${Math.round(life.score/life.n*100)}%.`:'';
   if(T.misses.length){
-    $('tMisses').innerHTML=T.misses.map((m,k)=>{ if(m.icm){ const nd=icmNodeAt(m.ph,m.sid,m.pa); return nd?`<li><button data-k="${k}"><span><b>${handName(m.i)}</b> · ICM ${ICMPH[m.ph]} ${nd.pos}</span><i>${m.grade===1?'mista':'errore'}</i></button></li>`:''; } const sp=S.spots[m.id]; if(!sp) return '';
+    $('tMisses').innerHTML=T.misses.map((m,k)=>{ if(m.icm){ const nd=icmNodeAt(m.ph,m.sid,m.pa); return nd||window.icmFetch?`<li><button data-k="${k}"><span><b>${handName(m.i)}</b> · ICM ${ICMPH[m.ph]} ${nd?nd.pos:''}</span><i>${m.grade===1?'mista':'errore'}</i></button></li>`:''; } const sp=S.spots[m.id]; if(!sp) return '';
       const kd=spotKind(sp), where=kd==='open'?`${sp.hero} ${sp.stack}bb`:`${spotTitle(kd,sp.hero,spotVillain(sp),sp.line)} ${sp.stack}bb`;
       return `<li><button data-k="${k}"><span><b>${handName(m.i)}</b> · ${where}</span><i>${m.grade===1?'mista':'errore'}</i></button></li>`; }).join('');
   }
 }
-$('tMisses').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(!b) return; const m=T.misses[+b.dataset.k]; if(m&&m.icm){ if(!icmNodeAt(m.ph,m.sid,m.pa)) return; T.cur={icm:true,ph:m.ph,sid:m.sid,pa:m.pa,i:m.i,review:true,cards:dealSuits(m.i)}; T.answered=false; renderQIcm(); return; } if(!m||!S.spots[m.id]) return;
+$('tMisses').addEventListener('click',async e=>{ const b=e.target.closest('[data-k]'); if(!b) return; const m=T.misses[+b.dataset.k]; if(m&&m.icm){ if(!icmNodeAt(m.ph,m.sid,m.pa)&&window.icmFetch) await window.icmFetch(m.ph,m.sid); if(!icmNodeAt(m.ph,m.sid,m.pa)) return; T.cur={icm:true,ph:m.ph,sid:m.sid,pa:m.pa,i:m.i,review:true,cards:dealSuits(m.i)}; T.answered=false; renderQIcm(); return; } if(!m||!S.spots[m.id]) return;
   T.cur={id:m.id,i:m.i,review:true,cards:dealSuits(m.i)}; T.answered=false; renderQ(); });
 $('tAnswers').addEventListener('click',e=>{ const b=e.target.closest('.abtn'); if(b) answer(b.dataset.a); });
 $('tNext').addEventListener('click',nextQ);
@@ -1664,7 +1665,7 @@ function icmTrainSits(){ const out=[]; for(const ph of icmPhases()) for(const s 
 function icmPhOk(ph){ return !T.icmPh.length||T.icmPh.includes(ph); }
 /* ask the cloud copy (site) for situations not on this device yet, one phase after the other so all phases arrive together.
    ICM quiz: all of them; mixed quiz: only a few more each time the app is opened (they are big) */
-function icmTrainFetch(max){ if(typeof window.icmFetch!=='function'||!icmPhases().length) return; ICMT.max=Math.max(ICMT.max||0,max); if(ICMT.fetching) return; ICMT.got=ICMT.got||0; if(ICMT.got>=ICMT.max||ICMT.done) return; ICMT.fetching=true;
+function icmTrainFetch(max){ if(window.icmPool) return window.icmPool(max); if(typeof window.icmFetch!=='function'||!icmPhases().length) return; ICMT.max=Math.max(ICMT.max||0,max); if(ICMT.fetching) return; ICMT.got=ICMT.got||0; if(ICMT.got>=ICMT.max||ICMT.done) return; ICMT.fetching=true;
   (async()=>{ let have=null; try{ if(typeof window.icmList==='function') have=new Set(await window.icmList()); }catch(e){}
     const by=icmPhases().map(ph=>icmSits(ph).filter(s=>!icmHas(ph,s.id)&&(!have||have.has(ph+'_'+s.id))).sort(()=>Math.random()-.5).map(s=>[ph,s.id])), todo=[];
     for(let k=0;by.some(l=>k<l.length);k++) for(const l of by) if(k<l.length) todo.push(l[k]);
@@ -1695,7 +1696,7 @@ function icmDesc(ph,sid,pa){ const sit=icmSitOf(ph,sid), nd=icmNodeAt(ph,sid,pa)
   const me=POS.indexOf(h), o=icmState(sit.stacks,pa).alive.filter(x=>x!==me).map(x=>sit.stacks[x]);
   return {k,h,v:L?L.p:A.length?A[A.length-1].p:null,st:Math.min(sit.stacks[me],Math.max(...o)),j}; }
 /* phase, then situation, then kind of spot from the bag: three situations at a time, least seen question wins */
-function pickIcm(){ const sits=icmTrainSits(); if(!sits.length) return null; const P={}; for(const x of sits) (P[x.ph]=P[x.ph]||[]).push(x);
+function pickIcm(){ if(window.icmRotate) window.icmRotate(); const sits=icmTrainSits(); if(!sits.length) return null; const P={}; for(const x of sits) (P[x.ph]=P[x.ph]||[]).push(x);
   for(let t=0;t<6;t++){ const S3=[0,1,2].map(()=>rnd(P[rnd(Object.keys(P))])), L=S3.map(x=>icmTrainNodes(x.ph,x.sit.id).filter(n=>themeOk(n[2])));
     const has=new Set(L.flat().map(n=>n[2].k)); if(!has.size) continue;
     const kd=fromBag('icm',BAG,x=>has.has(x)); if(!kd) continue;
@@ -2103,8 +2104,10 @@ function icmIngestList(list){
 function icmPhases(){ const P=ICMX.index&&ICMX.index.phases||{}; return ICMORD.filter(k=>P[k]); }
 function icmSits(ph){ const P=ICMX.index&&ICMX.index.phases&&ICMX.index.phases[ph]; if(!P) return [];
   return P.sits.map(([id,st,avg])=>({id,stacks:String(st).split(',').map(Number),avg})); }
-function icmCur(){ const sits=icmSits(NI.ph); let s=sits.find(x=>x.id===NI.sid); if(!s&&sits.length){ s=sits.find(x=>icmHas(NI.ph,x.id))||sits[0]; NI.sid=s.id; } if(s&&!icmHas(NI.ph,s.id)&&typeof window.icmFetch==='function') window.icmFetch(NI.ph,s.id); return s||null; }
+function icmCur(){ const sits=icmSits(NI.ph); let s=sits.find(x=>x.id===NI.sid); if(!s&&sits.length){ s=sits.find(x=>icmDev(NI.ph,x.id))||sits[0]; NI.sid=s.id; } if(s&&!icmHas(NI.ph,s.id)&&typeof window.icmFetch==='function') window.icmFetch(NI.ph,s.id); return s||null; }
 function icmHas(ph,id){ const T=ICMX.data[ph]&&ICMX.data[ph][id]; return !!(T&&Object.keys(T.nodes).length); }
+/* on this device (memory or saved copy); the site adds window.icmSaved, the artifact keeps everything in memory */
+function icmDev(ph,id){ return icmHas(ph,id)||!!(window.icmSaved&&window.icmSaved(ph,id)); }
 function icmCount(ph,id){ const T=ICMX.data[ph]&&ICMX.data[ph][id]; return T?Object.keys(T.nodes).length:0; }
 /* parsed nodes are cached in a WeakMap: the database hands out frozen objects, so a property set on them is silently dropped */
 const ICMP=new WeakMap();
@@ -2158,7 +2161,7 @@ function navFmtUi(){ const icm=N.fmt==='icm';
 $('nFmt').addEventListener('click',e=>{ const b=e.target.closest('[data-f]'); if(!b) return; N.fmt=b.dataset.f; saveIcm(); if(N.fmt==='chip') $('nImp').hidden=false; renderNav(); });
 function icmCtlHtml(){ const phs=icmPhases(); const sit=icmCur(); const sits=icmSits(NI.ph);
   return `<div class="iphs">${phs.map(k=>`<button class="gchip${k===NI.ph?' on':''}" data-iph="${k}">${ICMPH[k]}</button>`).join('')}</div>`+
-    (sits.length?`<select id="nIcmSit" aria-label="Situazione">${sits.map(x=>`<option value="${x.id}"${sit&&x.id===sit.id?' selected':''}>${icmHas(NI.ph,x.id)?'●':'○'} Medio ${x.avg} · ${x.stacks.join(' / ')}</option>`).join('')}</select>`:'')+
+    (sits.length?`<select id="nIcmSit" aria-label="Situazione">${sits.map(x=>`<option value="${x.id}"${sit&&x.id===sit.id?' selected':''}>${icmDev(NI.ph,x.id)?'●':'○'} Medio ${x.avg} · ${x.stacks.join(' / ')}</option>`).join('')}</select>`:'')+
     (sit?`<button class="gchip bfbtn${NI.bf?' on':''}" data-ibf aria-pressed="${!!NI.bf}" title="Fattori di bubble"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="14" r="6"/><circle cx="17.5" cy="6.5" r="3.5"/><path d="M6.5 12.2a3 3 0 0 1 2.3-1.7" stroke-linecap="round"/></svg>Bubble</button>`:''); }
 $('nIcmCtl').addEventListener('click',e=>{ if(e.target.closest('[data-ibf]')){ NI.bf=!NI.bf; renderNav(); return; } const b=e.target.closest('[data-iph]'); if(!b) return; NI.ph=b.dataset.iph; NI.pa=''; NI.view=null; icmKeepSit(); saveIcm(); renderNav(); });
 $('nIcmCtl').addEventListener('change',e=>{ if(e.target.id!=='nIcmSit') return; NI.sid=+e.target.value; NI.pa=''; NI.view=null; saveIcm(); renderNav(); });
@@ -2271,11 +2274,11 @@ function renderIcm(){ if(S.view!=='icm') return;
   const phs=icmPhases();
   if(!phs.length){ $('iPh').innerHTML=''; $('iSit').innerHTML=''; $('iOv').innerHTML=''; $('iNote').textContent='Le soluzioni ICM non sono ancora state caricate.'; return; }
   if(!phs.includes(NI.ph)) NI.ph=phs[0];
-  $('iPh').innerHTML=phs.map(k=>{ const sits=icmSits(k), got=sits.filter(x=>icmHas(k,x.id)).length;
+  $('iPh').innerHTML=phs.map(k=>{ const sits=icmSits(k), got=sits.filter(x=>icmDev(k,x.id)).length;
     return `<button class="gchip${k===NI.ph?' on':''}${got?'':' dim'}" data-iph="${k}">${ICMPH[k]}<small>${got}/${sits.length}</small></button>`; }).join('');
   const sits=icmSits(NI.ph), cur=icmCur();
   $('iSit').innerHTML=`<thead><tr><th style="text-align:left">Dati</th><th>Medio</th>${POS.map(p=>`<th>${p}</th>`).join('')}</tr></thead><tbody>`+
-    sits.map(x=>{ const n=icmCount(NI.ph,x.id); return `<tr data-sid="${x.id}"${cur&&x.id===cur.id?' class="on"':''}><td class="st">${n?`<b>●</b> ${n} spot`:'in arrivo'}</td><td>${x.avg}</td>${x.stacks.map(v=>`<td class="${v>=x.avg*1.5?'big':v<=x.avg*.5?'small':''}">${fmtStack(v)}</td>`).join('')}</tr>`; }).join('')+'</tbody>';
+    sits.map(x=>{ const n=icmCount(NI.ph,x.id); return `<tr data-sid="${x.id}"${cur&&x.id===cur.id?' class="on"':''}><td class="st">${n?`<b>●</b> ${n} spot`:icmDev(NI.ph,x.id)?'<b>●</b> salvata':window.icmOnline&&window.icmOnline(NI.ph,x.id)?'online':'in arrivo'}</td><td>${x.avg}</td>${x.stacks.map(v=>`<td class="${v>=x.avg*1.5?'big':v<=x.avg*.5?'small':''}">${fmtStack(v)}</td>`).join('')}</tr>`; }).join('')+'</tbody>';
   [...$('iMode').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===NI.mode));
   $('iOv').className='iov';
   if(NI.mode==='bf'){ $('iVs').hidden=true; $('iOv').className='iov bfw'; $('iOv').innerHTML=cur?bfHtml(cur):'';
@@ -2709,29 +2712,84 @@ const IDB={p:null,
   open(){ return this.p||(this.p=new Promise((res,rej)=>{ const r=indexedDB.open('rangebook',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); })); },
   async get(k){ const d=await this.open(); return new Promise((res,rej)=>{ const q=d.transaction('kv').objectStore('kv').get(k); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); }); },
   async set(k,v){ const d=await this.open(); return new Promise((res,rej)=>{ const t=d.transaction('kv','readwrite'); t.objectStore('kv').put(v,k); t.oncomplete=()=>res(); t.onerror=()=>rej(t.error); }); },
+  async keys(a,b){ const d=await this.open(); return new Promise((res,rej)=>{ const q=d.transaction('kv').objectStore('kv').getAllKeys(IDBKeyRange.bound(a,b)); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); }); },
   async del(k){ const d=await this.open(); return new Promise((res,rej)=>{ const t=d.transaction('kv','readwrite'); t.objectStore('kv').delete(k); t.oncomplete=()=>res(); t.onerror=()=>rej(t.error); }); }
 };
 /* copia locale cifrata AES-GCM con una chiave non esportabile che resta sul dispositivo */
 async function cacheKey(){ let k=await IDB.get('ck'); if(!k){ k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']); await IDB.set('ck',k); } return k; }
-let syncMeta={uid:null,lastTs:null}; let cacheT=null; let ICMROWS={};
+let syncMeta={uid:null,lastTs:null}; let cacheT=null;
+async function seal(o){ const k=await cacheKey(), iv=crypto.getRandomValues(new Uint8Array(12)); return {iv,ct:await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(o)))}; }
+async function unseal(c){ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:c.iv},await cacheKey(),c.ct))); }
 function isIcmRow(v){ return !!(v&&(v.icm||v.icmIndex)); }
-const ICMGOT=new Set();
-/* the nodes of an ICM situation are downloaded only when you open it */
-window.icmFetch=async(ph,sid)=>{ const k=ph+'_'+sid; if(ICMGOT.has(k)||!HAS_CLOUD||!auth) return; ICMGOT.add(k);
-  try{ const rows=await api('ranges?select=id,data,deleted&id=like.'+encodeURIComponent('icm_'+k+'_*')); let n=0; for(const r of rows){ if(!r.deleted&&isIcmRow(r.data)){ ICMROWS[r.id]=r.data; n++; } } if(n){ icmRefresh(); cacheSave(); } }catch(e){ ICMGOT.delete(k); } };
-/* which ICM situations exist online (ids icm_<phase>_<id>_<part>), without downloading them */
-window.icmList=async()=>{ const out=new Set(); if(!HAS_CLOUD||!auth) return []; for(let off=0;;off+=1000){ const rows=await api('ranges?select=id&deleted=is.false&id=like.'+encodeURIComponent('icm_*')+'&order=id.asc&limit=1000&offset='+off); for(const r of rows){ const m=/^icm_([A-Z0-9]+)_(\d+)_\d+$/.exec(r.id); if(m) out.add(m[1]+'_'+m[2]); } if(rows.length<1000) break; } return [...out]; };
+
+/* ---------- ICM: one encrypted record per situation on the device, only the last ICM_CAP in memory ----------
+   All the situations together are >140 MB: keeping them in memory (or in a single record) crashes Safari on iPhone. */
+const ICM_CAP=24;
+let ICMROWS={};               /* icm_index + rows of the situations in memory */
+const ICMMEM=new Map();       /* 'FASE_sid' -> {ids,ts}, oldest first */
+const ICMDEV=new Map();       /* saved on the device: 'FASE_sid' -> version */
+const ICMON=new Map();        /* online: 'FASE_sid' -> version */
+const ICMRUN=new Map(), ICMNONE=new Set();
+let icmListed=false;
+const icmKeyOf=id=>{ const m=/^icm_([A-Z0-9]+_\d+)_\d+$/.exec(id); return m?m[1]:null; };
+const icmIdb=(k,ts)=>'icm:'+k+'|'+ts;
+window.icmSaved=(ph,sid)=>ICMDEV.has(ph+'_'+sid);
+window.icmOnline=(ph,sid)=>ICMON.has(ph+'_'+sid);
+async function icmDevLoad(){ try{ ICMDEV.clear(); for(const key of await IDB.keys('icm:','icm;')){ const x=key.slice(4), p=x.indexOf('|'); ICMDEV.set(x.slice(0,p),x.slice(p+1)); } }catch(e){ console.warn('icm',e); } }
+async function icmDevClear(){ for(const key of await IDB.keys('icm:','icm;')) await IDB.del(key); ICMDEV.clear(); }
+async function icmStore(k,ts,rows){ await IDB.set(icmIdb(k,ts),await seal(rows)); for(const key of await IDB.keys('icm:'+k+'|','icm:'+k+'}')) if(key!==icmIdb(k,ts)) await IDB.del(key); ICMDEV.set(k,ts); }
+async function icmDownload(k){ const got=await api('ranges?select=id,data,updated_at&deleted=is.false&order=id.asc&id=like.'+encodeURIComponent('icm_'+k+'_*'));
+  let ts=''; const rows=[]; for(const r of got) if(isIcmRow(r.data)){ rows.push([r.id,r.data]); if(r.updated_at>ts) ts=r.updated_at; } return {ts,rows}; }
+function icmDrop(k){ const e=ICMMEM.get(k); if(!e) return; for(const id of e.ids) delete ICMROWS[id]; ICMMEM.delete(k); ICMT.nodes.delete(k.replace('_','|')); }
+function icmKeep(k,ts,rows){ icmDrop(k); for(const [id,v] of rows) ICMROWS[id]=v; ICMMEM.set(k,{ids:rows.map(r=>r[0]),ts});
+  const keep=new Set([k,NI.ph+'_'+NI.sid]); if(T.cur&&T.cur.icm) keep.add(T.cur.ph+'_'+T.cur.sid);
+  for(const x of [...ICMMEM.keys()]){ if(ICMMEM.size<=ICM_CAP) break; if(!keep.has(x)) icmDrop(x); } }
+/* the nodes of an ICM situation are read only when needed: from the device if saved and up to date, otherwise online */
+window.icmFetch=(ph,sid)=>{ const k=ph+'_'+sid; if(ICMMEM.has(k)||ICMNONE.has(k)) return Promise.resolve(); if(ICMRUN.has(k)) return ICMRUN.get(k);
+  const p=icmLoad(k).catch(e=>console.warn('icm',k,e)).finally(()=>ICMRUN.delete(k)); ICMRUN.set(k,p); return p; };
+async function icmLoad(k){
+  const dev=ICMDEV.get(k), on=ICMON.get(k), net=HAS_CLOUD&&auth&&navigator.onLine; let got=null;
+  const local=async()=>{ if(dev==null) return null; try{ const c=await IDB.get(icmIdb(k,dev)); if(c) return {ts:dev,rows:await unseal(c)}; }catch(e){ console.warn('icm',k,e); } if(ICMDEV.get(k)===dev) ICMDEV.delete(k); return null; };
+  if(!(net&&on&&on!==dev)) got=await local();
+  if(!got&&net){ try{ got=await icmDownload(k); if(got.rows.length) icmStore(k,got.ts,got.rows).catch(e=>console.warn('icm',k,e)); else{ ICMNONE.add(k); return; } }catch(e){ got=await local(); if(!got) throw e; } }
+  if(!got) return;
+  icmKeep(k,got.ts,got.rows); icmRefresh();
+}
+/* which ICM situations exist online, and their version, without downloading them */
+async function icmListOnline(){ if(!HAS_CLOUD||!auth||!navigator.onLine) return false; const out=new Map();
+  for(let off=0;;off+=1000){ const rows=await api('ranges?select=id,updated_at&deleted=is.false&id=like.'+encodeURIComponent('icm_*')+'&order=id.asc&limit=1000&offset='+off);
+    for(const r of rows){ const k=icmKeyOf(r.id); if(k&&(!out.has(k)||r.updated_at>out.get(k))) out.set(k,r.updated_at); } if(rows.length<1000) break; }
+  ICMON.clear(); for(const [k,v] of out) ICMON.set(k,v); ICMNONE.clear(); icmListed=true;
+  for(const [k,e] of [...ICMMEM]) if(out.has(k)&&out.get(k)!==e.ts) icmDrop(k);
+  icmRefresh(); return true; }
 function icmRefresh(){ icmIngestList(Object.entries(ICMROWS)); if(S.view==='icm') renderIcm(); if(S.view==='nav') renderNav(); }
+/* quiz: a small pool of situations in memory, spread over the phases, with a new one coming in every few questions */
+let icmPooling=false, icmTurn=0;
+function icmPoolNext(){ const have={}, cand={}; for(const ph of icmPhases()){ if(T.type==='icm'&&!icmPhOk(ph)) continue; have[ph]=0; cand[ph]=[];
+    for(const s of icmSits(ph)){ const k=ph+'_'+s.id; if(ICMMEM.has(k)) have[ph]++; else if(!ICMNONE.has(k)&&(ICMDEV.has(k)||(ICMON.has(k)&&navigator.onLine&&auth))) cand[ph].push(s.id); } }
+  const n=Object.values(have).reduce((a,b)=>a+b,0), l=Object.keys(cand).filter(p=>cand[p].length).sort((a,b)=>have[a]-have[b]||Math.random()-.5);
+  return {n,next:l.length?[l[0],rnd(cand[l[0]])]:null}; }
+window.icmPool=async(max,extra=0)=>{ if(icmPooling||S.view!=='train'||!icmPhases().length) return; icmPooling=true;
+  try{ if(!icmListed) await icmListOnline().catch(()=>{});
+    const cap=Math.min(max,16), bad=new Set(); for(let t=0;t<60;t++){ const {n,next}=icmPoolNext(); if(!next||(n>=cap&&extra--<=0)) break; const k=next.join('_'); if(bad.has(k)) break;
+      await window.icmFetch(next[0],next[1]); if(!ICMMEM.has(k)) bad.add(k);
+      if(T.type==='icm'&&S.view==='train'){ icmTrainFilters(); if(!T.cur) nextQ(); } } }
+  finally{ icmPooling=false; } };
+window.icmRotate=()=>{ if(++icmTurn%3===0) setTimeout(()=>window.icmPool(T.type==='icm'?16:8,1),300); };
+
+/* the rest of the copy on the device: ChipEV ranges and the ICM index */
 function cacheSave(){ clearTimeout(cacheT); cacheT=setTimeout(cacheWrite,400); }
 async function cacheWrite(){
-  try{ const k=await cacheKey(), iv=crypto.getRandomValues(new Uint8Array(12));
-    const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify({syncMeta,spots:S.spots,icm:ICMROWS})));
-    await IDB.set('cache',{iv,ct}); }catch(e){ console.warn('cache',e); }
+  try{ const i=ICMROWS.icm_index; await IDB.set('cache2',await seal({syncMeta,spots:S.spots,icm:i?{icm_index:i}:{}})); await IDB.del('cache'); try{ localStorage.removeItem(MIG); }catch{} }catch(e){ console.warn('cache',e); }
 }
+/* the old copy ('cache') had every ICM situation in one record and can be too big to open: it is read only if it holds
+   changes not sent yet, and only once (if Safari closes the page meanwhile, the next start skips it) */
+const MIG='rangebook.mig';
 async function cacheRead(){
-  try{ const c=await IDB.get('cache'); if(!c) return false; const k=await cacheKey();
-    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:c.iv},k,c.ct); const d=JSON.parse(new TextDecoder().decode(pt));
-    syncMeta=d.syncMeta||syncMeta; ICMROWS=d.icm&&typeof d.icm==='object'?d.icm:{}; icmIngestList(Object.entries(ICMROWS)); const next={}; for(const [id,v] of Object.entries(d.spots||{})) if(validSpot(v)) next[id]=cleanSpot(v); S.spots=next; return true;
+  try{ let c=await IDB.get('cache2');
+    if(!c&&pending.size){ let tried=true; try{ tried=!!localStorage.getItem(MIG); localStorage.setItem(MIG,'1'); }catch{} if(!tried) c=await IDB.get('cache'); }
+    if(!c) return false; const d=await unseal(c);
+    syncMeta=d.syncMeta||syncMeta; ICMROWS=d.icm&&d.icm.icm_index?{icm_index:d.icm.icm_index}:{}; icmIngestList(Object.entries(ICMROWS)); const next={}; for(const [id,v] of Object.entries(d.spots||{})) if(validSpot(v)) next[id]=cleanSpot(v); S.spots=next; return true;
   }catch(e){ console.warn('cache',e); return false; }
 }
 
@@ -2799,28 +2857,29 @@ async function pull(full){
   if(!HAS_CLOUD||!auth||pulling) return;
   if(!navigator.onLine){ setStatus(pending.size?'Offline: modifiche sul dispositivo, le invio appena torni online':'Offline: uso la copia sul dispositivo','warn'); return; }
   pulling=true; lastPull=Date.now();
-  if(syncMeta.uid!==auth.user.id){ full=true; }
+  if(syncMeta.uid!==auth.user.id){ full=true; if(syncMeta.uid){ for(const k of [...ICMMEM.keys()]) icmDrop(k); icmListed=false; ICMON.clear(); await icmDevClear().catch(()=>{}); } }
   if(!syncMeta.lastTs) full=true;
   setStatus('Sincronizzazione…','warn');
   try{
     const since=full?null:syncMeta.lastTs; let off=0, maxTs=full?null:syncMeta.lastTs, n=0, any=false;
-    const next=full?{}:{...S.spots}; const icmNext=full?{}:{...ICMROWS};
+    const next=full?{}:{...S.spots}; let idx=full?null:ICMROWS.icm_index;
     for(;;){
       let q='ranges?select=id,data,deleted,updated_at&order=updated_at.asc,id.asc&limit=1000&offset='+off+'&or=(id.eq.icm_index,id.not.like.icm_*)';
       if(since) q+='&updated_at=gte.'+encodeURIComponent(since);
       const rows=await api(q);
       for(const r of rows){
         if(!maxTs||r.updated_at>maxTs) maxTs=r.updated_at; any=true;
-        if(isIcmRow(r.data)||r.id.startsWith('icm_')){ if(r.deleted||!isIcmRow(r.data)) delete icmNext[r.id]; else icmNext[r.id]=r.data; continue; }
+        if(isIcmRow(r.data)||r.id.startsWith('icm_')){ if(r.id==='icm_index') idx=r.deleted||!isIcmRow(r.data)?null:r.data; continue; }
         if(pending.has(r.id)) continue;
         if(r.deleted||!validSpot(r.data)) delete next[r.id]; else { next[r.id]=cleanSpot(r.data); n++; }
       }
       if(rows.length<1000) break; off+=1000; if(full) setStatus('Scarico i range… '+off,'warn');
     }
     if(full) for(const id of pending) if(S.spots[id]) next[id]=S.spots[id];
-    S.spots=next; ICMROWS=icmNext; icmRefresh(); syncMeta={uid:auth.user.id,lastTs:maxTs};
+    S.spots=next; if(idx) ICMROWS.icm_index=idx; else delete ICMROWS.icm_index; icmRefresh(); const changed=full||syncMeta.lastTs!==maxTs; syncMeta={uid:auth.user.id,lastTs:maxTs};
     TC.m=new WeakMap(); CIDX=null;
-    renderMap(); if(!painting) renderViewer(); trainDataChanged(); cacheSave();
+    renderMap(); if(!painting) renderViewer(); trainDataChanged(); if(changed) cacheSave();
+    if(changed||!icmListed) icmListOnline().catch(e=>console.warn('icm',e));
     setStatus(pending.size?'Modifiche in attesa di invio…':'Sincronizzato','');
     if(pending.size) flush();
     if(full&&!any&&!Object.keys(S.spots).length) showImport();
@@ -2876,10 +2935,25 @@ function showImport(empty=true){
       const nIcm=rows.filter(r=>isIcmRow(r.data)).length;
       if(!rows.length) throw new Error('Nel file non ci sono range validi.');
       await upsertRows(rows,(a,b)=>{ $('rbBar').style.width=(a/b*100)+'%'; m.textContent='Caricati '+a+' di '+b+' range…'; });
-      rows.forEach(r=>{ if(isIcmRow(r.data)) ICMROWS[r.id]=r.data; }); if(nIcm){ icmRefresh(); cacheSave(); }
+      if(nIcm){ const ix=rows.find(r=>r.id==='icm_index'); if(ix) ICMROWS.icm_index=ix.data; icmRefresh(); cacheSave(); await icmListOnline().catch(()=>{}); }
       m.textContent='Fatto: '+(rows.length-nIcm)+' range ChipEV'+(nIcm?' e '+nIcm+' documenti ICM':'')+' caricati.'; setTimeout(()=>{ closeOverlay(); pull(empty); },700);
     }catch(err){ m.style.color='var(--bad)'; m.textContent='Importazione non riuscita: '+err.message; }
   });
+}
+/* save every ICM situation on the device: one at a time, nothing stays in memory, can be stopped and resumed */
+function showOffline(){
+  const o=overlay(`<h2>ICM offline</h2><p id="rbOffT">Controllo le situazioni online…</p><div class="rbbar"><i id="rbBar"></i></div><div class="rbmsg" id="rbMsg"></div>
+    <button class="btn primary" id="rbGo" disabled>Scarica tutto</button><button class="btn" id="rbSkip">Chiudi</button>`);
+  const q=s=>o.querySelector(s), todo=()=>[...ICMON].filter(([k,ts])=>ICMDEV.get(k)!==ts).map(x=>x[0]); let stop=false, run=false;
+  const paint=()=>{ const n=ICMON.size, d=n-todo().length; q('#rbOffT').textContent=`${d} situazioni su ${n} salvate su questo dispositivo. Tieni l’app aperta durante il download; se lo interrompi, riparte da dove era.`; q('#rbBar').style.width=(n?d/n*100:0)+'%'; q('#rbGo').textContent=run?'Ferma':'Scarica tutto'; q('#rbGo').disabled=!run&&d===n; };
+  q('#rbSkip').addEventListener('click',()=>{ stop=true; closeOverlay(); icmRefresh(); });
+  icmListOnline().then(ok=>{ if(!ok) throw 0; paint(); }).catch(()=>{ q('#rbOffT').textContent='Serve la connessione per scaricare le situazioni ICM.'; });
+  q('#rbGo').addEventListener('click',async()=>{ if(run){ stop=true; return; } run=true; stop=false; const m=q('#rbMsg'); m.textContent=''; paint(); let lock=null;
+    try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); lock=await navigator.wakeLock.request('screen'); }catch{}
+    const list=todo(); let bad=0, err='';
+    const work=async()=>{ while(list.length&&!stop){ const k=list.shift(); try{ const g=await icmDownload(k); if(g.rows.length) await icmStore(k,g.ts,g.rows); }catch(e){ bad++; err=e.name==='QuotaExceededError'?'Spazio esaurito sul dispositivo.':''; if(err||bad>=5) stop=true; } paint(); } };
+    await Promise.all([work(),work()]); run=false; if(lock) lock.release().catch(()=>{}); paint(); icmRefresh();
+    m.textContent=err||(bad?'Alcune situazioni non sono state scaricate: riprova.':''); });
 }
 function acctBtn(){
   let b=$('rbAcct'); if(!HAS_CLOUD) return;
@@ -2887,7 +2961,8 @@ function acctBtn(){
   b.textContent=auth?'Esci':'Accedi';
   let ib=$('rbImp');
   if(!ib){ ib=document.createElement('button'); ib.id='rbImp'; ib.className='rbacct'; ib.textContent='Importa range'; ib.onclick=()=>showImport(false); b.before(ib); }
-  ib.hidden=!auth;
+  let ob=$('rbOff'); if(!ob){ ob=document.createElement('button'); ob.id='rbOff'; ob.className='rbacct'; ob.textContent='ICM offline'; ob.onclick=showOffline; ib.before(ob); }
+  ib.hidden=ob.hidden=!auth;
   b.onclick=async ()=>{
     if(!auth){ showLogin(); return; }
     if(pending.size&&!confirm('Ci sono modifiche non ancora sincronizzate: uscendo restano solo su questo dispositivo. Uscire comunque?')) return;
@@ -2896,8 +2971,10 @@ function acctBtn(){
 }
 
 async function initDb(){
-  outboxLoad();
+  outboxLoad(); await icmDevLoad();
   const had=await cacheRead();
+  /* without the copy the pending ids have no content: sending them would delete the online ranges */
+  if(!had&&pending.size){ pending.clear(); outboxSave(); }
   renderAll(); trainDataChanged();
   if(!HAS_CLOUD){ setStatus(had?'Salvataggio solo su questo dispositivo':'Archivio online non configurato','warn'); return; }
   acctBtn();
