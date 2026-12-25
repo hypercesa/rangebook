@@ -277,6 +277,44 @@ details[open] summary{margin-bottom:8px}
 .tnext kbd{font-family:var(--mono);font-size:.7rem;opacity:.8;border:1px solid currentColor;border-radius:3px;padding:0 4px}
 .tcrumbs{scroll-margin-top:12px}
 
+/* ---------- tabellone ---------- */
+.tbjump{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}.tbjump .chip,.tbscroll .chip{border-radius:8px}
+table.tb{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:15px}
+.tb th,.tb td{padding:2px 3px;border-bottom:1px solid var(--line);text-align:center}
+.tb col.n{width:124px}
+.tb thead th{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;background:var(--ink);color:var(--bg);font:600 1rem/1 var(--display);padding:9px 2px;border:0}
+.tb thead th:first-child{border-radius:9px 0 0 0}.tb thead th:last-child{border-radius:0 9px 0 0}
+.tb tbody{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 34px)}
+.tb tbody tr>*{background:color-mix(in srgb,var(--pc) 9%,var(--surface))}
+.tb tbody th[scope=row]{text-align:left;font:600 .98rem/1.1 var(--display);padding-left:10px;white-space:nowrap}
+.tb .ph th{background:color-mix(in srgb,var(--pc) 34%,var(--surface));font:700 1.15rem/1 var(--display);padding:8px 10px;text-align:left}
+.tb .g>*{border-top:2px solid color-mix(in srgb,var(--pc) 45%,var(--line))}
+.tb td div{display:flex;gap:3px}
+.tba{flex:1;min-width:0;border:1px solid transparent;background:color-mix(in srgb,var(--surface) 72%,transparent);border-radius:5px;padding:4px 0;font:500 .9rem/1.1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tba small{color:var(--muted);font-size:.82em;margin-left:3px}.tba.j{color:var(--raise)}
+@media(hover:hover){.tba:hover{border-color:var(--ink)}}
+.tba.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tba.on small{color:inherit}
+.tbna{color:var(--muted);flex:1;font-size:.85rem;text-align:center}
+#tbPop{position:fixed;z-index:60;width:408px;max-width:calc(100vw - 16px);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 44px rgba(0,0,0,.32);padding:12px}
+#tbPop.pre{pointer-events:none}
+.tbtop{display:flex;align-items:center;gap:6px}.tbtop h2{flex:1;margin:0;font:700 1.3rem/1.1 var(--display)}
+.tbib{border:1px solid var(--line);background:var(--surface-2);border-radius:7px;min-width:32px;height:32px;padding:0 8px;font-weight:600}.tbib:disabled{opacity:.35;cursor:default}
+.tbst{font:700 1.05rem/1 var(--display);min-width:44px;text-align:center}#tbPop.pre .tbib,#tbPop.pre #tbEdit{visibility:hidden}
+#tbSit{color:var(--muted);font-size:.88rem;margin:4px 0 8px}
+#tbMx{gap:1px}#tbMx .h{border-radius:2px;font-size:.72rem}#tbMx .h.sel{outline:2px solid var(--ink);position:relative;z-index:1}
+#tbLeg{margin-top:9px;font-size:.88rem}.tbfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;min-height:26px}
+#tbHand{color:var(--muted);font-size:.85rem}#tbEdit{border:0;background:none;color:var(--accent);font-weight:600;font-size:.85rem;padding:4px 0;white-space:nowrap}
+#tbShade{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:59}
+#tbMob{display:none}
+@media(min-width:821px){#tbShade{display:none}}
+@media(max-width:820px){#tbDesk,#tbJump{display:none}#tbMob{display:block}
+.tbscroll{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.tbscroll::-webkit-scrollbar{display:none}.tbscroll .chip{flex:none;min-width:44px;min-height:40px}
+.tbsticky{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding-top:4px}
+.tbsec{font:700 1.05rem/1 var(--display);margin:14px 0 6px;color:var(--muted)}
+.tbr{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:9px;padding:6px 8px 6px 12px;margin-bottom:6px}
+.tbr b{flex:0 0 38%;font:600 1.1rem/1.1 var(--display)}.tbr .tba{min-height:40px;font-size:1.05rem;background:var(--surface-2);border-color:var(--line)}
+#tbPop{left:0!important;right:0;top:auto!important;bottom:0;width:auto;max-width:none;border-radius:16px 16px 0 0;padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px));max-height:92dvh;overflow:auto}
+.tbib{min-width:40px;height:40px}#tbEdit{min-height:40px}#tbMx .h{font-size:clamp(.62rem,3vw,.95rem)}}
 @media (max-width:560px){header .seg{flex-wrap:wrap;max-width:100%} header .seg button{padding:6px 9px;font-size:.95rem}}
 /* ---------- equity calculator ---------- */
 .eqv{display:flex;flex-direction:column;gap:16px}
@@ -492,6 +530,7 @@ table.bfg td b{display:block;font-size:.78rem}
         <button id="v-nav" aria-pressed="true">Navigatore</button>
         <button id="v-train" aria-pressed="false">Allenamento</button>
         <button id="v-range" aria-pressed="false">Range</button>
+        <button id="v-tab" aria-pressed="false">Tabellone</button>
         <button id="v-icm" aria-pressed="false">ICM</button>
         <button id="v-eq" aria-pressed="false">Equity</button>
         <button id="v-x" aria-pressed="false">Exploit</button>
@@ -773,6 +812,19 @@ table.bfg td b{display:block;font-size:.78rem}
           <p class="hint">La realizzazione è quanta della tua equity porti a casa giocando il postflop dopo il call. Per ogni mano è misurata con Cesa Solver: pot 3-bet risolti su 25 flop, per stack, posizione e larghezza del suo 3-bet (set e overpair che vincono lo stack inclusi), poi tarata in modo che contro il range di 3-bet GTO il modello foldi quanto il GTO della libreria. Lo slider la sposta per tutte le mani: alzala se pensi che l’avversario giochi male dopo il flop, abbassala se gioca bene. “Dopo il flop” aggiunge o toglie implied odds rispetto al solver. <span id="xBase"></span></p>
         </details>
       </div>
+    </div>
+  </section>
+
+  <section id="tabv" hidden aria-label="Tabellone">
+    <p class="hint" id="tbHelp"></p>
+    <nav class="tbjump" id="tbJump" aria-label="Vai alla posizione"></nav>
+    <table class="tb" id="tbDesk"></table>
+    <div id="tbMob"></div>
+    <div id="tbShade" hidden></div>
+    <div id="tbPop" role="dialog" aria-labelledby="tbTit" hidden>
+      <div class="tbtop"><h2 id="tbTit"></h2><button class="tbib" id="tbPrev" aria-label="Stack più basso">‹</button><span class="tbst" id="tbSt"></span><button class="tbib" id="tbNext" aria-label="Stack più alto">›</button><button class="tbib" id="tbClose" aria-label="Chiudi">✕</button></div>
+      <div id="tbSit"></div><div id="tbMx" class="matrix"></div><div id="tbLeg" class="legend"></div>
+      <div class="tbfoot"><span id="tbHand"></span><button id="tbEdit">Apri in Range</button></div>
     </div>
   </section>
 
@@ -1247,17 +1299,18 @@ function renderAll(){ renderHero(); renderMap(); renderViewer(); }
 
 /* ---------- view switch ---------- */
 S.view='range';
-const VIEW_HASH={range:'#range',train:'#allenamento',nav:'#navigatore',eq:'#equity',x:'#exploit',icm:'#icm'};
-function viewFromHash(){ return location.hash==='#icm'?'icm':location.hash==='#allenamento'?'train':location.hash==='#navigatore'?'nav':location.hash==='#equity'?'eq':location.hash==='#exploit'?'x':location.hash==='#range'?'range':'nav'; }
+const VIEW_HASH={range:'#range',train:'#allenamento',nav:'#navigatore',eq:'#equity',x:'#exploit',icm:'#icm',tab:'#tabellone'};
+function viewFromHash(){ return location.hash==='#tabellone'?'tab':location.hash==='#icm'?'icm':location.hash==='#allenamento'?'train':location.hash==='#navigatore'?'nav':location.hash==='#equity'?'eq':location.hash==='#exploit'?'x':location.hash==='#range'?'range':'nav'; }
 function setView(v){
-  S.view=v; $('v-range').setAttribute('aria-pressed',v==='range'); $('v-train').setAttribute('aria-pressed',v==='train'); $('v-nav').setAttribute('aria-pressed',v==='nav'); $('v-eq').setAttribute('aria-pressed',v==='eq'); $('v-x').setAttribute('aria-pressed',v==='x'); $('v-icm').setAttribute('aria-pressed',v==='icm');
-  $('rangeControls').hidden=v!=='range'; $('rangeDesk').hidden=v!=='range'; $('train').hidden=v!=='train'; $('nav').hidden=v!=='nav'; $('eqv').hidden=v!=='eq'; $('xv').hidden=v!=='x'; $('icmv').hidden=v!=='icm';
+  tbHide(); S.view=v; $('v-tab').setAttribute('aria-pressed',v==='tab'); $('v-range').setAttribute('aria-pressed',v==='range'); $('v-train').setAttribute('aria-pressed',v==='train'); $('v-nav').setAttribute('aria-pressed',v==='nav'); $('v-eq').setAttribute('aria-pressed',v==='eq'); $('v-x').setAttribute('aria-pressed',v==='x'); $('v-icm').setAttribute('aria-pressed',v==='icm');
+  $('rangeControls').hidden=v!=='range'; $('rangeDesk').hidden=v!=='range'; $('train').hidden=v!=='train'; $('nav').hidden=v!=='nav'; $('eqv').hidden=v!=='eq'; $('xv').hidden=v!=='x'; $('icmv').hidden=v!=='icm'; $('tabv').hidden=v!=='tab';
   try{ history.replaceState(null,'',VIEW_HASH[v]||location.pathname+location.search); }catch{}
   if(v==='train'){ renderTrainFilters(); if(!T.cur) nextQ(); }
   if(v==='nav') renderNav();
   if(v==='eq') renderEqPlayers();
   if(v==='x') renderX();
   if(v==='icm') renderIcm();
+  if(v==='tab') renderTab();
 }
 $('v-range').addEventListener('click',()=>setView('range'));
 $('v-train').addEventListener('click',()=>setView('train'));
@@ -1265,7 +1318,77 @@ $('v-nav').addEventListener('click',()=>setView('nav'));
 $('v-eq').addEventListener('click',()=>setView('eq'));
 $('v-x').addEventListener('click',()=>setView('x'));
 $('v-icm').addEventListener('click',()=>setView('icm'));
+$('v-tab').addEventListener('click',()=>setView('tab'));
 window.addEventListener('hashchange',()=>setView(viewFromHash()));
+
+/* ---------- tabellone: every position × stack on one page, the range opens next to the cell ---------- */
+const TBC={'UTG':'#7d8794','UTG+1':'#5b8fb0','LJ':'#4aa39a','HJ':'#6aa84f','CO':'#d9a632','BTN':'#d07a2d','SB':'#8d6fc0','BB':'#3f78c9'};
+const TB={h:'BTN',s:40,reg:[],cur:null,pin:false,tm:0,hv:matchMedia('(hover:hover)'),sm:matchMedia('(max-width:820px)')};
+try{ const d=JSON.parse(localStorage.getItem('rangebook.tab.v1')||'{}'); if(POS.includes(d.h)) TB.h=d.h; if(STACKS.includes(d.s)) TB.s=d.s; }catch{}
+/* option = {k: key without stack, t: 'z' size faced | 'AI' | 'Limp', opt: shown only when the spot exists} */
+const TBROWS=Object.fromEntries(POS.map(h=>{ const i=POS.indexOf(h), R=[], bv=(line,t,opt)=>({k:{mode:'bvb',hero:h,line},t,opt});
+  if(h!=='BB') R.push({t:'Apertura',g:'Primo a entrare',o:[{k:{mode:'open',hero:h},t:'z'}]});
+  POS.slice(0,i).forEach((v,n)=>{ const o=[{k:{mode:'vs',hero:h,villain:v},t:'z'}];
+    if(h==='BB'&&v==='SB'){ o.unshift(bv('SBl','Limp')); o.push({k:{mode:'vsj',hero:h,villain:v},t:'AI'}); }
+    R.push({t:'vs '+v,g:n?'':"Contro un'apertura",o}); });
+  POS.slice(i+1).forEach((v,n)=>R.push({t:`vs ${v} 3-bet`,g:n?'':'Dopo la tua apertura',o:[{k:{mode:'v3',hero:h,villain:v},t:'z'},{k:{mode:'v3j',hero:h,villain:v},t:'AI'}]}));
+  if(h==='SB') R.push({t:'Limp, BB rilancia',g:'Dopo il tuo limp',o:[bv('SBl.BBr','z'),bv('SBl.BBr2','z',true),bv('SBl.BBj','AI')]});
+  return [h,R]; }));
+const tbKey=(o,s)=>({...o.k,stack:s,villain:o.k.villain||null});
+const tbSpot=(o,s)=>S.spots[keyId(tbKey(o,s))];
+function tbSize(o,s,sp){ const m=o.k.mode; if(m==='open') return openSize(s,o.k.hero); if(m==='vs') return openSize(s,o.k.villain);
+  if(m==='v3') return noteSz(sp,/fa 3-bet (\d+(?:\.\d+)?)bb/); if(m==='bvb') return noteSz(sp,/rilancia a (\d+(?:\.\d+)?)bb/); return null; }
+function tbLab(o,s,sp,a){ if(!(sp.lab&&sp.lab[a])&&a==='r'){ const z=o.k.mode==='vs'?noteSz(S.spots[`ln_${s}_${PC(o.k.villain)}r.${PC(o.k.hero)}r_${PC(o.k.villain)}`],/fa 3-bet (\d+(?:\.\d+)?)bb/):o.k.mode==='v3'?size4(sp):null; if(z) return `${actLabel(o.k.mode,a)} ${fmtSize(z)}`; }
+  return lbl(sp,o.k.mode,a); }
+function tbBtn(r,oi,h,s){ const o=r.o[oi], sp=tbSpot(o,s); if(!sp) return o.opt?'':'<span class="tbna" title="Range non presente">–</span>';
+  const z=tbSize(o,s,sp); let l=o.t==='z'?(z?fmtSize(z)+'bb':'Raise'):o.t; const say=o.t==='AI'?'all-in':l;
+  if(o.k.mode==='open') l+=(h==='SB'?'/L':'')+`<small>${Math.round(playedPct(sp))}%</small>`;
+  TB.reg.push({r,oi,h,s}); return `<button class="tba${o.t==='AI'?' j':''}" data-id="${TB.reg.length-1}" aria-label="${h}, ${r.t}, ${say}, stack ${s}">${l}</button>`; }
+const tbCell=(r,h,s)=>r.o.map((_,i)=>tbBtn(r,i,h,s)).join('');
+function renderTab(){ if(S.view!=='tab') return; TB.reg=[];
+  $('tbHelp').textContent=(TB.hv.matches?"ChipEV. Passa sopra una casella per l'anteprima, cliccala per tenere aperto il range.":"ChipEV. Tocca un'azione per vedere il range.")+' AI = all-in, L = limp.';
+  if(TB.sm.matches){ $('tbDesk').innerHTML=''; const sc=[...document.querySelectorAll('.tbscroll')].map(e=>e.scrollLeft);
+    $('tbMob').innerHTML=`<div class="tbsticky"><div class="tbscroll" role="group" aria-label="Posizione">${POS.map(p=>`<button class="chip" data-h="${p}" aria-pressed="${p===TB.h}">${p}</button>`).join('')}</div><div class="tbscroll" role="group" aria-label="Stack">${STACKS.map(s=>`<button class="chip" data-s="${s}" aria-pressed="${s===TB.s}">${s}bb</button>`).join('')}</div></div>`+
+      TBROWS[TB.h].map(r=>(r.g?`<div class="tbsec">${r.g}</div>`:'')+`<div class="tbr" style="--pc:${TBC[TB.h]}"><b>${r.t}</b>${tbCell(r,TB.h,TB.s)}</div>`).join('');
+    document.querySelectorAll('.tbscroll').forEach((e,i)=>{ e.scrollLeft=sc[i]||0; const c=e.querySelector('[aria-pressed=true]'), l=c.offsetLeft-e.offsetLeft; if(l<e.scrollLeft||l+c.offsetWidth>e.scrollLeft+e.clientWidth) e.scrollLeft=l-(e.clientWidth-c.offsetWidth)/2; });
+  } else { $('tbMob').innerHTML='';
+    $('tbJump').innerHTML=POS.map(p=>`<button class="chip" data-j="${PC(p)}">${p}</button>`).join('');
+    $('tbDesk').innerHTML=`<colgroup><col class="n">${STACKS.map(()=>'<col>').join('')}</colgroup><thead><tr><th scope="col">Stack</th>${STACKS.map(s=>`<th scope="col">${s}bb</th>`).join('')}</tr></thead>`+
+      POS.map(h=>`<tbody id="tb-${PC(h)}" style="--pc:${TBC[h]}"><tr class="ph"><th colspan="${STACKS.length+1}">${h}</th></tr>`+TBROWS[h].map((r,n)=>`<tr class="${n&&r.g?'g':''}"><th scope="row">${r.t}</th>${STACKS.map(s=>`<td><div>${tbCell(r,h,s)}</div></td>`).join('')}</tr>`).join('')+'</tbody>').join(''); }
+  if(TB.cur){ if(tbSpot(TB.cur.r.o[TB.cur.oi],TB.cur.s)){ tbDraw(); tbMark(); } else tbHide(); } }
+const tbStep=d=>{ const c=TB.cur; let i=STACKS.indexOf(c.s)+d; while(STACKS[i]&&!tbSpot(c.r.o[c.oi],STACKS[i])) i+=d; return STACKS[i]; };
+function tbDraw(){ const {r,oi,h,s}=TB.cur, o=r.o[oi], sp=tbSpot(o,s), m=o.k.mode, k=tbKey(o,s), z=tbSize(o,s,sp);
+  $('tbTit').textContent=m==='open'?`${h} apertura`:m==='bvb'?bvDef(o.k.line).t:`${h} vs ${o.k.villain}${m==='v3'?' 3-bet':m==='vs'?'':' all-in'}`;
+  $('tbSt').textContent=s+'bb'; $('tbSit').textContent=m==='open'?`Tutti foldano fino a te, sei in ${h}`:m==='vs'?`${o.k.villain} apre a ${fmtSize(z)}bb, tu sei in ${h}`:m==='v3'?`Apri da ${h}, ${o.k.villain} fa 3-bet${z?` a ${fmtSize(z)}bb`:''}`:m==='v3j'?`Apri da ${h}, ${o.k.villain} va all-in`:m==='vsj'?`${o.k.villain} va all-in, tu sei in ${h}`:bvDef(o.k.line).sit+(z?` a ${fmtSize(z)}bb`:'');
+  $('tbPrev').disabled=!tbStep(-1); $('tbNext').disabled=!tbStep(1);
+  const n={}; let den=0,tot=0; [...$('tbMx').children].forEach((e,i)=>{ const f=getF(sp,i), w=rw(sp,i), c=combos(i)*(w==null?1:w/100); e.classList.remove('sel'); paintCell(e,i,f,m,w); den+=c; for(const a in f){ const x=c*f[a]/100; n[a]=(n[a]||0)+x; tot+=x; } });
+  const pc=v=>(v/(den||1)*100).toFixed(1)+'%', it=(c,t,v)=>`<span><i style="background:var(${c})"></i>${t}${v==null?'':` <b>${pc(v)}</b>`}</span>`;
+  $('tbLeg').innerHTML=actOrder(m).filter(a=>n[a]).map(a=>it(VAR[a],tbLab(o,s,sp,a),n[a])).join('')+(den-tot>den*5e-4?it('--fold','Fold',den-tot):'')+(sp.rng&&/[0p]/.test(sp.rng)?it('--out','Fuori range'):'');
+  $('tbHand').textContent=TB.pin?(TB.hv.matches?'Passa su una mano per le percentuali':'Tocca una mano per le percentuali'):''; }
+function tbPlace(el){ if(TB.sm.matches) return; const r=el.getBoundingClientRect(), p=$('tbPop'), w=p.offsetWidth, h=p.offsetHeight, m=8;
+  let x=r.right+m; if(x+w>innerWidth-m) x=r.left-w-m; p.style.left=Math.max(m,x)+'px'; p.style.top=Math.max(m,Math.min(Math.max(m,r.top-60),innerHeight-h-m))+'px'; }
+function tbMark(){ const c=TB.cur; document.querySelectorAll('.tba').forEach(b=>{ const x=TB.reg[b.dataset.id]; b.classList.toggle('on',!!(TB.pin&&c&&x.r===c.r&&x.oi===c.oi&&x.s===c.s)); }); }
+function tbShow(el,pin){ TB.cur={...TB.reg[el.dataset.id]}; TB.pin=pin; $('tbPop').hidden=false; $('tbPop').classList.toggle('pre',!pin); $('tbShade').hidden=!pin; if(pin&&TB.sm.matches) document.body.style.overflow='hidden'; tbDraw(); tbPlace(el); if(pin) tbMark(); }
+function tbHide(){ clearTimeout(TB.tm); if(!TB.cur) return; TB.cur=null; TB.pin=false; $('tbPop').hidden=true; $('tbShade').hidden=true; document.body.style.overflow=''; tbMark(); }
+function tbGo(d){ const s=tbStep(d); if(!s) return; TB.cur.s=s; if(TB.sm.matches){ TB.s=s; tbSave(); renderTab(); } else { tbDraw(); tbMark(); } }
+function tbSave(){ try{ localStorage.setItem('rangebook.tab.v1',JSON.stringify({h:TB.h,s:TB.s})); }catch{} }
+$('tbMx').innerHTML=Array.from({length:169},(_,i)=>`<div class="h" data-i="${i}">${handName(i)}</div>`).join('');
+$('tabv').addEventListener('click',e=>{ const a=e.target.closest('.tba'), c=e.target.closest('.chip');
+  if(a){ clearTimeout(TB.tm); if(TB.pin&&a.classList.contains('on')) tbHide(); else tbShow(a,true); return; }
+  if(c){ if(c.dataset.j){ tbHide(); $('tb-'+c.dataset.j).scrollIntoView({block:'start'}); } else { if(c.dataset.h) TB.h=c.dataset.h; else TB.s=+c.dataset.s; tbSave(); renderTab(); } } });
+document.addEventListener('click',e=>{ if(TB.pin&&!e.target.closest('#tbPop,.tba')) tbHide(); });
+$('tabv').addEventListener('mouseover',e=>{ if(!TB.hv.matches||TB.pin||TB.sm.matches) return; const a=e.target.closest('.tba'); clearTimeout(TB.tm); if(a) TB.tm=setTimeout(()=>{ if(a.isConnected) tbShow(a,false); },90); else tbHide(); });
+$('tabv').addEventListener('mouseleave',()=>{ clearTimeout(TB.tm); if(!TB.pin) tbHide(); });
+window.addEventListener('scroll',()=>{ if(TB.cur&&!TB.pin) tbHide(); },{passive:true});
+$('tbPrev').addEventListener('click',()=>tbGo(-1)); $('tbNext').addEventListener('click',()=>tbGo(1)); $('tbClose').addEventListener('click',tbHide);
+$('tbEdit').addEventListener('click',()=>{ const c=TB.cur; if(!c) return; const k=tbKey(c.r.o[c.oi],c.s); openInRange(k.mode,k.stack,k.mode==='bvb'?S.hero:k.hero,k.villain); if(k.mode==='bvb'){ S.pinned=k; renderAll(); } });
+document.addEventListener('keydown',e=>{ if(S.view!=='tab'||!TB.pin||e.metaKey||e.ctrlKey||e.altKey) return; if(e.key==='Escape') tbHide(); else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){ e.preventDefault(); tbGo(e.key==='ArrowLeft'?-1:1); } });
+function tbRead(e){ const c=e.target.closest('.h'); if(!c||!TB.pin) return; const {r,oi,s}=TB.cur, o=r.o[oi], sp=tbSpot(o,s), i=+c.dataset.i, f=getF(sp,i), w=rw(sp,i), t=fsum(f);
+  $('tbMx').querySelectorAll('.sel').forEach(x=>x.classList.remove('sel')); c.classList.add('sel');
+  const L=actOrder(o.k.mode).filter(a=>f[a]).map(a=>`${tbLab(o,s,sp,a)} ${f[a]}%`); if(t<100) L.push(`Fold ${100-t}%`);
+  $('tbHand').textContent=handName(i)+': '+(w===0?'fuori dal tuo range':L.join(' · ')+(w!=null&&w<99.5?` (nel range al ${Math.round(w)}%)`:'')); }
+$('tbMx').addEventListener('click',tbRead); $('tbMx').addEventListener('mouseover',tbRead);
+TB.hv.addEventListener('change',renderTab); TB.sm.addEventListener('change',()=>{ tbHide(); renderTab(); });
 
 /* ---------- training ---------- */
 const T={type:'open',
@@ -2426,6 +2549,7 @@ $('eqRun').addEventListener('click',()=>{
 });
 
 function trainDataChanged(){
+  if(S.view==='tab') renderTab();
   if(S.view==='nav') renderNav();
   if(S.view==='x'&&!document.activeElement?.closest?.('#xv')) renderX();
   if(S.view==='eq'&&!document.activeElement?.closest?.('#eqv')) renderEqPlayers();
