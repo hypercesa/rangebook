@@ -305,9 +305,10 @@ table.tb{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed
 #tbLeg{margin-top:9px;font-size:.88rem}.tbfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;min-height:26px}
 #tbHand{color:var(--muted);font-size:.85rem}#tbEdit{border:0;background:none;color:var(--accent);font-weight:600;font-size:.85rem;padding:4px 0;white-space:nowrap}
 #tbShade{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:59}
-#tbMob{display:none}
+#tbMob{display:none}#tbJump .seg{margin-right:8px}
 @media(min-width:821px){#tbShade{display:none}.tb .t3 .u{display:none}}
 @media(min-width:821px) and (max-width:1320px){.tba .u{display:none}}
+@media(min-width:1181px){.tb.many .u{display:none}.tb.many col.n{width:104px}.tb.many tbody tr:not(.ph) th,.tb.many td{padding-left:1px;padding-right:1px}.tb.many tbody tr:not(.ph) th{padding-left:8px}.tb.many td div{gap:2px}.tb.many .tba{font-size:.84rem}.tb.many .tba small{margin-left:2px}.tb.many .t3{gap:1px}.tb.many .t3 .tba{font-size:.74rem;border-width:0;padding:5px 0}}
 @media(min-width:821px) and (max-width:1060px){.tb col.n{width:108px}.tb th,.tb td{padding:2px 1px}.tb td div{gap:2px}.tba{font-size:.82rem}.tba small{margin-left:2px}.tb .t3{gap:1px}.t3 .tba{font-size:.76rem;border-width:0;padding:5px 0}}
 @media(max-width:820px){#tbDesk,#tbJump{display:none}#tbMob{display:block}
 .tbscroll{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.tbscroll::-webkit-scrollbar{display:none}.tbscroll .chip{flex:none;min-width:44px;min-height:40px}
@@ -500,7 +501,9 @@ table.isit{border-collapse:collapse;width:100%;font-family:var(--mono);font-size
 .isit th{position:sticky;top:0;background:var(--g-panel2);color:var(--g-muted);font-weight:500;padding:6px 8px;text-align:right;white-space:nowrap;z-index:1}
 .isit th.srt{padding:0}.isit th button{border:0;background:none;color:inherit;font:inherit;padding:6px 8px;width:100%;text-align:right;cursor:pointer;white-space:nowrap}.isit th button:hover,.isit th[aria-sort] button{color:var(--g-ink)}.isit th[aria-sort] button{font-weight:700;color:var(--g-acc)}
 .isit td.scol{background:color-mix(in srgb,var(--g-acc) 11%,transparent);font-weight:700}
-.isort{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 8px;font-family:var(--body);font-size:.85rem;color:var(--g-muted)}.isort>div{display:flex;flex-wrap:wrap;gap:6px}
+.isort{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 8px;font-family:var(--body);font-size:.85rem;color:var(--g-muted)}.isort>div{display:flex;flex-wrap:wrap;gap:6px}.ictl .isits{flex:1 0 100%;min-width:0;max-height:75vh}#iSitW{max-height:75vh;position:relative}#nSit{position:relative}.isort[hidden],.isits[hidden]{display:none}.itb{margin:8px 0}
+.nsit{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 12px;text-align:left;white-space:normal}.nsit b{font-family:var(--body)}.nsit b{color:var(--g-acc)}
+@media(max-width:560px){.isit.nt{font-size:.78rem}.isit.nt td,.isit.nt th,.isit.nt th button{padding:9px 3px}.isit.nt th.srt{padding:0}.isit.nt th{letter-spacing:-.04em}.isit.nt td.st{padding-left:6px}}
 .isit td{padding:5px 8px;text-align:right;border-top:1px solid var(--g-line);white-space:nowrap;color:var(--g-ink)}
 .isit tbody tr{cursor:pointer}
 .isit tbody tr:hover{background:var(--g-panel2)}
@@ -866,8 +869,9 @@ table.bfg td b{display:block;font-size:.78rem}
       <div><div class="gtitle">Range ICM<span>MTT 8-max · 1000 giocatori · ante 0,125</span></div><div class="gsub" id="iSub">Scegli la fase del torneo e la situazione di stack: ogni riga è una soluzione di GTO Wizard con stack diversi per ogni posto.</div></div>
     </div>
     <div class="iphs" id="iPh" role="group" aria-label="Fase del torneo"></div>
-    <div class="isort" id="iSort"></div>
-    <div class="isits"><table class="isit" id="iSit"></table></div>
+    <div class="itb" id="iTb"></div>
+    <div class="isort" id="iSort" hidden></div>
+    <div class="isits" id="iSitW" hidden><table class="isit" id="iSit"></table></div>
     <div class="ihead">
       <div class="seg gfmt" id="iMode" role="group" aria-label="Tipo di spot"><button data-m="open" aria-pressed="true">Open raise</button><button data-m="vs" aria-pressed="false">Vs open</button><button data-m="bf" aria-pressed="false">Bubble factor</button></div>
       <div class="gstacks" id="iVs" hidden></div>
@@ -915,7 +919,11 @@ table.bfg td b{display:block;font-size:.78rem}
 /*CORE*/
 const RANKS='AKQJT98765432';
 const POS=['UTG','UTG+1','LJ','HJ','CO','BTN','SB','BB'];
-const STACKS=[10,12,15,17,20,25,30,35,40,50,60,80];
+const STACKS=[10,12,15,17,20,25,30,35,40,50,60,80,100,130,160,200];
+/* the deep stacks stay hidden until their ranges are loaded; stk(cur) also keeps the stack in use */
+const STACKS0=STACKS.slice(0,12), STKC={};
+function stkSet(){ if(STKC.o!==S.spots||STKC.m!==TC.m){ STKC.o=S.spots; STKC.m=TC.m; STKC.s=new Set(); for(const id in S.spots){ const sp=S.spots[id]; if(!STKC.s.has(sp.stack)&&!sp.example&&playedPct(sp)>0) STKC.s.add(sp.stack); } } return STKC.s; }
+const stk=cur=>{ const s=stkSet(); return STACKS.filter(x=>x===cur||STACKS0.includes(x)||s.has(x)); };
 const EMPTY='.'.repeat(169);
 function idxOf(a,k,ty){ if(a===k) return a*13+a; return ty==='s'? a*13+k : k*13+a; }
 function handName(i){const r=Math.floor(i/13),c=i%13; if(r===c) return RANKS[r]+RANKS[c]; return r<c? RANKS[r]+RANKS[c]+'s' : RANKS[c]+RANKS[r]+'o';}
@@ -1087,7 +1095,7 @@ function renderMap(){
   const c=cols(), t=$('map');
   if(!c.length){ t.innerHTML=''; return; }
   let h='<thead><tr><th></th>'+c.map(p=>`<th scope="col"${S.mode==='bvb'?' class="bv"':''}>${S.mode==='bvb'?`<small>${bvDef(p).hero}</small>${bvDef(p).h}`:(S.mode==='open'?'':(S.mode==='sq'||S.mode==='sqj')?'call ':S.mode==='sq2'?'2° call ':S.mode==='c4'?'3-bet ':S.mode==='vc4'?'4-bet ':S.mode==='vsq2'?'squeeze ':S.mode==='vsq'?(S.vRole==='o'?'call ':'raiser '):'vs ')+p}</th>`).join('')+'</tr></thead><tbody>';
-  for(const st of STACKS){
+  for(const st of stk(S.pinned&&S.pinned.stack)){
     h+=`<tr><th scope="row">${st}<span>bb</span></th>`;
     for(const p of c){ const k=keyFor(st,p), sp=spot(k), pc=playedPct(sp);
       const cls=['cell']; if(pc===0) cls.push('empty'); if(sameKey(k,S.pinned)) cls.push('pinned'); if(sp&&sp.example) cls.push('ex');
@@ -1359,7 +1367,8 @@ window.addEventListener('hashchange',()=>setView(viewFromHash()));
 
 /* ---------- tabellone: every position × stack on one page, the range opens next to the cell ---------- */
 const TBC={'UTG':'#7d8794','UTG+1':'#5b8fb0','LJ':'#4aa39a','HJ':'#6aa84f','CO':'#d9a632','BTN':'#d07a2d','SB':'#8d6fc0','BB':'#3f78c9'};
-const TB={h:'BTN',s:40,reg:[],cur:null,pin:false,tm:0,hv:matchMedia('(hover:hover)'),sm:matchMedia('(max-width:820px)')};
+const TB={h:'BTN',s:40,reg:[],cur:null,pin:false,tm:0,hv:matchMedia('(hover:hover)'),sm:matchMedia('(max-width:820px)'),nr:matchMedia('(max-width:1180px)'),deep:false};
+TB.nr.addEventListener('change',()=>renderTab());
 try{ const d=JSON.parse(localStorage.getItem('rangebook.tab.v1')||'{}'); if(POS.includes(d.h)) TB.h=d.h; if(STACKS.includes(d.s)) TB.s=d.s; }catch{}
 /* option = {k: key without stack, t: 'z' size faced | 'AI' | 'Limp', opt: shown only when the spot exists} */
 const TBROWS=Object.fromEntries(POS.map(h=>{ const i=POS.indexOf(h), R=[], bv=(line,t,opt)=>({k:{mode:'bvb',hero:h,line},t,opt});
@@ -1384,13 +1393,14 @@ const tbCell=(r,h,s)=>r.o.map((_,i)=>tbBtn(r,i,h,s)).join('');
 function renderTab(){ if(S.view!=='tab') return; TB.reg=[];
   $('tbHelp').textContent=(TB.hv.matches?"ChipEV. Passa sopra una casella per l'anteprima, cliccala per tenere aperto il range.":"ChipEV. Tocca un'azione per vedere il range.")+' Size in bb, AI = all-in, L = limp.';
   if(TB.sm.matches){ $('tbDesk').innerHTML=''; const sc=[...document.querySelectorAll('.tbscroll')].map(e=>e.scrollLeft);
-    $('tbMob').innerHTML=`<div class="tbsticky"><div class="tbscroll" role="group" aria-label="Posizione">${POS.map(p=>`<button class="chip" data-h="${p}" aria-pressed="${p===TB.h}">${p}</button>`).join('')}</div><div class="tbscroll" role="group" aria-label="Stack">${STACKS.map(s=>`<button class="chip" data-s="${s}" aria-pressed="${s===TB.s}">${s}bb</button>`).join('')}</div></div>`+
+    $('tbMob').innerHTML=`<div class="tbsticky"><div class="tbscroll" role="group" aria-label="Posizione">${POS.map(p=>`<button class="chip" data-h="${p}" aria-pressed="${p===TB.h}">${p}</button>`).join('')}</div><div class="tbscroll" role="group" aria-label="Stack">${stk(TB.s).map(s=>`<button class="chip" data-s="${s}" aria-pressed="${s===TB.s}">${s}bb</button>`).join('')}</div></div>`+
       TBROWS[TB.h].map(r=>(r.g?`<div class="tbsec">${r.g}</div>`:'')+`<div class="tbr" style="--pc:${TBC[TB.h]}"><b>${r.t}</b>${tbCell(r,TB.h,TB.s)}</div>`).join('');
     document.querySelectorAll('.tbscroll').forEach((e,i)=>{ e.scrollLeft=sc[i]||0; const c=e.querySelector('[aria-pressed=true]'), l=c.offsetLeft-e.offsetLeft; if(l<e.scrollLeft||l+c.offsetWidth>e.scrollLeft+e.clientWidth) e.scrollLeft=l-(e.clientWidth-c.offsetWidth)/2; });
-  } else { $('tbMob').innerHTML='';
-    $('tbJump').innerHTML=POS.map(p=>`<button class="chip" data-j="${PC(p)}">${p}</button>`).join('');
-    $('tbDesk').innerHTML=`<colgroup><col class="n">${STACKS.map(()=>'<col>').join('')}</colgroup><thead><tr><th scope="col">Stack</th>${STACKS.map(s=>`<th scope="col">${s}bb</th>`).join('')}</tr></thead>`+
-      POS.map(h=>`<tbody id="tb-${PC(h)}" style="--pc:${TBC[h]}"><tr class="ph"><th colspan="${STACKS.length+1}">${h}</th></tr>`+TBROWS[h].map((r,n)=>`<tr class="${n&&r.g?'g':''}"><th scope="row">${r.t}</th>${STACKS.map(s=>`<td><div${r.o.length>2?' class="t3"':''}>${tbCell(r,h,s)}</div></td>`).join('')}</tr>`).join('')+'</tbody>').join(''); }
+  } else { $('tbMob').innerHTML=''; let ST=stk(); const many=ST.length>12, half=many&&TB.nr.matches; if(half) ST=ST.filter(s=>TB.deep?s>=40:s<40);
+    $('tbJump').innerHTML=(half?`<div class="seg" role="group" aria-label="Stack"><button data-deep="0" aria-pressed="${!TB.deep}">10–35bb</button><button data-deep="1" aria-pressed="${TB.deep}">Da 40bb</button></div>`:'')+POS.map(p=>`<button class="chip" data-j="${PC(p)}">${p}</button>`).join('');
+    $('tbDesk').classList.toggle('many',many&&!half);
+    $('tbDesk').innerHTML=`<colgroup><col class="n">${ST.map(()=>'<col>').join('')}</colgroup><thead><tr><th scope="col">Stack</th>${ST.map(s=>`<th scope="col">${s}bb</th>`).join('')}</tr></thead>`+
+      POS.map(h=>`<tbody id="tb-${PC(h)}" style="--pc:${TBC[h]}"><tr class="ph"><th colspan="${ST.length+1}">${h}</th></tr>`+TBROWS[h].map((r,n)=>`<tr class="${n&&r.g?'g':''}"><th scope="row">${r.t}</th>${ST.map(s=>`<td><div${r.o.length>2?' class="t3"':''}>${tbCell(r,h,s)}</div></td>`).join('')}</tr>`).join('')+'</tbody>').join(''); }
   if(TB.cur){ if(tbSpot(TB.cur.r.o[TB.cur.oi],TB.cur.s)){ tbDraw(); tbMark(); } else tbHide(); } }
 const tbStep=d=>{ const c=TB.cur; let i=STACKS.indexOf(c.s)+d; while(STACKS[i]&&!tbSpot(c.r.o[c.oi],STACKS[i])) i+=d; return STACKS[i]; };
 function tbDraw(){ const {r,oi,h,s}=TB.cur, o=r.o[oi], sp=tbSpot(o,s), m=o.k.mode, k=tbKey(o,s), z=tbSize(o,s,sp);
@@ -1409,7 +1419,8 @@ function tbHide(){ clearTimeout(TB.tm); if(!TB.cur) return; TB.cur=null; TB.pin=
 function tbGo(d){ const s=tbStep(d); if(!s) return; TB.cur.s=s; if(TB.sm.matches){ TB.s=s; tbSave(); renderTab(); } else { tbDraw(); tbMark(); } }
 function tbSave(){ try{ localStorage.setItem('rangebook.tab.v1',JSON.stringify({h:TB.h,s:TB.s})); }catch{} }
 $('tbMx').innerHTML=Array.from({length:169},(_,i)=>`<div class="h" data-i="${i}">${handName(i)}</div>`).join('');
-$('tabv').addEventListener('click',e=>{ const a=e.target.closest('.tba'), c=e.target.closest('.chip');
+$('tabv').addEventListener('click',e=>{ const dp=e.target.closest('[data-deep]'); if(dp){ tbHide(); TB.deep=dp.dataset.deep==='1'; renderTab(); return; }
+  const a=e.target.closest('.tba'), c=e.target.closest('.chip');
   if(a){ clearTimeout(TB.tm); if(TB.pin&&a.classList.contains('on')) tbHide(); else tbShow(a,true); return; }
   if(c){ if(c.dataset.j){ tbHide(); $('tb-'+c.dataset.j).scrollIntoView({block:'start'}); } else { if(c.dataset.h) TB.h=c.dataset.h; else TB.s=+c.dataset.s; tbSave(); renderTab(); } } });
 document.addEventListener('click',e=>{ if(TB.pin&&!e.target.closest('#tbPop,.tba')) tbHide(); });
@@ -1427,10 +1438,10 @@ $('tbMx').addEventListener('click',tbRead); $('tbMx').addEventListener('mouseove
 TB.hv.addEventListener('change',renderTab); TB.sm.addEventListener('change',()=>{ tbHide(); renderTab(); });
 
 /* ---------- confronta: the same spot at different stacks, or in different phases of the tournament (ChipEV -> ICM) ---------- */
-const CM={m:'stack',h:'UTG',k:'open',v:'BB',src:'chip',tb:'',off:['c12','c17','c35','c60'],base:{},met:'all',diff:false,hand:null,hov:null,cache:new Map(),bad:new Set(),run:new Set(),t:0,L:[]};
+const CM={m:'stack',h:'UTG',k:'open',v:'BB',src:'chip',tb:'',off:['c12','c17','c35','c60','c130','c160'],base:{},met:'all',diff:false,hand:null,hov:null,cache:new Map(),bad:new Set(),run:new Set(),t:0,L:[]};
 try{ const d=JSON.parse(localStorage.getItem('rangebook.cmp.v1')||'{}'); if(d.m==='fase') CM.m='fase'; if(POS.includes(d.h)) CM.h=d.h; if(POS.includes(d.v)) CM.v=d.v;
-  for(const k of ['k','src','tb','met']) if(typeof d[k]==='string') CM[k]=d[k]; if(Array.isArray(d.off)) CM.off=d.off.map(String); if(d.base&&typeof d.base==='object') CM.base=d.base; CM.diff=!!d.diff; }catch{}
-function cmSave(){ try{ localStorage.setItem('rangebook.cmp.v1',JSON.stringify({m:CM.m,h:CM.h,k:CM.k,v:CM.v,src:CM.src,tb:CM.tb,met:CM.met,off:CM.off,base:CM.base,diff:CM.diff})); }catch{} }
+  for(const k of ['k','src','tb','met']) if(typeof d[k]==='string') CM[k]=d[k]; if(Array.isArray(d.off)) { CM.off=d.off.map(String); if(!d.v2) CM.off.push('c130','c160'); } if(d.base&&typeof d.base==='object') CM.base=d.base; CM.diff=!!d.diff; }catch{}
+function cmSave(){ try{ localStorage.setItem('rangebook.cmp.v1',JSON.stringify({v2:1,m:CM.m,h:CM.h,k:CM.k,v:CM.v,src:CM.src,tb:CM.tb,met:CM.met,off:CM.off,base:CM.base,diff:CM.diff})); }catch{} }
 /* id -> [label, ChipEV key, ICM actions before hero (r raise, j all-in, l limp)] */
 const CMK={
   open:['Apertura',()=>({mode:'open'}),()=>[]],
@@ -1449,13 +1460,13 @@ const cmKeyC=()=>({hero:CM.h,villain:null,...CMK[CM.k][1](CM.v)});
 const cmAv=(ph,id)=>!(typeof icmListed!=='undefined'&&icmListed)||icmDev(ph,id)||!!(window.icmOnline&&window.icmOnline(ph,id));
 const cmPhs=()=>icmPhases().filter(ph=>icmSits(ph).some(x=>cmAv(ph,x.id)));
 /* tables with the same stacks in several phases: the only difference between them is the phase */
-function cmTables(){ const m=new Map(); for(const ph of cmPhs()) for(const s of icmSits(ph)){ const id=s.stacks.join(','); if(!m.has(id)) m.set(id,{id,stacks:s.stacks,avg:s.avg,ph:{}}); m.get(id).ph[ph]=s.id; }
+function cmTables(){ const m=new Map(); for(const ph of cmPhs()) for(const s of icmSits(ph)){ if(!cmAv(ph,s.id)) continue; const id=s.stacks.join(','); if(!m.has(id)) m.set(id,{id,stacks:s.stacks,avg:s.avg,ph:{}}); m.get(id).ph[ph]=s.id; }
   return [...m.values()].filter(t=>Object.keys(t.ph).length>1).map(t=>({...t,eq:t.stacks.every(x=>x===t.stacks[0])})); }
-const cmNear=v=>STACKS.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a);
+const cmNear=v=>stk().reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a);
 function cmFix(){ if(!cmKinds(CM.h).includes(CM.k)) CM.k=cmKinds(CM.h)[0]; const vs=cmVils(CM.h,CM.k); if(vs.length&&!vs.includes(CM.v)) CM.v=vs[vs.length-1];
   if(CM.src!=='chip'&&cmPhs().length&&!cmPhs().includes(CM.src)) CM.src='chip'; }
-function cmItems(){ if(CM.m==='stack'){ if(CM.src==='chip') return STACKS.map(s=>({id:'c'+s,t:s+'bb',s,sub:'ChipEV'}));
-    const seen=new Set(); return icmSits(CM.src).filter(x=>x.stacks.every(v=>v===x.stacks[0])&&!seen.has(x.stacks[0])&&seen.add(x.stacks[0])).sort((a,b)=>a.stacks[0]-b.stacks[0]).map(x=>({id:'c'+x.stacks[0],t:fmtStack(x.stacks[0])+'bb',ph:CM.src,sit:x,sub:ICMPH[CM.src]})); }
+function cmItems(){ if(CM.m==='stack'){ if(CM.src==='chip') return stk().map(s=>({id:'c'+s,t:s+'bb',s,sub:'ChipEV'}));
+    const seen=new Set(); return icmSits(CM.src).filter(x=>cmAv(CM.src,x.id)&&x.stacks.every(v=>v===x.stacks[0])&&!seen.has(x.stacks[0])&&seen.add(x.stacks[0])).sort((a,b)=>a.stacks[0]-b.stacks[0]).map(x=>({id:'c'+x.stacks[0],t:fmtStack(x.stacks[0])+'bb',ph:CM.src,sit:x,sub:ICMPH[CM.src]})); }
   const T=cmTables(); let t=T.find(x=>x.id===CM.tb); if(!t&&T.length){ t=T.find(x=>x.eq&&x.stacks[0]===30)||T.find(x=>x.eq)||T[0]; CM.tb=t.id; } if(!t) return [];
   const p=POS.indexOf(CM.h), o=cmOther(), e=Math.min(t.stacks[p],o?t.stacks[POS.indexOf(o)]:Math.max(...t.stacks.slice(p+1))), s=cmNear(e);
   return [{id:'chip',t:'ChipEV',s,sub:s+'bb per tutti'},...cmPhs().filter(ph=>t.ph[ph]!=null).map(ph=>({id:ph,t:ICMPH[ph],ph,sit:{id:t.ph[ph],stacks:t.stacks},sub:t.eq?t.stacks[0]+'bb per tutti':`tu ${fmtStack(t.stacks[p])}bb`+(o?`, ${o} ${fmtStack(t.stacks[POS.indexOf(o)])}bb`:'')}))]; }
@@ -1508,7 +1519,7 @@ function renderCmp(){ if(S.view!=='cmp') return; cmFix(); const all=cmItems(), p
     return `<article class="cmc${base?' base':''}" data-n="${n}"><header><div><h3>${x.t}</h3><small>${x.sub}${z}</small></div>${d.F?(base?'<span class="tag preview">Riferimento</span>':`<button class="chip sm" data-base="${x.id}">Usa come riferimento</button>`):''}</header>`+
       (d.F?`<div class="matrix">${Array.from({length:169},(_,i)=>`<div class="h" data-i="${i}">${handName(i)}</div>`).join('')}</div>${foot}`:`<div class="cmwait">${d.wait?'Carico il range…':d.none}</div>`)+'</article>'; }).join('');
   box.scrollLeft=sl; box.querySelectorAll('.cmc').forEach((c,n)=>{ const {x,d}=L[n]; if(d.F) [...c.querySelector('.matrix').children].forEach((e,i)=>cmPaint(e,i,d,B&&B.x!==x&&CM.diff?B.d:null,mode)); });
-  cmMark(); $('cmNote').textContent=(CM.m==='fase'?(T.length?`Il tavolo è lo stesso in tutte le fasi (stessi stack), quindi quello che cambia è solo la pressione ICM. ChipEV: ${T.some(t=>t.id===CM.tb&&!t.eq)?'stack effettivo più vicino tra quelli disponibili.':'stesso stack.'}`:'Le soluzioni ICM non sono ancora state caricate.'):CM.src==='chip'?'':'In ICM si confrontano i tavoli in cui tutti hanno lo stesso stack.')+(CM.diff&&B?` Verde: la mano si gioca di più che in ${B.x.t}. Arancione: si gioca di meno. Grigio: uguale.`:'');
+  cmMark(); $('cmNote').textContent=(CM.m==='fase'?(T.length?`Il tavolo è lo stesso in tutte le fasi (stessi stack), quindi quello che cambia è solo la pressione ICM. ChipEV: ${T.some(t=>t.id===CM.tb&&(!t.eq||!stk().includes(t.stacks[0])))?'stack effettivo più vicino tra quelli disponibili.':'stesso stack.'}`:'Le soluzioni ICM non sono ancora state caricate.'):CM.src==='chip'?'':'In ICM si confrontano i tavoli in cui tutti hanno lo stesso stack.')+(CM.diff&&B?` Verde: la mano si gioca di più che in ${B.x.t}. Arancione: si gioca di meno. Grigio: uguale.`:'');
   cmFetch(L); }
 function cmPaint(e,i,d,b,mode){ if(!b){ paintCell(e,i,d.F[i],mode,d.W[i]>=99.5?null:d.W[i]); return; }
   const v=cmVal(d,i), u=cmVal(b,i); if(v==null){ e.className='h out'; return; } const x=u==null?0:v-u; /* a hand that does not get here in one of the two is not a difference in how it is played */
@@ -1572,11 +1583,11 @@ const TMODES=['open','vs','vsj','v3','v3j','v4','v4j','bvb','sq','vsq','sqj','c4
 /* "Tutto": every spot type mixed in one random quiz; the grid becomes stack × spot type */
 const TNAME={open:'Open',vs:'Vs open',vsj:'Vs open all-in',v3:'Vs 3-bet',v3j:'Vs 3-bet all-in',v4:'Vs 4-bet',v4j:'Vs 4-bet all-in',bvb:'BvB',sq:'Squeeze',vsq:'Vs squeeze',sqj:'Squeeze vs 4-bet / all-in',c4:'Cold 4-bet',sq2:'Multiway',vc4:'Vs cold 4-bet',vsq2:'Vs squeeze multiway'};
 const LS_SEL='rangebook.trainsel.v1';
-function selectAll(types=TMODES){ for(const st of STACKS) for(const t of types) (t==='bvb'?['SB','BB']:(t==='sq'||t==='sqj'||t==='c4')?POS.slice(2):t==='sq2'?POS.slice(3):(t==='vsq'||t==='vc4'||t==='vsq2')?POS.slice(0,7):t==='open'||t==='v3'||t==='v3j'?POS.slice(0,-1):POS.slice(1)).forEach(p=>T.sel.add(`${t}|${st}|${p}`)); }
+function selectAll(types=TMODES,list=STACKS){ for(const st of list) for(const t of types) (t==='bvb'?['SB','BB']:(t==='sq'||t==='sqj'||t==='c4')?POS.slice(2):t==='sq2'?POS.slice(3):(t==='vsq'||t==='vc4'||t==='vsq2')?POS.slice(0,7):t==='open'||t==='v3'||t==='v3j'?POS.slice(0,-1):POS.slice(1)).forEach(p=>T.sel.add(`${t}|${st}|${p}`)); }
 selectAll(); for(const st of STACKS) TMODES.forEach(t=>T.sel.add(`all|${st}|${t}`));
 (function loadSel(){ try{ const d=JSON.parse(localStorage.getItem(LS_SEL)||'null'); if(!d) return;
-  if(Array.isArray(d.sel)){ T.sel=new Set(d.sel); ['vsj','v3','v4','v3j','v4j','bvb','sq','vsq','sqj','c4','sq2','vc4','vsq2'].forEach(t=>{ if(![...T.sel].some(x=>x.startsWith(t+'|'))) selectAll([t]); }); if(![...T.sel].some(x=>x.startsWith('all|'))) for(const st of STACKS) TMODES.forEach(t=>T.sel.add(`all|${st}|${t}`)); } if(d.qmode) T.qmode=d.qmode; if(d.type) T.type=d.type; if(d.single) T.single=d.single; T.split=!!d.split; if(typeof d.theme==='string') T.theme=d.theme; T.mixIcm=d.mixIcm!==false; if(Array.isArray(d.icmPh)) T.icmPh=d.icmPh; }catch{} })();
-function saveSel(){ try{ localStorage.setItem(LS_SEL,JSON.stringify({sel:[...T.sel],qmode:T.qmode,type:T.type,single:T.single,split:T.split,theme:T.theme,mixIcm:T.mixIcm,icmPh:T.icmPh})); }catch{} }
+  if(Array.isArray(d.sel)){ T.sel=new Set(d.sel); const nw=STACKS.filter(s=>!(Array.isArray(d.stk)?d.stk:STACKS0).includes(s)); selectAll(TMODES,nw); /* stacks added after the last visit start switched on */ for(const st of nw) TMODES.forEach(x=>T.sel.add(`all|${st}|${x}`)); ['vsj','v3','v4','v3j','v4j','bvb','sq','vsq','sqj','c4','sq2','vc4','vsq2'].forEach(t=>{ if(![...T.sel].some(x=>x.startsWith(t+'|'))) selectAll([t]); }); if(![...T.sel].some(x=>x.startsWith('all|'))) for(const st of STACKS) TMODES.forEach(t=>T.sel.add(`all|${st}|${t}`)); } if(d.qmode) T.qmode=d.qmode; if(d.type) T.type=d.type; if(d.single) T.single=d.single; T.split=!!d.split; if(typeof d.theme==='string') T.theme=d.theme; T.mixIcm=d.mixIcm!==false; if(Array.isArray(d.icmPh)) T.icmPh=d.icmPh; }catch{} })();
+function saveSel(){ try{ localStorage.setItem(LS_SEL,JSON.stringify({stk:STACKS,sel:[...T.sel],qmode:T.qmode,type:T.type,single:T.single,split:T.split,theme:T.theme,mixIcm:T.mixIcm,icmPh:T.icmPh})); }catch{} }
 /* per-spot cache (kind, % played, borderline hands): computed once, cleared when a range is edited or reloaded */
 const TC={m:new WeakMap()};
 function meta(sp){ let e=TC.m.get(sp); if(!e){ e={k:spotKind(sp),pp:playedPct(sp)}; TC.m.set(sp,e); } return e; }
@@ -1675,7 +1686,7 @@ function renderTrainFilters(){
   if(T.qmode==='rand'){
     const avail=(st,p)=>cellSpots(st,p).length>0, on=(st,p)=>T.sel.has(cellKey(st,p));
     let h='<thead><tr><th><button class="tgh" data-all="1">Tutti</button></th>'+cols.map(p=>`<th><button class="tgh" data-col="${p}">${T.type==='all'?TNAME[p]:p}</button></th>`).join('')+'</tr></thead><tbody>';
-    for(const st of STACKS){
+    for(const st of stk()){
       h+=`<tr><th><button class="tgh" data-row="${st}">${st}bb</button></th>`;
       for(const p of cols){ const a=avail(st,p);
         h+=`<td><button class="tg" data-st="${st}" data-p="${p}" aria-pressed="${a&&on(st,p)}" ${a?'':'disabled'} aria-label="${p} ${st}bb"></button></td>`; }
@@ -1684,7 +1695,7 @@ function renderTrainFilters(){
     $('tGrid').innerHTML=h+'</tbody>';
   } else {
     if(!T.single||(T.single.hero!=='*'&&!cols.includes(T.single.hero))) T.single={stack:T.single?.stack||STACKS[0],hero:cols[0]};
-    $('tSStack').innerHTML=`<option value="*" ${T.single.stack==='*'?'selected':''}>Casuale</option>`+STACKS.map(st=>`<option value="${st}" ${st===T.single.stack?'selected':''}>${st}bb</option>`).join('');
+    $('tSStack').innerHTML=`<option value="*" ${T.single.stack==='*'?'selected':''}>Casuale</option>`+stk(T.single.stack).map(st=>`<option value="${st}" ${st===T.single.stack?'selected':''}>${st}bb</option>`).join('');
     $('tSPos').innerHTML=`<option value="*" ${T.single.hero==='*'?'selected':''}>Casuale</option>`+cols.map(p=>`<option value="${p}" ${p===T.single.hero?'selected':''}>${p}</option>`).join('');
     $('tSPosLab').textContent=T.type==='open'?'Posizione':(T.type==='v3'||T.type==='v3j')?'Hai aperto da':(T.type==='v4'||T.type==='v4j')?'3-bet da':'Tu sei in';
   }
@@ -2120,7 +2131,7 @@ function prevNode(sp){
   const vc=m[1], a=m[2]==='r2'?'b':m[2], pre=toks.slice(0,-1), st=sp.stack;
   const key= !pre.length ? `open_${st}_${vc}` : (pre.length===1&&/r$/.test(pre[0])&&!/r2$/.test(pre[0])) ? `vs_${st}_${vc}_${pre[0].slice(0,-1)}` : `ln_${st}_${pre.join('.')}_${vc}`;
   const vsp=S.spots[key];
-  const what= a==='r' ? (!pre.length?'open raise':pre.filter(t=>/(r|r2|j)$/.test(t)).length===1?'3-bet':pre.filter(t=>/(r|r2|j)$/.test(t)).length===2?'4-bet':'raise') : a==='b'?'raise grande':ACTW[a];
+  const what= a==='r' ? (!pre.length?'open raise':(k=>k?`${k+2}-bet`:'raise')(pre.filter(t=>/(r|r2|j)$/.test(t)).length)) : a==='b'?'raise grande':ACTW[a];
   return {pos:posOf(vc)||vc,a,key,sp:vsp,what,lab:vsp&&vsp.lab&&vsp.lab[a]};
 }
 function renderVillain(sp){
@@ -2168,7 +2179,7 @@ function nLabel(s,p,a){
   if(a==='f') return 'Fold'; if(a==='j') return 'All-in'; if(a==='l') return 'Limp';
   if(a==='c'){ if(s.inv[p]>=s.bet) return 'Check'; if(s.bet===Infinity) return 'Call'; return s.level===0?'Limp':'Call'; }
   if(s.level===0) return 'Raise';
-  return ['Raise','3-bet','4-bet','5-bet','6-bet','7-bet'][s.level]||'Raise';
+  return s.level?`${s.level+2}-bet`:'Raise';
 }
 function nApply(s,p,a){
   s.last=p; s.acted[p]=true;
@@ -2219,10 +2230,10 @@ function navTitle(n){
   if(!n) return '';
   if(n.mode==='open') return `${n.pos} open`;
   if(n.mode==='vs') return `${n.pos} vs ${n.villain}`;
-  const st=n.state; let agg=null; for(let i=st.tokens.length-1;i>=0;i--){ if(/[rj]$/.test(st.tokens[i])){ agg=st.tokens[i]; break; } }
+  const st=n.state; let agg=null; for(let i=st.tokens.length-1;i>=0;i--){ if(/(r2|r|j)$/.test(st.tokens[i])){ agg=st.tokens[i]; break; } }
   if(!agg) return `${n.pos} vs limp`;
-  const who=POS.find(x=>PCODE(x)===agg.slice(0,-1)), lv=n.level;
-  const what= agg.endsWith('j')?'all-in':(['open','open','3-bet','4-bet','5-bet','6-bet'][lv]||'raise');
+  const who=POS.find(x=>PCODE(x)===agg.replace(/(r2|r|j)$/,'')), lv=n.level;
+  const what= agg.endsWith('j')?'all-in':(lv>1?`${lv+1}-bet`:/l$/.test(st.tokens[0])?'raise':'open');
   return `${n.pos} vs ${what} ${who}`;
 }
 function navBg(f){
@@ -2250,7 +2261,7 @@ function renderNav(){
   navFmtUi();
   if(N.fmt==='icm') return renderNavIcm();
   const w=navWalk(), shown=navShown(w);
-  $('nStacks').innerHTML=STACKS.map(st=>{ const n=Object.values(S.spots).some(sp=>sp.stack===st&&!sp.example&&playedPct(sp)>0);
+  $('nStacks').innerHTML=stk(N.stack).map(st=>{ const n=stkSet().has(st);
     return `<button class="gchip${st===N.stack?' on':''}${n?'':' dim'}" data-st="${st}" aria-pressed="${st===N.stack}">${st}<small>bb</small></button>`; }).join('');
   /* past cards: hide the folds of the first orbit before the first voluntary action only if there are many; keep all for clarity */
   let h=w.past.map(n=>navCard(n,'past',shown)).join('');
@@ -2373,7 +2384,20 @@ function icmSits(ph){ const P=ICMX.index&&ICMX.index.phases&&ICMX.index.phases[p
   return P.sits.map(([id,st,avg])=>({id,stacks:String(st).split(',').map(Number),avg})); }
 /* the list as the user sorted it: by average or by one seat's stack; ties go by average, then in the original order */
 function icmSorted(ph){ const L=icmSits(ph), p=POS.indexOf(NI.sk); if(!NI.sk) return L; const v=x=>p<0?x.avg:x.stacks[p]; return L.sort((a,b)=>(v(a)-v(b))*NI.sd||a.avg-b.avg); }
-function icmSortBy(k){ if(!k) NI.sk=null; else if(NI.sk===k) NI.sd=-NI.sd; else NI.sk=k; saveIcm(); renderIcm();
+/* same order in the ICM page and in the navigator */
+function icmSortHtml(){ return `<span>Ordina per stack</span><div role="group" aria-label="Ordina per">${[['avg','Medio'],...POS.map(p=>[p,p])].map(([k,l])=>`<button class="gchip${NI.sk===k?' on':''}" data-sk="${k}" aria-pressed="${NI.sk===k}">${l}</button>`).join('')}</div>`+
+    (NI.sk?`<div role="group" aria-label="Verso">${[[1,'▲ Crescente'],[-1,'▼ Decrescente']].map(([d,l])=>`<button class="gchip${NI.sd===d?' on':''}" data-sd="${d}" aria-pressed="${NI.sd===d}">${l}</button>`).join('')}<button class="gchip" data-sk="">Ordine originale</button></div>`:''); }
+/* table of the situations, one column per position: click a header to sort (nav = compact version in the navigator) */
+function icmTblHtml(cur,nav){ const sp=POS.indexOf(NI.sk), ar=NI.sd>0?'▲':'▼', th=(k,l)=>`<th class="srt"${NI.sk===k?` aria-sort="${NI.sd>0?'ascending':'descending'}"`:''}><button data-sk="${k}" title="Ordina per ${l}">${l}${NI.sk===k?(nav?'':' ')+ar:''}</button></th>`;
+  return `<thead><tr><th style="text-align:left">${nav?'':'Dati'}</th>${th('avg','Medio')}${POS.map(p=>th(p,p)).join('')}</tr></thead><tbody>`+
+    icmSorted(NI.ph).map(x=>{ const dev=icmDev(NI.ph,x.id), on=!!(window.icmOnline&&window.icmOnline(NI.ph,x.id)), n=nav?0:icmCount(NI.ph,x.id);
+      const st=nav?(dev?'<b title="Sul dispositivo">●</b>':`<span title="${on?'Online':'In arrivo'}">${on?'○':'–'}</span>`):n?`<b>●</b> ${n} spot`:dev?'<b>●</b> salvata':on?'online':'in arrivo';
+      return `<tr data-sid="${x.id}"${nav?' tabindex="0"':''}${cur&&x.id===cur.id?' class="on"':''}><td class="st">${st}</td><td${NI.sk==='avg'?' class="scol"':''}>${x.avg}</td>${x.stacks.map((v,i)=>`<td class="${v>=x.avg*1.5?'big':v<=x.avg*.5?'small':''}${i===sp?' scol':''}">${fmtStack(v)}</td>`).join('')}</tr>`; }).join('')+'</tbody>'; }
+/* one line with the chosen situation: opens and closes the table */
+const icmTbBtn=(sit,id)=>sit?`<button class="gchip nsit" data-itb aria-expanded="${!!NI.tb}" aria-controls="${id}"><span>Medio ${sit.avg} · ${sit.stacks.map(fmtStack).join(' / ')}</span><b>${NI.tb?'Riduci ▴':'Scegli stack ▾'}</b></button>`:'';
+const icmTbCenter=w=>{ const c=w&&w.querySelector('tr.on'); if(c) w.scrollTop=c.offsetTop-w.clientHeight/2; };
+function icmSortClick(b){ if(b.dataset.sd){ if(+b.dataset.sd!==NI.sd) icmSortBy(NI.sk); } else icmSortBy(b.dataset.sk); }
+function icmSortBy(k){ if(!k) NI.sk=null; else if(NI.sk===k) NI.sd=-NI.sd; else NI.sk=k; saveIcm(); if(S.view==='nav'){ renderNav(); const n=$('nSit'); if(n) n.scrollTop=0; return; } renderIcm();
   const w=$('iSit').parentElement, th=$('iSit').querySelector('th[aria-sort]'); w.scrollTop=0; if(th){ const l=th.offsetLeft; if(l<w.scrollLeft||l+th.offsetWidth>w.scrollLeft+w.clientWidth) w.scrollLeft=l-(w.clientWidth-th.offsetWidth)/2; } }
 function icmCur(){ const sits=icmSits(NI.ph); let s=sits.find(x=>x.id===NI.sid); if(!s&&sits.length){ s=sits.find(x=>icmDev(NI.ph,x.id))||sits[0]; NI.sid=s.id; } if(s&&!icmHas(NI.ph,s.id)&&typeof window.icmFetch==='function') window.icmFetch(NI.ph,s.id); return s||null; }
 function icmHas(ph,id){ const T=ICMX.data[ph]&&ICMX.data[ph][id]; return !!(T&&Object.keys(T.nodes).length); }
@@ -2430,12 +2454,16 @@ function navFmtUi(){ const icm=N.fmt==='icm';
   [...$('nFmt').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===N.fmt));
   $('nStacks').hidden=icm; $('nIcmCtl').hidden=!icm; if(!icm) $('nBf').hidden=true; $('nOpen').hidden=icm; $('nImp').hidden=icm||$('nImp').hidden; }
 $('nFmt').addEventListener('click',e=>{ const b=e.target.closest('[data-f]'); if(!b) return; N.fmt=b.dataset.f; saveIcm(); if(N.fmt==='chip') $('nImp').hidden=false; renderNav(); });
-function icmCtlHtml(){ const phs=icmPhases(); const sit=icmCur(); const sits=icmSorted(NI.ph);
+function icmCtlHtml(){ const phs=icmPhases(); const sit=icmCur();
   return `<div class="iphs">${phs.map(k=>`<button class="gchip${k===NI.ph?' on':''}" data-iph="${k}">${ICMPH[k]}</button>`).join('')}</div>`+
-    (sits.length?`<select id="nIcmSit" aria-label="Situazione">${sits.map(x=>`<option value="${x.id}"${sit&&x.id===sit.id?' selected':''}>${icmDev(NI.ph,x.id)?'●':'○'} Medio ${x.avg} · ${x.stacks.join(' / ')}</option>`).join('')}</select>`:'')+
-    (sit?`<button class="gchip bfbtn${NI.bf?' on':''}" data-ibf aria-pressed="${!!NI.bf}" title="Fattori di bubble"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="14" r="6"/><circle cx="17.5" cy="6.5" r="3.5"/><path d="M6.5 12.2a3 3 0 0 1 2.3-1.7" stroke-linecap="round"/></svg>Bubble</button>`:''); }
-$('nIcmCtl').addEventListener('click',e=>{ if(e.target.closest('[data-ibf]')){ NI.bf=!NI.bf; renderNav(); return; } const b=e.target.closest('[data-iph]'); if(!b) return; NI.ph=b.dataset.iph; NI.pa=''; NI.view=null; icmKeepSit(); saveIcm(); renderNav(); });
-$('nIcmCtl').addEventListener('change',e=>{ if(e.target.id!=='nIcmSit') return; NI.sid=+e.target.value; NI.pa=''; NI.view=null; saveIcm(); renderNav(); });
+    icmTbBtn(sit,'nSit')+
+    (sit?`<button class="gchip bfbtn${NI.bf?' on':''}" data-ibf aria-pressed="${!!NI.bf}" title="Fattori di bubble"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="14" r="6"/><circle cx="17.5" cy="6.5" r="3.5"/><path d="M6.5 12.2a3 3 0 0 1 2.3-1.7" stroke-linecap="round"/></svg>Bubble</button>`:'')+
+    (sit&&NI.tb?`<div class="isits" id="nSit"><table class="isit nt">${icmTblHtml(sit,true)}</table></div>`:''); }
+$('nIcmCtl').addEventListener('click',e=>{ const o=e.target.closest('[data-sk]'), r=e.target.closest('tr[data-sid]'); if(o){ icmSortBy(o.dataset.sk); return; }
+  if(r){ NI.sid=+r.dataset.sid; NI.pa=''; NI.view=null; NI.tb=false; saveIcm(); renderNav(); return; }
+  if(e.target.closest('[data-itb]')){ NI.tb=!NI.tb; renderNav(); icmTbCenter($('nSit')); return; }
+  if(e.target.closest('[data-ibf]')){ NI.bf=!NI.bf; renderNav(); return; } const b=e.target.closest('[data-iph]'); if(!b) return; NI.ph=b.dataset.iph; NI.pa=''; NI.view=null; icmKeepSit(); saveIcm(); renderNav(); });
+$('nIcmCtl').addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.matches('tr[data-sid]')) e.target.click(); });
 /* switching phase keeps the same stack configuration when that phase has it */
 function icmKeepSit(){ const prev=Object.values(ICMX.index&&ICMX.index.phases||{}).flatMap(p=>p.sits).find(s=>s[0]===NI.sid);
   const sits=icmSits(NI.ph); const m=prev&&sits.find(x=>x.stacks.join(',')===String(prev[1])); NI.sid=m?m.id:(sits[0]&&sits[0].id); }
@@ -2444,7 +2472,7 @@ function icmCard(sit,item,kind,shown){ const nd=item.nd, i=POS.indexOf(nd.pos);
   const opts=nd.A.filter(a=>a.freq>0||a.code===item.sel||a.type==='FOLD').map(a=>`<button class="gopt o-${a.cls}${item.sel===a.code?' sel':''}" data-ipa="${icmPath(item.pa,a.code)}">${a.lab}<small style="float:right;color:var(--g-muted);margin-left:6px">${a.freq.toFixed(a.freq<10?1:0)}%</small></button>`).join('');
   return `<div class="${cls}"><button class="ghead" data-ipa="${item.pa}" aria-label="Vai al range di ${nd.pos}"><b>${nd.pos}</b><span>${icmStackTxt(sit,i,item.pa)}</span></button><div class="gopts">${opts}</div></div>`; }
 function renderNavIcm(){
-  $('nIcmCtl').innerHTML=icmCtlHtml();
+  { const o=$('nSit'), y=o?o.scrollTop:0, x=o?o.scrollLeft:0; $('nIcmCtl').innerHTML=icmCtlHtml(); const n=$('nSit'); if(n&&o){ n.scrollTop=y; n.scrollLeft=x; } }
   const w=icmWalk(); const cells=$('nMatrix').children;
   if(!w){ $('nBar').innerHTML=''; $('nTitle').textContent='ICM'; $('nSub').textContent='Nessuna soluzione ICM caricata per ora.'; $('nBoxes').innerHTML=''; $('nStrip').style.background=''; $('nNote').hidden=true; $('nLine').textContent=''; $('nMatrix').classList.add('nodata'); $('nBack').disabled=true; $('nReset').disabled=true; renderNavBf(-1); renderNavIcmHand(); return; }
   const all=[...w.past,...(w.cur?[w.cur]:[])];
@@ -2472,7 +2500,7 @@ function renderNavIcm(){
     let x=0; $('nStrip').style.background='linear-gradient(to right,'+nd.A.filter(a=>a.freq>0).sort((p,q)=>'jbrcf'.indexOf(p.cls)-'jbrcf'.indexOf(q.cls)).map(a=>{ const s=`var(${NVAR[a.cls]}) ${x}% ${x+a.freq}%`; x+=a.freq; return s; }).join(',')+')';
   } else { $('nTitle').innerHTML=`${ICMPH[NI.ph]}<span>Medio ${w.sit.avg}bb</span>`; $('nSub').textContent=''; $('nBoxes').innerHTML=''; $('nStrip').style.background=''; }
   const notes=[]; if(w.end&&(!shown||shown===w.past[w.past.length-1])) notes.push(w.end);
-  $('nNote').hidden=!notes.length; $('nNote').className='gnote'+(w.miss?' warn':''); $('nNote').textContent=notes.join(' ');
+  $('nNote').hidden=!notes.length||!icmHas(NI.ph,w.sit.id); $('nNote').className='gnote'+(w.miss?' warn':''); $('nNote').textContent=notes.join(' ');
   const stk=w.sit.stacks.map((v,i)=>`${POS[i]} ${fmtStack(v)}`).join(' · ');
   const lt=lineTxt(w.past.length); $('nLine').innerHTML=(lt?'Linea: '+lt+'<br>':'')+`Stack: ${stk}`;
   $('nBack').disabled=!NI.pa; $('nReset').disabled=!NI.pa;
@@ -2543,15 +2571,12 @@ function icmMini(nd){ let h=''; for(let i=0;i<169;i++){ const wt=nd.w[i]; h+= wt
 function icmOpenCode(nd){ const r=nd.A.filter(a=>a.type==='RAISE'&&a.freq>0).sort((x,y)=>(x.allin-y.allin)||(y.freq-x.freq)); return r[0]||null; }
 function renderIcm(){ if(S.view!=='icm') return;
   const phs=icmPhases();
-  if(!phs.length){ $('iPh').innerHTML=''; $('iSort').innerHTML=''; $('iSit').innerHTML=''; $('iOv').innerHTML=''; $('iNote').textContent='Le soluzioni ICM non sono ancora state caricate.'; return; }
+  if(!phs.length){ $('iPh').innerHTML=''; $('iTb').innerHTML=''; $('iSort').innerHTML=''; $('iSit').innerHTML=''; $('iOv').innerHTML=''; $('iNote').textContent='Le soluzioni ICM non sono ancora state caricate.'; return; }
   if(!phs.includes(NI.ph)) NI.ph=phs[0];
   $('iPh').innerHTML=phs.map(k=>{ const sits=icmSits(k), got=sits.filter(x=>icmDev(k,x.id)).length;
     return `<button class="gchip${k===NI.ph?' on':''}${got?'':' dim'}" data-iph="${k}">${ICMPH[k]}<small>${got}/${sits.length}</small></button>`; }).join('');
-  const sits=icmSorted(NI.ph), cur=icmCur(), sp=POS.indexOf(NI.sk), ar=NI.sd>0?'▲':'▼', th=(k,l)=>`<th class="srt"${NI.sk===k?` aria-sort="${NI.sd>0?'ascending':'descending'}"`:''}><button data-sk="${k}" title="Ordina per ${l}">${l}${NI.sk===k?' '+ar:''}</button></th>`;
-  $('iSort').innerHTML=`<span>Ordina per stack</span><div role="group" aria-label="Ordina per">${[['avg','Medio'],...POS.map(p=>[p,p])].map(([k,l])=>`<button class="gchip${NI.sk===k?' on':''}" data-sk="${k}" aria-pressed="${NI.sk===k}">${l}</button>`).join('')}</div>`+
-    (NI.sk?`<div role="group" aria-label="Verso">${[[1,'▲ Crescente'],[-1,'▼ Decrescente']].map(([d,l])=>`<button class="gchip${NI.sd===d?' on':''}" data-sd="${d}" aria-pressed="${NI.sd===d}">${l}</button>`).join('')}<button class="gchip" data-sk="">Ordine originale</button></div>`:'');
-  $('iSit').innerHTML=`<thead><tr><th style="text-align:left">Dati</th>${th('avg','Medio')}${POS.map(p=>th(p,p)).join('')}</tr></thead><tbody>`+
-    sits.map(x=>{ const n=icmCount(NI.ph,x.id); return `<tr data-sid="${x.id}"${cur&&x.id===cur.id?' class="on"':''}><td class="st">${n?`<b>●</b> ${n} spot`:icmDev(NI.ph,x.id)?'<b>●</b> salvata':window.icmOnline&&window.icmOnline(NI.ph,x.id)?'online':'in arrivo'}</td><td${NI.sk==='avg'?' class="scol"':''}>${x.avg}</td>${x.stacks.map((v,i)=>`<td class="${v>=x.avg*1.5?'big':v<=x.avg*.5?'small':''}${i===sp?' scol':''}">${fmtStack(v)}</td>`).join('')}</tr>`; }).join('')+'</tbody>';
+  const cur=icmCur(); $('iTb').innerHTML=icmTbBtn(cur,'iSitW'); $('iSort').hidden=$('iSitW').hidden=!NI.tb; $('iSort').innerHTML=NI.tb?icmSortHtml():'';
+  $('iSit').innerHTML=NI.tb?icmTblHtml(cur):'';
   [...$('iMode').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===NI.mode));
   $('iOv').className='iov';
   if(NI.mode==='bf'){ $('iVs').hidden=true; $('iOv').className='iov bfw'; $('iOv').innerHTML=cur?bfHtml(cur):'';
@@ -2582,8 +2607,9 @@ function renderIcm(){ if(S.view!=='icm') return;
   $('iNote').textContent= !cur?'': has?'Clicca un range per aprirlo nel Navigatore e seguire tutta la linea (3-bet, 4-bet, multiway).':'I range di questa situazione non sono ancora stati caricati: la raccolta procede una fase alla volta.';
 }
 $('iPh').addEventListener('click',e=>{ const b=e.target.closest('[data-iph]'); if(!b) return; NI.ph=b.dataset.iph; NI.pa=''; icmKeepSit(); saveIcm(); renderIcm(); });
-$('iSort').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.sd){ if(+b.dataset.sd!==NI.sd) icmSortBy(NI.sk); } else icmSortBy(b.dataset.sk); });
-$('iSit').addEventListener('click',e=>{ const h=e.target.closest('[data-sk]'); if(h){ icmSortBy(h.dataset.sk); return; } const r=e.target.closest('tr[data-sid]'); if(!r) return; NI.sid=+r.dataset.sid; NI.pa=''; saveIcm(); renderIcm(); });
+$('iSort').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) icmSortClick(b); });
+$('iSit').addEventListener('click',e=>{ const h=e.target.closest('[data-sk]'); if(h){ icmSortBy(h.dataset.sk); return; } const r=e.target.closest('tr[data-sid]'); if(!r) return; NI.sid=+r.dataset.sid; NI.pa=''; NI.tb=false; saveIcm(); renderIcm(); });
+$('iTb').addEventListener('click',e=>{ if(!e.target.closest('[data-itb]')) return; NI.tb=!NI.tb; renderIcm(); icmTbCenter($('iSitW')); });
 $('iMode').addEventListener('click',e=>{ const b=e.target.closest('[data-m]'); if(!b) return; NI.mode=b.dataset.m; saveIcm(); renderIcm(); });
 $('iVs').addEventListener('click',e=>{ const b=e.target.closest('[data-ivs]'); if(!b) return; NI.vs=+b.dataset.ivs; saveIcm(); renderIcm(); });
 $('iOv').addEventListener('click',e=>{ const b=e.target.closest('.icard[data-ipa]'); if(!b) return; NI.pa=b.dataset.ipa; NI.view=null; N.fmt='icm'; saveIcm(); setView('nav'); });
@@ -3096,12 +3122,20 @@ async function api(path,opt={}){
   if(!r.ok) throw httpErr(tx||('Errore '+r.status),r.status);
   return tx?JSON.parse(tx):null;
 }
-async function upsertRows(rows,onProg){
-  /* batches of at most 200 rows and about 1 MB, so the big ICM documents go through */
-  let i=0; while(i<rows.length){ let j=i, sz=0; while(j<rows.length&&j-i<200){ const n=JSON.stringify(rows[j]).length; if(j>i&&sz+n>1000000) break; sz+=n; j++; }
-    await api('ranges?on_conflict=user_id,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows.slice(i,j))});
+async function upsertRows(rows,onProg,free){
+  /* batches of at most 200 rows and about 1 MB, so the big ICM documents go through; free = drop the rows already sent (big files) */
+  let i=0, next=null; while(i<rows.length){ let j=i, sz=0; const b=[]; while(j<rows.length&&b.length<200){ const s=next||JSON.stringify(rows[j]); next=null; if(b.length&&sz+s.length>1000000){ next=s; break; } b.push(s); sz+=s.length; j++; }
+    const body='['+b.join(',')+']';
+    for(let k=0;;k++){ try{ await api('ranges?on_conflict=user_id,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body}); break; }
+      catch(e){ if(!free||k>=2||(e.status&&e.status<500)) throw e; await new Promise(r=>setTimeout(r,1500*(k+1))); } }
+    if(free) for(let k=i;k<j;k++) rows[k]=null;
     i=j; if(onProg) onProg(i,rows.length); }
 }
+/* the ICM index is always merged, never replaced: an imported file can only add phases and situations */
+function icmIdxMerge(old,add){ if(!old||!old.phases) return {icmIndex:1,updatedAt:Date.now(),phases:{},...add,icmIndexAdd:undefined};
+  const phases={...old.phases}; for(const [ph,p] of Object.entries(add.phases||{})){ const o=phases[ph]; if(!o){ phases[ph]=p; continue; }
+    const has=new Set(o.sits.map(s=>s[0])); phases[ph]={...p,...o,sits:[...o.sits,...(p.sits||[]).filter(s=>!has.has(s[0]))]}; }
+  return {...old,phases,updatedAt:Date.now()}; }
 
 async function flush(){
   if(flushing){ saveT=setTimeout(flush,400); return; }
@@ -3205,14 +3239,16 @@ function showImport(empty=true){
   o.querySelector('#rbFile').addEventListener('change',async e=>{
     const f=e.target.files[0]; if(!f) return; const m=$('rbMsg'); m.style.color='var(--muted)'; m.textContent='Lettura del file…';
     try{
-      const d=JSON.parse(await f.text()); const uid=auth.user.id;
-      const src=d&&d.ranges&&typeof d.ranges==='object'?d.ranges:d;
-      const rows=Object.entries(src).filter(([id,v])=>validSpot(v)||isIcmRow(v)).map(([id,v])=>({user_id:uid,id,deleted:false,data:v}));
-      const nIcm=rows.filter(r=>isIcmRow(r.data)).length;
+      const uid=auth.user.id, rows=[]; let nIcm=0, addIdx=null;
+      { const d=JSON.parse(await f.text()), src=d&&d.ranges&&typeof d.ranges==='object'?d.ranges:d;
+        for(const id in src){ const v=src[id]; if(id==='icm_index'){ if(v&&v.phases) addIdx=v; continue; }
+          const icm=isIcmRow(v); if(icm) nIcm++; else if(!validSpot(v)) continue; rows.push({user_id:uid,id,deleted:false,data:v}); } }
+      let ixNew=null; if(addIdx){ const on=await api('ranges?select=data&deleted=is.false&id=eq.icm_index'); ixNew=icmIdxMerge(on&&on[0]&&on[0].data,addIdx); rows.push({user_id:uid,id:'icm_index',deleted:false,data:ixNew}); nIcm++; }
+      const nTot=rows.length;
       if(!rows.length) throw new Error('Nel file non ci sono range validi.');
-      await upsertRows(rows,(a,b)=>{ $('rbBar').style.width=(a/b*100)+'%'; m.textContent='Caricati '+a+' di '+b+' range…'; });
-      if(nIcm){ const ix=rows.find(r=>r.id==='icm_index'); if(ix) ICMROWS.icm_index=ix.data; icmRefresh(); cacheSave(); await icmListOnline().catch(()=>{}); }
-      m.textContent='Fatto: '+(rows.length-nIcm)+' range ChipEV'+(nIcm?' e '+nIcm+' documenti ICM':'')+' caricati.'; setTimeout(()=>{ closeOverlay(); pull(empty); },700);
+      await upsertRows(rows,(a,b)=>{ $('rbBar').style.width=(a/b*100)+'%'; m.textContent='Caricati '+a+' di '+b+' range…'; },true);
+      if(nIcm){ if(ixNew) ICMROWS.icm_index=ixNew; icmRefresh(); cacheSave(); await icmListOnline().catch(()=>{}); }
+      m.textContent='Fatto: '+(nTot-nIcm)+' range ChipEV'+(nIcm?' e '+nIcm+' documenti ICM':'')+' caricati.'; setTimeout(()=>{ closeOverlay(); pull(empty); },700);
     }catch(err){ m.style.color='var(--bad)'; m.textContent='Importazione non riuscita: '+err.message; }
   });
 }
