@@ -40,6 +40,8 @@ button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
+body.ro :is(#editBtn,#editHint,#editArea,#nImp){display:none!important}
+.rbro{color:var(--muted);font-size:.75rem;font-family:var(--mono);border:1px solid var(--line);border-radius:4px;padding:0 5px;white-space:nowrap}
 
 .wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
 header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
@@ -1192,7 +1194,7 @@ $('editArea').querySelector('.presets').addEventListener('click',e=>{const b=e.t
   const list=ACT[S.pinned.mode].map(x=>x[0]); const cur=Object.keys(norm(S.brushF)).sort((x,y)=>list.indexOf(x)-list.indexOf(y));
   const a1=cur[0]||list[0], a2=cur[1]; S.brushF=a2?{[a1]:v,[a2]:100-v}:{[a1]:v}; updateBrushUI();});
 $('pickBtn').addEventListener('click',()=>{S.picking=!S.picking; renderViewer();});
-$('editBtn').addEventListener('click',()=>{S.editing=!S.editing; S.picking=false; renderViewer();});
+$('editBtn').addEventListener('click',()=>{ if(isRO()) return; S.editing=!S.editing; S.picking=false; renderViewer();});
 
 /* ---------- painting ---------- */
 let painting=null;
@@ -1201,7 +1203,7 @@ function setHand(i,f){
   setF(sp,i,f); if(sp.example) sp.example=false;
   paintCell($('matrix').children[i],i,getF(sp,i),S.pinned.mode,rw(sp,i));
 }
-function canPaint(){ return S.editing&&S.pinned&&!isPreview(); }
+function canPaint(){ return !isRO()&&S.editing&&S.pinned&&!isPreview(); }
 $('matrix').addEventListener('pointerdown',e=>{
   const c=e.target.closest('.h'); if(!c||!canPaint()) return; e.preventDefault();
   const i=+c.dataset.i, cur=getF(spot(S.pinned),i);
@@ -2340,7 +2342,7 @@ $('nMatrix').addEventListener('pointerover',e=>{ const c=e.target.closest('.gc')
 $('nMatrix').addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse'){ N.hover=null; renderNavHand(); } });
 /* manual entry for the shown spot */
 function navEnsure(n){ return S.spots[n.key]||(S.spots[n.key]={mode:n.mode,stack:N.stack,hero:n.pos,villain:n.villain||null,line:n.line||null,grid:EMPTY,mix:{},note:''}); }
-$('nImpAdd').addEventListener('click',()=>{ const n=navShown(navWalk()); if(!n) return;
+$('nImpAdd').addEventListener('click',()=>{ const n=navShown(navWalk()); if(!n||isRO()) return;
   const map=parseRange($('nImpText').value), a=$('nImpAct').value; if(!a) return; const sp=navEnsure(n);
   map.forEach((w,i)=>{ let f;
     if(w==null) f={[a]:100};
@@ -2350,7 +2352,7 @@ $('nImpAdd').addEventListener('click',()=>{ const n=navShown(navWalk()); if(!n) 
   sp.example=false; markDirty(n.key); renderNav();
   $('nImpMsg').textContent=`${map.size} mani aggiornate`+(map.bad.length?` · non riconosciuto: ${map.bad.slice(0,4).join(' ')}`:''); });
 let nClrT;
-$('nImpClr').addEventListener('click',()=>{ const b=$('nImpClr'), n=navShown(navWalk()); if(!n||!S.spots[n.key]) return;
+$('nImpClr').addEventListener('click',()=>{ const b=$('nImpClr'), n=navShown(navWalk()); if(!n||!S.spots[n.key]||isRO()) return;
   if(!b.classList.contains('armed')){ b.classList.add('armed'); b.textContent='Conferma svuota'; clearTimeout(nClrT); nClrT=setTimeout(()=>{b.classList.remove('armed'); b.textContent='Svuota spot';},3000); return; }
   b.classList.remove('armed'); b.textContent='Svuota spot'; const sp=S.spots[n.key]; sp.grid=EMPTY; sp.mix={}; markDirty(n.key); renderNav(); });
 document.addEventListener('keydown',e=>{
@@ -3000,9 +3002,14 @@ $('xShowG').addEventListener('click',()=>{ X.show='g'; paintX(); });
 /* ---------- storage: Supabase (sync) + IndexedDB (offline, cifrato) ---------- */
 const CFG=window.RB_CONFIG||{}; const HAS_CLOUD=!!(CFG.url&&CFG.key&&!/INSERISCI/.test(CFG.url+CFG.key));
 let db=null; const pending=new Set(); let saveT=null, flushing=false;
+/* only the owner's account can change the ranges; every other account reads the owner's ranges (also enforced by the database rules) */
+const OWNER=CFG.owner||'ffc53e67-9c51-45cb-8719-7de682a45932';
+function isRO(){ const u=auth?auth.user.id:syncMeta.uid; return !!(HAS_CLOUD&&u&&u!==OWNER); }
+function applyRO(){ const ro=isRO(); document.body.classList.toggle('ro',ro); $('noteText').readOnly=ro; $('nOpen').textContent=ro?'Apri nel Range Book':'Modifica nel Range Book';
+  if(ro){ pending.clear(); outboxSave(); if(S.editing){ S.editing=false; S.picking=false; if(S.pinned) renderViewer(); } } }
 const OUTBOX='rangebook.outbox', AUTH_K='rangebook.auth';
 function setStatus(t,cls=''){ const s=$('status'); s.textContent=t; s.className='status '+cls; }
-function markDirty(id){ TC.m=new WeakMap(); CIDX=null; pending.add(id); outboxSave(); clearTimeout(saveT); setStatus('Modifiche non salvate…','warn'); saveT=setTimeout(flush,700); }
+function markDirty(id){ if(isRO()) return; TC.m=new WeakMap(); CIDX=null; pending.add(id); outboxSave(); clearTimeout(saveT); setStatus('Modifiche non salvate…','warn'); saveT=setTimeout(flush,700); }
 function cleanSpot(v){ const mix={}; if(v.mix&&typeof v.mix==='object') for(const [n,f] of Object.entries(v.mix)) mix[n]=norm(f); return {...v,mix}; }
 function validSpot(v){ return v&&typeof v.grid==='string'&&v.grid.length===169; }
 function spotData(sp){ const d=JSON.parse(JSON.stringify(sp)); d.villain=d.villain||null; d.mix=d.mix||{}; d.note=d.note||''; d.example=!!d.example; d.updatedAt=Date.now(); return d; }
@@ -3138,6 +3145,7 @@ function icmIdxMerge(old,add){ if(!old||!old.phases) return {icmIndex:1,updatedA
   return {...old,phases,updatedAt:Date.now()}; }
 
 async function flush(){
+  if(isRO()){ pending.clear(); outboxSave(); return; }
   if(flushing){ saveT=setTimeout(flush,400); return; }
   flushing=true; const ids=[...pending]; pending.clear();
   try{
@@ -3192,7 +3200,7 @@ async function pull(full){
     if(changed||!icmListed) icmListOnline().catch(e=>console.warn('icm',e));
     setStatus(pending.size?'Modifiche in attesa di invio…':'Sincronizzato','');
     if(pending.size) flush();
-    if(full&&!any&&!Object.keys(S.spots).length) showImport();
+    if(full&&!any&&!Object.keys(S.spots).length){ if(isRO()) setStatus('Nessun range disponibile per questo account','warn'); else showImport(); }
   }catch(e){
     setStatus(e.status===401?'Accedi per sincronizzare':'Archivio online non raggiungibile: uso la copia sul dispositivo','warn');
   }
@@ -3204,7 +3212,7 @@ const OV_CSS=`.rbov{position:fixed;inset:0;z-index:100;background:color-mix(in s
 .rbcard{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px 20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.18)}
 .rbcard h2{font-family:var(--display);font-size:1.6rem;margin:0;line-height:1}
 .rbcard p{margin:0;font-size:.88rem;color:var(--muted)}
-.rbcard input[type=email],.rbcard input[type=password]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);font-size:16px}
+.rbcard input[type=text],.rbcard input[type=password]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);font-size:16px}
 .rbcard .btn{padding:10px 14px;font-size:1rem}
 .rbmsg{min-height:1.2em;font-size:.85rem;color:var(--bad)}
 .rbbar{height:8px;border-radius:4px;background:var(--empty);overflow:hidden}.rbbar i{display:block;height:100%;width:0;background:var(--accent)}
@@ -3212,25 +3220,28 @@ const OV_CSS=`.rbov{position:fixed;inset:0;z-index:100;background:color-mix(in s
 (()=>{ const s=document.createElement('style'); s.textContent=OV_CSS; document.head.appendChild(s); })();
 function overlay(html){ closeOverlay(); const d=document.createElement('div'); d.className='rbov'; d.id='rbov'; d.innerHTML='<div class="rbcard">'+html+'</div>'; document.body.appendChild(d); return d; }
 function closeOverlay(){ const o=$('rbov'); if(o) o.remove(); }
+/* Supabase needs an email: a plain user name becomes <name>@rangebook.local (an address that doesn't exist); a real email still works */
+function loginMail(v){ v=v.trim().toLowerCase(); return v.includes('@')?v:v.replace(/\s+/g,'')+'@rangebook.local'; }
 function showLogin(){
   if(!HAS_CLOUD) return;
   const hasLocal=Object.keys(S.spots).length>0;
-  const o=overlay(`<h2>Range Book MTT</h2><p>Accedi con l’account creato su Supabase per sincronizzare i range.</p>
+  const o=overlay(`<h2>Range Book MTT</h2><p>Accedi con il tuo account per caricare i range.</p>
     <form id="rbLogin" style="display:flex;flex-direction:column;gap:10px">
-      <input type="email" id="rbEmail" placeholder="Email" autocomplete="username" required>
+      <input type="text" id="rbEmail" placeholder="Nome utente" aria-label="Nome utente" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
       <input type="password" id="rbPass" placeholder="Password" autocomplete="current-password" required>
       <button class="btn primary" type="submit">Accedi</button>
     </form><div class="rbmsg" id="rbMsg"></div>
     ${hasLocal?'<button class="btn" id="rbSkip">Continua offline con la copia sul dispositivo</button>':''}`);
   o.querySelector('#rbLogin').addEventListener('submit',async e=>{
     e.preventDefault(); const m=$('rbMsg'); m.textContent='Accesso…'; m.style.color='var(--muted)';
-    try{ await authReq('password',{email:$('rbEmail').value.trim(),password:$('rbPass').value}); closeOverlay(); acctBtn(); await pull(syncMeta.uid!==auth.user.id); if(pending.size) flush(); }
-    catch(err){ m.style.color='var(--bad)'; m.textContent=!navigator.onLine?'Sei offline: per il primo accesso serve la connessione.':(err.status===400?'Email o password non corrette.':err.message); }
+    try{ await authReq('password',{email:loginMail($('rbEmail').value),password:$('rbPass').value}); closeOverlay(); acctBtn(); await pull(syncMeta.uid!==auth.user.id); if(pending.size) flush(); }
+    catch(err){ m.style.color='var(--bad)'; m.textContent=!navigator.onLine?'Sei offline: per il primo accesso serve la connessione.':(err.status===400?'Nome utente o password non corretti.':err.message); }
   });
   const sk=o.querySelector('#rbSkip'); if(sk) sk.addEventListener('click',closeOverlay);
 }
 function showImport(empty=true){
   if(!auth){ showLogin(); return; }
+  if(isRO()) return;
   const o=overlay(`<h2>Importa i range</h2><p>${empty?'L’archivio online è vuoto. Scegli il file <b>ranges_export.json</b> che ti ho preparato: i range vengono caricati nel tuo database Supabase.':'Scegli un file .json di range preparato da Claude: vanno bene sia i range ChipEV sia le soluzioni ICM. I range con lo stesso nome vengono aggiornati, quelli nuovi aggiunti; nessun range viene cancellato.'}</p>
     <input type="file" id="rbFile" accept=".json,application/json">
     <div class="rbbar"><i id="rbBar"></i></div><div class="rbmsg" id="rbMsg"></div>
@@ -3274,7 +3285,8 @@ function acctBtn(){
   let ib=$('rbImp');
   if(!ib){ ib=document.createElement('button'); ib.id='rbImp'; ib.className='rbacct'; ib.textContent='Importa range'; ib.onclick=()=>showImport(false); b.before(ib); }
   let ob=$('rbOff'); if(!ob){ ob=document.createElement('button'); ob.id='rbOff'; ob.className='rbacct'; ob.textContent='ICM offline'; ob.onclick=showOffline; ib.before(ob); }
-  ib.hidden=ob.hidden=!auth;
+  applyRO(); ob.hidden=!auth; ib.hidden=!auth||isRO();
+  let rt=$('rbRo'); if(!rt){ rt=document.createElement('span'); rt.id='rbRo'; rt.className='rbro'; rt.textContent='Sola lettura'; ob.before(rt); } rt.hidden=!isRO();
   b.onclick=async ()=>{
     if(!auth){ showLogin(); return; }
     if(pending.size&&!confirm('Ci sono modifiche non ancora sincronizzate: uscendo restano solo su questo dispositivo. Uscire comunque?')) return;
