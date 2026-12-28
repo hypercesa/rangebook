@@ -3265,6 +3265,7 @@ function showImport(empty=true){
 }
 /* save every ICM situation on the device: one at a time, nothing stays in memory, can be stopped and resumed */
 function showOffline(){
+  if(isRO()) return; /* read-only accounts open the ICM situations one at a time: saves traffic */
   const o=overlay(`<h2>ICM offline</h2><p id="rbOffT">Controllo le situazioni online…</p><div class="rbbar"><i id="rbBar"></i></div><div class="rbmsg" id="rbMsg"></div>
     <button class="btn primary" id="rbGo" disabled>Scarica tutto</button><button class="btn" id="rbSkip">Chiudi</button>`);
   const q=s=>o.querySelector(s), todo=()=>[...ICMON].filter(([k,ts])=>ICMDEV.get(k)!==ts).map(x=>x[0]); let stop=false, run=false;
@@ -3285,7 +3286,7 @@ function acctBtn(){
   let ib=$('rbImp');
   if(!ib){ ib=document.createElement('button'); ib.id='rbImp'; ib.className='rbacct'; ib.textContent='Importa range'; ib.onclick=()=>showImport(false); b.before(ib); }
   let ob=$('rbOff'); if(!ob){ ob=document.createElement('button'); ob.id='rbOff'; ob.className='rbacct'; ob.textContent='ICM offline'; ob.onclick=showOffline; ib.before(ob); }
-  applyRO(); ob.hidden=!auth; ib.hidden=!auth||isRO();
+  applyRO(); ob.hidden=ib.hidden=!auth||isRO();
   let rt=$('rbRo'); if(!rt){ rt=document.createElement('span'); rt.id='rbRo'; rt.className='rbro'; rt.textContent='Sola lettura'; ob.before(rt); } rt.hidden=!isRO();
   b.onclick=async ()=>{
     if(!auth){ showLogin(); return; }
