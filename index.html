@@ -3267,7 +3267,7 @@ async function pull(full){
     if(full) for(const id of pending) if(S.spots[id]) next[id]=S.spots[id];
     S.spots=next; if(idx) ICMROWS.icm_index=idx; else delete ICMROWS.icm_index; icmRefresh(); const changed=full||syncMeta.lastTs!==maxTs; syncMeta={uid:auth.user.id,lastTs:maxTs};
     TC.m=new WeakMap(); CIDX=null;
-    renderMap(); if(!painting) renderViewer(); trainDataChanged(); if(changed) cacheSave();
+    renderHero(); renderMap(); if(!painting) renderViewer(); trainDataChanged(); if(changed) cacheSave();
     if(changed||!icmListed) icmListOnline().catch(e=>console.warn('icm',e));
     setStatus(pending.size?'Modifiche in attesa di invio…':'Sincronizzato','');
     if(pending.size) flush();
