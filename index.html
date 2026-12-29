@@ -2309,7 +2309,7 @@ function renderNav(){
   h+=w.fut.map(n=>navCard(n,'future',shown)).join('');
   if(w.end) h+=`<div class="gcol gendc"><div class="ghead"><b>Fine</b></div><div class="gopts"><span class="gnone">${w.end}</span></div></div>`;
   $('nBar').innerHTML=h;
-  const cc=$('nBar').querySelector('.gcol.cur')||$('nBar').querySelector('.gcol.shown'); if(cc) cc.scrollIntoView({block:'nearest',inline:'nearest'});
+  navBarShow();
   const sp=shown?S.spots[shown.key]:null, has=navHas(sp);
   const cells=$('nMatrix').children; $('nMatrix').classList.toggle('nodata',!has);
   for(let i=0;i<169;i++){ const w=has?rw(sp,i):null; let bg=has?navBg(getF(sp,i)):'';
@@ -2442,6 +2442,9 @@ function icmTblHtml(cur,nav){ const sp=POS.indexOf(NI.sk), ar=NI.sd>0?'▲':'▼
       return `<tr data-sid="${x.id}"${nav?' tabindex="0"':''}${cur&&x.id===cur.id?' class="on"':''}><td class="st">${st}</td><td${NI.sk==='avg'?' class="scol"':''}>${x.avg}</td>${x.stacks.map((v,i)=>`<td class="${v>=x.avg*1.5?'big':v<=x.avg*.5?'small':''}${i===sp?' scol':''}">${fmtStack(v)}</td>`).join('')}</tr>`; }).join('')+'</tbody>'; }
 /* one line with the chosen situation: opens and closes the table */
 const icmTbBtn=(sit,id)=>sit?`<button class="gchip nsit" data-itb aria-expanded="${!!NI.tb}" aria-controls="${id}"><span>Medio ${sit.avg} · ${sit.stacks.map(fmtStack).join(' / ')}</span><b>${NI.tb?'Riduci ▴':'Scegli stack ▾'}</b></button>`:'';
+/* scorre solo la barra delle azioni, in orizzontale: scrollIntoView spostava anche la pagina */
+function navBarShow(){ const w=$('nBar'), c=w.querySelector('.gcol.cur')||w.querySelector('.gcol.shown'); if(!c) return;
+  const a=w.getBoundingClientRect(), b=c.getBoundingClientRect(); if(b.left<a.left) w.scrollLeft+=b.left-a.left; else if(b.right>a.right) w.scrollLeft+=b.right-a.right; }
 const icmTbCenter=w=>{ const c=w&&w.querySelector('tr.on'); if(c) w.scrollTop=c.offsetTop-w.clientHeight/2; };
 function icmSortClick(b){ if(b.dataset.sd){ if(+b.dataset.sd!==NI.sd) icmSortBy(NI.sk); } else icmSortBy(b.dataset.sk); }
 function icmSortBy(k){ if(!k) NI.sk=null; else if(NI.sk===k) NI.sd=-NI.sd; else NI.sk=k; saveIcm(); if(S.view==='nav'){ renderNav(); const n=$('nSit'); if(n) n.scrollTop=0; return; } renderIcm();
@@ -2556,7 +2559,7 @@ function renderNavIcm(){
   if(w.end) h+=`<div class="gcol gendc"><div class="ghead"><b>Fine</b></div><div class="gopts"><span class="gnone">${w.end}</span></div></div>`;
   if(!icmHas(NI.ph,w.sit.id)) h=`<div class="gcol gendc" style="flex-basis:100%"><div class="ghead"><b>In arrivo</b></div><div class="gopts"><span class="gnone">I range di questa situazione non sono ancora stati caricati.</span></div></div>`;
   $('nBar').innerHTML=h;
-  const cc=$('nBar').querySelector('.gcol.cur')||$('nBar').querySelector('.gcol.shown'); if(cc) cc.scrollIntoView({block:'nearest',inline:'nearest'});
+  navBarShow();
   const nd=shown&&shown.nd; $('nMatrix').classList.toggle('nodata',!nd);
   for(let i=0;i<169;i++){ let bg=''; if(nd){ const wt=nd.w[i]; bg=icmBg(nd,i);
       if(wt===0) bg='var(--g-empty)'; else if(wt<99.5) bg=`linear-gradient(var(--g-empty),var(--g-empty)) 0 0/100% ${Math.round(100-Math.max(wt,6))}% no-repeat,${bg.startsWith('var(')?`linear-gradient(${bg},${bg})`:bg}`;
