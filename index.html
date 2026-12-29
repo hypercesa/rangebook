@@ -340,6 +340,7 @@ table.tb{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed
 .cmwait{aspect-ratio:1;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:.88rem;padding:20px;background:var(--surface-2);border-radius:6px}
 @media(max-width:820px){.cmctl{gap:8px}.cmline{display:block}.cmline>.label{display:block;margin-bottom:4px}.cmopts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}.cmopts::-webkit-scrollbar{display:none}.cmopts>*{flex:none}.cmopts.cmpick{flex-wrap:wrap;overflow:visible;margin-right:0;padding-right:0}.cmopts .chip{min-height:36px}.cmline select{margin-top:6px;width:100%;font-size:16px}.cmb{grid-template-columns:86px minmax(0,1fr) 104px;gap:8px;min-height:32px}.cmb>b{font-size:.92rem;white-space:normal}.cmn{font-size:.8rem}
 .cmcards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:8px}.cmc{flex:0 0 91%;scroll-snap-align:center}.cmc .h{font-size:clamp(.56rem,2.7vw,.9rem)}}
+@media (max-width:1100px){header .seg{flex-wrap:wrap;max-width:100%}}
 @media (max-width:560px){header .seg{flex-wrap:wrap;max-width:100%} header .seg button{padding:6px 9px;font-size:.95rem}}
 /* ---------- equity calculator ---------- */
 .eqv{display:flex;flex-direction:column;gap:16px}
@@ -489,6 +490,31 @@ table.tb{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed
 .gimprow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
 .gdanger{color:#ff8a80}
 .gdanger.armed{background:var(--g-r);border-color:var(--g-r);color:#fff}
+/* ---------- postflop ---------- */
+.pbody{display:flex;flex-direction:column;gap:12px;min-width:0}.pbody[hidden]{display:none}
+.pfls{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:5px}.pfw{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.pfw[hidden]{display:none}.pfw .pfls{width:100%}
+.pfl{border:1px solid var(--g-line);background:var(--g-panel);border-radius:8px;padding:6px 4px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.pfl:hover{border-color:var(--g-muted)}.pfl.on{border-color:var(--g-acc);box-shadow:0 0 0 1px var(--g-acc);background:#22392c}
+.pfl small{font-family:var(--mono);font-size:.7rem;color:var(--g-muted)}
+.pc{font-family:var(--mono);font-weight:600;font-size:.95rem;white-space:nowrap;margin:0 1px}
+.gw .s-s{color:#e7ecf2}.gw .s-h{color:#ff7b7b}.gw .s-d{color:#74aef5}.gw .s-c{color:#6fd08c}
+.pbd .pc{font-size:1.05rem}
+.ptw{display:flex;flex-direction:column;gap:4px}.ptw[hidden]{display:none}.pth{font-size:.84rem;color:var(--g-muted)}
+.ptr{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
+.ptc{border:1px solid var(--g-line);background:var(--g-panel2);border-radius:5px;padding:7px 0;font-family:var(--mono);font-weight:600;font-size:.86rem;line-height:1.1;cursor:pointer;min-width:0}
+.ptc i{font-style:normal;margin-left:1px}.ptc:hover{border-color:var(--g-muted)}.ptc.on{border-color:var(--g-acc);box-shadow:0 0 0 1px var(--g-acc)}.ptc:disabled{opacity:.18;cursor:default}
+@media(max-width:560px){.ptc{padding:5px 0;font-size:.82rem}.ptc i{display:block;margin:0;font-size:.8rem}}
+.gc.pin{outline:2px solid var(--g-acc);outline-offset:-2px}
+#pfv{overflow-anchor:none}.pev{display:flex;justify-content:space-between;font-size:.8rem;padding-top:4px}.pev b{font-family:var(--mono);font-weight:600}
+.ppop{overflow-anchor:none;position:absolute;z-index:30;width:340px;max-height:calc(100vh - 16px);overflow:hidden;pointer-events:none;background:var(--g-panel);border:1px solid var(--g-muted);border-radius:12px;padding:12px;box-shadow:0 14px 40px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:5px}.ppop[hidden]{display:none}
+.ppop header{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}.ppop header b{font-family:var(--display);font-size:1.4rem;line-height:1}.ppop header span{font-size:.76rem;color:var(--g-muted);flex:1}.ppop header button{border:0;background:none;color:var(--g-muted);font-size:1.5rem;line-height:1;padding:4px 8px;margin:-6px -6px 0 0;cursor:pointer}
+.ptl{display:grid;grid-template-columns:repeat(var(--pc,3),minmax(0,1fr));gap:6px;margin-top:6px}
+.ptt{background:var(--g-panel2);border:1px solid var(--g-line);border-radius:8px;padding:6px 7px;font-size:.74rem;display:flex;flex-direction:column;gap:2px;min-width:0}.ptt.part{border-style:dashed}
+.ptt>i{display:block;height:7px;border-radius:2px;margin:2px 0}.pth2{display:flex;justify-content:flex-start;align-items:baseline}.pth2 small{margin-left:auto;font-family:var(--mono);font-size:.64rem;color:var(--g-muted)}
+.ptf{display:flex;justify-content:space-between;gap:4px}.ptf em{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px}.ptf b{font-family:var(--mono);font-weight:500}.ptf.z{opacity:.4}.ptf.e{border-top:1px solid var(--g-line);margin-top:2px;padding-top:3px}.ptf.e b{font-weight:700}
+.ppop.sheet{pointer-events:auto;overflow:auto;position:fixed;left:8px;right:8px;top:auto;bottom:max(8px,env(safe-area-inset-bottom));width:auto;max-width:560px;margin:0 auto;max-height:58vh}
+.pff{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;width:100%}.pfr{display:grid;grid-template-columns:repeat(13,minmax(0,34px));gap:3px;flex:0 1 480px;min-width:0}.pfr .ptc{font-size:.95rem}.pfr .ptc.on{background:var(--g-acc);color:#08130c}.pfn{font-size:.86rem;color:var(--g-muted)}.pfn b{color:var(--g-ink)}
+@media(max-width:560px){.pfr{flex:1 0 100%;grid-template-columns:repeat(13,minmax(0,1fr))}.pfr .ptc{padding:9px 0}}
 /* ---------- ICM ---------- */
 .gfmt{background:var(--g-panel);border-color:var(--g-line)}
 .gfmt button{color:var(--g-muted);font-size:.95rem;padding:5px 12px}
@@ -564,6 +590,7 @@ table.bfg td b{display:block;font-size:.78rem}
         <button id="v-tab" aria-pressed="false">Tabellone</button>
         <button id="v-cmp" aria-pressed="false">Confronta</button>
         <button id="v-icm" aria-pressed="false">ICM</button>
+        <button id="v-pf" aria-pressed="false" hidden>Postflop</button>
         <button id="v-eq" aria-pressed="false">Equity</button>
         <button id="v-x" aria-pressed="false">Exploit</button>
       </div>
@@ -883,6 +910,28 @@ table.bfg td b{display:block;font-size:.78rem}
     </div>
     <div class="iov" id="iOv"></div>
     <p class="ghint" id="iNote"></p>
+  </section>
+
+  <section class="gw" id="pfv" hidden aria-label="Postflop">
+    <div class="iphs" id="pSits" role="group" aria-label="Situazione"></div>
+    <div class="pfw" id="pFlops" role="group" aria-label="Flop"></div>
+    <div id="pBody" class="pbody">
+      <div class="gctl"><button class="gbtn" id="pBack">Indietro</button><button class="gbtn" id="pReset">Ricomincia</button></div>
+      <div class="gbar" id="pBar"></div>
+      <div class="gpanel ptw" id="pTurn" hidden role="group" aria-label="Carta del turn"></div>
+      <div class="gmain" id="pMain">
+        <div class="gpanel gmw" id="pMw"><div class="gmatrix" id="pMatrix"></div><div class="ppop" id="pPop" role="dialog" aria-label="Dettaglio della mano" hidden></div></div>
+        <div class="gside">
+          <div class="gpanel" style="display:flex;flex-direction:column;gap:10px">
+            <div><div class="gtitle" id="pTitle"></div><div class="gsub" id="pSub"></div></div>
+            <div class="gboxes" id="pBoxes"></div>
+            <div class="gstrip" id="pStrip"></div>
+            <div class="gline" id="pLine"></div>
+          </div>
+          <div class="gpanel ghand" id="pHand"></div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="gw" id="nav" hidden aria-label="Navigatore delle linee">
@@ -1373,11 +1422,11 @@ function renderAll(){ renderHero(); renderMap(); renderViewer(); }
 
 /* ---------- view switch ---------- */
 S.view='range';
-const VIEW_HASH={range:'#range',train:'#allenamento',nav:'#navigatore',eq:'#equity',x:'#exploit',icm:'#icm',tab:'#tabellone',cmp:'#confronta'};
-function viewFromHash(){ return location.hash==='#confronta'?'cmp':location.hash==='#tabellone'?'tab':location.hash==='#icm'?'icm':location.hash==='#allenamento'?'train':location.hash==='#navigatore'?'nav':location.hash==='#equity'?'eq':location.hash==='#exploit'?'x':location.hash==='#range'?'range':'nav'; }
+const VIEW_HASH={range:'#range',train:'#allenamento',nav:'#navigatore',eq:'#equity',x:'#exploit',icm:'#icm',tab:'#tabellone',cmp:'#confronta',pf:'#postflop'};
+function viewFromHash(){ return location.hash==='#postflop'?'pf':location.hash==='#confronta'?'cmp':location.hash==='#tabellone'?'tab':location.hash==='#icm'?'icm':location.hash==='#allenamento'?'train':location.hash==='#navigatore'?'nav':location.hash==='#equity'?'eq':location.hash==='#exploit'?'x':location.hash==='#range'?'range':'nav'; }
 function setView(v){
-  tbHide(); S.view=v; niSync(); $('v-tab').setAttribute('aria-pressed',v==='tab'); $('v-cmp').setAttribute('aria-pressed',v==='cmp'); $('v-range').setAttribute('aria-pressed',v==='range'); $('v-train').setAttribute('aria-pressed',v==='train'); $('v-nav').setAttribute('aria-pressed',v==='nav'); $('v-eq').setAttribute('aria-pressed',v==='eq'); $('v-x').setAttribute('aria-pressed',v==='x'); $('v-icm').setAttribute('aria-pressed',v==='icm');
-  $('rangeControls').hidden=v!=='range'; $('rangeDesk').hidden=v!=='range'; $('train').hidden=v!=='train'; $('nav').hidden=v!=='nav'; $('eqv').hidden=v!=='eq'; $('xv').hidden=v!=='x'; $('icmv').hidden=v!=='icm'; $('tabv').hidden=v!=='tab'; $('cmpv').hidden=v!=='cmp';
+  tbHide(); S.view=v; niSync(); $('v-tab').setAttribute('aria-pressed',v==='tab'); $('v-cmp').setAttribute('aria-pressed',v==='cmp'); $('v-range').setAttribute('aria-pressed',v==='range'); $('v-train').setAttribute('aria-pressed',v==='train'); $('v-nav').setAttribute('aria-pressed',v==='nav'); $('v-eq').setAttribute('aria-pressed',v==='eq'); $('v-x').setAttribute('aria-pressed',v==='x'); $('v-icm').setAttribute('aria-pressed',v==='icm'); $('v-pf').setAttribute('aria-pressed',v==='pf');
+  $('rangeControls').hidden=v!=='range'; $('rangeDesk').hidden=v!=='range'; $('train').hidden=v!=='train'; $('nav').hidden=v!=='nav'; $('eqv').hidden=v!=='eq'; $('xv').hidden=v!=='x'; $('icmv').hidden=v!=='icm'; $('tabv').hidden=v!=='tab'; $('cmpv').hidden=v!=='cmp'; $('pfv').hidden=v!=='pf';
   try{ history.replaceState(null,'',VIEW_HASH[v]||location.pathname+location.search); }catch{}
   if(v==='train'){ renderTrainFilters(); if(!T.cur) nextQ(); }
   if(v==='nav') renderNav();
@@ -1386,6 +1435,7 @@ function setView(v){
   if(v==='icm') renderIcm();
   if(v==='tab') renderTab();
   if(v==='cmp') renderCmp();
+  if(v==='pf') renderPf();
 }
 $('v-range').addEventListener('click',()=>setView('range'));
 $('v-train').addEventListener('click',()=>setView('train'));
@@ -3073,6 +3123,168 @@ $('xHM').addEventListener('click',e=>{ const c=e.target.closest('[data-i]'); if(
 $('xShowX').addEventListener('click',()=>{ X.show='x'; paintX(); });
 $('xShowG').addEventListener('click',()=>{ X.show='g'; paintX(); });
 
+/* ---------- postflop: flop and turn solved with Cesa Solver (heads-up, dynamic sizing) ----------
+   Data: doc pf_index = {sits:[{id,ip,oop,raiser,stack,line,pot,eff,flops:[[flop,[acts,freq],turns]]}]}; docs pf_<sit>_<flop> = {pf:1,sit,flop,z}.
+   z = base64(zlib(u32 header length + header JSON + bytes)); header: h = combos of [OOP,IP], r = starting weights, n = nodes
+   [flop line, turn card, turn line, player, actions, average freq (1/1000), chips bet, offset]. A node holds one byte per hand for every action
+   but the last (steps of 5%, 255 = hand not in the range), then the EV of each hand on two bytes (all the low ones, then all the high ones):
+   0 = not in the range, otherwise 1 + EV in steps of 0.05bb on the flop and 0.1bb on the turn. Turn suits that are equivalent are stored once. */
+const PFX={index:null,mem:new Map(),run:new Map(),err:null}, PF_CAP=6;
+const P={sit:null,flop:null,pa:[],card:null,tp:[],fo:true,fr:[],hover:null,pin:null,all:false};
+const PFR='23456789TJQKA', PFS='cdhs', PFSYM={c:'♣',d:'♦',h:'♥',s:'♠'}, PLS_PF='rangebook.pf.v1';
+(function(){ try{ const d=JSON.parse(localStorage.getItem(PLS_PF)||'null'); if(d&&d.flop) P.fo=false; if(d) for(const k of ['sit','flop','pa','card','tp']) if(d[k]!=null) P[k]=d[k]; if(!Array.isArray(P.pa)) P.pa=[]; if(!Array.isArray(P.tp)) P.tp=[]; }catch{} })();
+function pfSave(){ try{ localStorage.setItem(PLS_PF,JSON.stringify({sit:P.sit,flop:P.flop,pa:P.pa,card:P.card,tp:P.tp})); }catch{} }
+const pfCard=c=>PFR.indexOf(c[0])*4+PFS.indexOf(c[1]), pfName=x=>PFR[x>>2]+PFS[x&3];
+const pfHtml=c=>`<span class="pc s-${c[1]}">${c[0]}${PFSYM[c[1]]}</span>`, pfCards=t=>(t.match(/../g)||[]).map(pfHtml).join('');
+/* index of the 13x13 cell of a two-card hand */
+function pfCell(a,b){ const x=12-(a>>2), y=12-(b>>2); return idxOf(Math.min(x,y),Math.max(x,y),(a&3)===(b&3)?'s':'o'); }
+async function pfUnpack(z){ const u=Uint8Array.from(atob(z),c=>c.charCodeAt(0));
+  const b=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const n=new DataView(b.buffer).getUint32(0,true), H=JSON.parse(new TextDecoder().decode(b.subarray(4,4+n))); H.bin=b.subarray(4+n); H.map=new Map(); H.turns=new Set();
+  for(const x of H.n){ H.map.set(x[0]+'|'+x[1]+'|'+x[2],x); if(x[1]) H.turns.add(x[0]); }
+  H.cell=H.h.map(h=>{ const o=[]; for(let i=0;i<h.length;i+=2) o.push(pfCell(h[i],h[i+1])); return o; }); return H; }
+const pfSit=()=>PFX.index&&PFX.index.sits.find(s=>s.id===P.sit)||null, pfId=()=>'pf_'+P.sit+'_'+P.flop, pfDoc=()=>PFX.mem.get(pfId())||null;
+/* a turn card whose suit is equivalent to a stored one: the stored card, and the two suits to swap when hands are shown */
+function pfTurn(D,card){ const c=pfCard(card), s=c&3, key=x=>D.flop.filter(f=>(f&3)===x).map(f=>f>>2).sort((a,b)=>a-b).join(); for(let t=0;t<s;t++) if(key(t)===key(s)) return {c:pfName((c&~3)|t),sw:[s,t]}; return {c:card,sw:null}; }
+function pfActs(n){ return n[4].split(','); }
+/* le azioni da mostrare: quelle allo 0% si nascondono */
+function pfVis(n,sel){ const A=pfActs(n), v=A.filter((a,k)=>n[5][k]>0||a===sel); return v.length?v:A; }
+/* strategy of one hand at one node: 20ths per action, null = not in the range */
+function pfQ(D,n,i){ const m=pfActs(n).length, N=D.h[n[3]].length/2; let s=0; const q=[]; for(let k=0;k<m-1;k++){ const v=D.bin[n[7]+k*N+i]; if(v===255) return null; q.push(v); s+=v; } q.push(20-s); return q; }
+function pfEV(D,n,i){ const m=pfActs(n).length, N=D.h[n[3]].length/2, o=n[7]+(m-1)*N+i, v=D.bin[o]|D.bin[o+N]<<8; return v?(v-1)*(n[1]?.1:.05):null; }
+/* the line as a list of steps: nodes with the chosen action, then what comes next */
+function pfWalk(D){ const st=[]; const T=P.card?pfTurn(D,P.card):null; let end=null, wait=false, cur=null;
+  const run=(pa,fl,c)=>{ let l=[]; for(let j=0;;j++){ const n=D.map.get(c?fl+'|'+c+'|'+l.join('-'):l.join('-')+'||'); if(!n) return {end:'Linea che non viene mai giocata.',l};
+      let a=pa[j]; const A=pfActs(n), V=pfVis(n); if((a==null||!A.includes(a))&&V.length===1){ pa.length=j; a=pa[j]=V[0]; } /* una sola azione possibile: si va avanti da soli */
+      if(a==null||!A.includes(a)){ pa.length=j; cur=n; st.push({n,sel:null,street:c?1:0,j}); return {l}; }
+      st.push({n,sel:a,street:c?1:0,j}); if(a==='F') return {end:`${pfWho(n[3])} folda: la mano finisce qui.`,l};
+      l=[...l,a]; if(a==='C'||(a==='X'&&l.length>1&&l[l.length-2]==='X')) return {closed:true,l,n}; } };
+  const f=run(P.pa,'',null); if(f.end) end=f.end; else if(f.closed){ const fl=f.l.join('-');
+    if(!D.turns.has(fl)) end=D.turni?'All-in chiamato: si va allo showdown.':'Per questo flop il turn non è stato salvato.';
+    else if(!T) wait=true; else { st.push({card:P.card}); const t=run(P.tp,fl,T.c); if(t.end) end=t.end; else if(t.closed) end=(t.l.some(x=>x[0]==='A')||t.n[6].some(x=>x>=D.eff))?'All-in chiamato: si va allo showdown.':'Fine del turn: il river non c’è.'; } }
+  return {st,cur,wait,end,sw:T&&T.sw}; }
+const pfWho=p=>{ const s=pfSit(); return p?s.ip:s.oop; }, pfBB=x=>{ const v=Math.round(x)/100; return String(Math.round(v*100)/100); };
+function pfLab(n,a){ const x=+a.slice(1), pot=(pfDoc().pot+n[6][0]+n[6][1]); const k=a[0];
+  if(k==='F') return ['Fold','']; if(k==='X') return ['Check','']; if(k==='C') return ['Call','']; 
+  if(k==='A') return ['All-in',pfBB(x)+'bb']; if(k==='B') return ['Bet '+pfBB(x),Math.round(x/pot*100)+'%']; return ['Raise '+pfBB(x),'bb']; }
+const pfCls=a=>({F:'f',X:'c',C:'c',B:'r',R:'r',A:'j'})[a[0]], PFV={f:'--g-f',c:'--g-c',r:'--g-r',j:'--g-j'};
+/* weight of every hand of the player who acts: starting range times the frequency of his actions so far */
+function pfReach(D,w,upto){ const n=upto.n, p=n[3], N=D.h[p].length/2, r=new Float64Array(N); for(let i=0;i<N;i++) r[i]=D.r[p][i]/100;
+  for(const s of w.st){ if(s===upto) break; if(!s.n||s.n[3]!==p||!s.sel) continue; const k=pfActs(s.n).indexOf(s.sel); for(let i=0;i<N;i++){ const q=pfQ(D,s.n,i); r[i]*=q?q[k]/20:0; } }
+  for(let i=0;i<N;i++) if(!pfQ(D,n,i)) r[i]=0; else if(r[i]<.002) r[i]=.002; return r; }
+/* the 169 cells: weight and frequency of each action */
+function pfGrid(D,w,s){ const n=s.n,p=n[3],m=pfActs(n).length,r=pfReach(D,w,s),G=Array.from({length:169},()=>({w:0,c:0,f:new Array(m).fill(0)})), dead=new Set([...D.flop,...(n[1]?[pfCard(n[1])]:[])]);
+  for(let i=0;i<r.length;i++){ const g=G[D.cell[p][i]], a=D.h[p][2*i], b=D.h[p][2*i+1]; if(dead.has(a)||dead.has(b)) continue; if(!r[i]) continue; const q=pfQ(D,n,i); g.w+=r[i]; for(let k=0;k<m;k++) g.f[k]+=r[i]*q[k]/20; }
+  for(let i=0;i<169;i++) G[i].c=pfFree(i,dead); return {G,r}; }
+function pfFree(i,dead){ const x=Math.floor(i/13),y=i%13, a=12-Math.min(x,y), b=12-Math.max(x,y); let c=0; for(let s=0;s<4;s++) for(let t=0;t<4;t++){ if(x===y?s>=t:x<y?s!==t:s===t) continue; if(!dead.has(a*4+s)&&!dead.has(b*4+t)) c++; } return c; }
+const pfBar=(L,F)=>{ let x=0; const T=F.reduce((a,b)=>a+b,0)||1; return 'linear-gradient(to right,'+L.map((a,k)=>[a,F[k]/T*100]).filter(z=>z[1]>0).reverse().map(([a,v])=>{ const s=`var(${PFV[pfCls(a)]}) ${x}% ${x+v}%`; x+=v; return s; }).join(',')+')'; };
+
+window.pfFetch=id=>{ if(PFX.mem.has(id)) return Promise.resolve(); if(PFX.run.has(id)) return PFX.run.get(id); PFX.err=null;
+  const p=(async()=>{ const D=await pfUnpack(await pfLoad(id));
+    PFX.mem.set(id,D); for(const k of PFX.mem.keys()){ if(PFX.mem.size<=PF_CAP) break; if(k!==id&&k!==pfId()) PFX.mem.delete(k); } })()
+    .catch(e=>{ console.warn('pf',id,e); PFX.err=id; }).finally(()=>{ PFX.run.delete(id); if(S.view==='pf') renderPf(); }); PFX.run.set(id,p); return p; };
+/* ---------- flops on the device: one encrypted record per opened flop, 'pf:<id>|<updated_at>', like the ICM situations ----------
+   PFDEV = saved here, PFON = online (id -> version). The index is saved in the same way, as pf_index. */
+const PFDEV=new Map(), PFON=new Map(); let pfListAt=0;
+const pfNet=()=>!!(HAS_CLOUD&&auth&&navigator.onLine), pfIdb=(id,ts)=>'pf:'+id+'|'+ts;
+async function pfStore(id,ts,data){ await IDB.set(pfIdb(id,ts),await seal(data)); for(const key of await IDB.keys('pf:'+id+'|','pf:'+id+'}')) if(key!==pfIdb(id,ts)) await IDB.del(key); PFDEV.set(id,ts); }
+async function pfLocal(id){ const ts=PFDEV.get(id); if(ts==null) return null; try{ const c=await IDB.get(pfIdb(id,ts)); if(c) return await unseal(c); }catch(e){ console.warn('pf',id,e); } if(PFDEV.get(id)===ts) PFDEV.delete(id); return null; }
+async function pfDown(id){ const g=await api('ranges?select=data,updated_at&deleted=is.false&id=eq.'+encodeURIComponent(id)); if(!g||!g[0]) throw new Error('manca'); pfStore(id,g[0].updated_at,g[0].data).catch(e=>console.warn('pf',id,e)); return g[0].data; }
+/* the saved copy if it is up to date (or there is no connection), otherwise the one online */
+async function pfLoad(id){ const on=PFON.get(id), dev=PFDEV.get(id); let d=null; if(!(pfNet()&&on&&on!==dev)) d=await pfLocal(id);
+  if(!d&&pfNet()){ try{ d=await pfDown(id); }catch(e){ d=await pfLocal(id); if(!d) throw e; } } if(!d) throw new Error('offline'); return d.z; }
+function pfShowTab(){ $('v-pf').hidden=!PFX.index; if(S.view==='pf') renderPf(); }
+async function pfDevLoad(){ try{ PFDEV.clear(); for(const key of await IDB.keys('pf:','pf;')){ const x=key.slice(3), p=x.indexOf('|'); PFDEV.set(x.slice(0,p),x.slice(p+1)); } const i=await pfLocal('pf_index'); if(i&&i.sits) PFX.index=i; }catch(e){ console.warn('pf',e); } pfShowTab(); }
+async function pfDevClear(){ for(const key of await IDB.keys('pf:','pf;')) await IDB.del(key); PFDEV.clear(); PFON.clear(); PFX.mem.clear(); PFX.index=null; pfListAt=0; pfShowTab(); }
+/* what exists online: only ids and versions, at most every 10 minutes; the index is downloaded again only if it changed */
+async function pfIndexLoad(force){ if(!pfNet()||(!force&&Date.now()-pfListAt<600000)) return; pfListAt=Date.now(); try{ const m=new Map();
+    for(let off=0;;off+=1000){ const l=await api('ranges?select=id,updated_at&deleted=is.false&id=like.'+encodeURIComponent('pf_*')+'&order=id.asc&limit=1000&offset='+off); for(const x of l) if(x.id.startsWith('pf_')) m.set(x.id,x.updated_at); if(l.length<1000) break; }
+    for(const id of [...PFX.mem.keys()]) if(PFON.has(id)&&PFON.get(id)!==m.get(id)) PFX.mem.delete(id); PFX.err=null; PFON.clear(); for(const [k,v] of m) PFON.set(k,v);
+    if(!m.has('pf_index')){ PFX.index=null; if(PFDEV.has('pf_index')){ await IDB.del(pfIdb('pf_index',PFDEV.get('pf_index'))); PFDEV.delete('pf_index'); } }
+    else if(!PFX.index||PFDEV.get('pf_index')!==m.get('pf_index')){ const i=await pfDown('pf_index'); PFX.index=i&&i.sits?i:null; }
+  }catch(e){ pfListAt=0; console.warn('pf',e); } pfShowTab(); }
+/* an imported index is merged with the one online: it adds situations and flops, and takes none away */
+function pfIdxMerge(old,add){ if(!old||!old.sits) return {...add,updatedAt:Date.now()}; const L=old.sits.map(x=>({...x,flops:[...x.flops]}));
+  for(const a of add.sits){ const o=L.find(x=>x.id===a.id); if(!o){ L.push(a); continue; } const F=new Map(o.flops.map(f=>[f[0],f])); for(const f of a.flops) F.set(f[0],f); Object.assign(o,a,{flops:[...F.values()]}); } return {...old,sits:L,updatedAt:Date.now()}; }
+const isPfRow=(id,v)=>!!(v&&v.pf&&typeof v.z==='string'&&id==='pf_'+v.sit+'_'+v.flop);
+
+/* filtro: solo i flop che contengono tutte le carte scelte (al massimo tre valori) */
+const pfHas=(f,R)=>R.every(c=>f[0]===c||f[2]===c||f[4]===c), pfCount=(s,R)=>s.flops.filter(x=>pfHas(x[0],R)).length;
+function pfFilt(s){ const R=P.fr, n=pfCount(s,R); return `<div class="pff"><span class="ilab">Con le carte</span><div class="pfr" role="group" aria-label="Filtra i flop per carte">${[...PFR].reverse().map(c=>{ const on=R.includes(c), k=on?n:R.length>2?0:pfCount(s,[...R,c]); return `<button class="ptc${on?' on':''}" data-fr="${c}" aria-pressed="${on}"${k||on?'':' disabled'} title="${k} flop">${c}</button>`; }).join('')}</div>`+
+  `<span class="pfn"><b>${n}</b> flop${R.length?' con '+R.join(' e '):' disponibili'}</span>${R.length?'<button class="gchip" data-fr="">Togli filtro</button>':''}</div>`+(n?'':'<p class="ghint">In questa situazione non c’è nessun flop con queste carte.</p>'); }
+function pfPick(s){ const B=s.flops.filter(x=>pfHas(x[0],P.fr)).map(([f,x])=>{ let v=null; if(x){ const a=x[0].split(','); v=a.reduce((t,k,i)=>t+(/[BRA]/.test(k[0])?x[1][i]:0),0)/10; } return {f,v}; });
+  return B.map(({f,v})=>`<button class="pfl${f===P.flop?' on':''}" data-flop="${f}" aria-pressed="${f===P.flop}"><span>${pfCards(f)}</span><small>${v==null?'—':'c-bet '+Math.round(v)+'%'}</small></button>`).join(''); }
+function renderPf(){ if(S.view!=='pf') return; const X=PFX.index;
+  if(!X){ $('pSits').innerHTML='<p class="ghint">Nessuno spot postflop caricato.</p>'; $('pBody').hidden=$('pFlops').hidden=true; return; }
+  let s=pfSit(); if(!s){ s=X.sits[0]; P.sit=s.id; P.flop=null; } if(!s.flops.some(x=>x[0]===P.flop)){ P.flop=s.flops[0][0]; P.pa=[]; P.tp=[]; P.card=null; }
+  $('pSits').innerHTML='<span class="ilab">Situazione</span>'+X.sits.map(x=>`<button class="gchip${x===s?' on':''}" data-sit="${x.id}" aria-pressed="${x===s}">${x.ip} vs ${x.oop} · ${x.stack}bb<small>${P.fr.length&&P.fo?pfCount(x,P.fr)+' su ':''}${x.flops.length} flop</small></button>`).join('');
+  $('pFlops').hidden=false; $('pFlops').innerHTML=`<button class="gchip nsit" data-ftb aria-expanded="${!!P.fo}"><span>Flop ${pfCards(P.flop)}</span><b>${P.fo?'Riduci ▴':'Scegli flop ▾'}</b></button>`+(P.fo?pfFilt(s)+`<div class="pfls">${pfPick(s)}</div>`:''); $('pBody').hidden=false;
+  const D=pfDoc(); if(!D){ const bad=PFX.err===pfId(); $('pBar').innerHTML=`<div class="gcol gendc" style="flex-basis:100%"><div class="ghead"><b>${bad?'Non disponibile':'Carico…'}</b></div><div class="gopts"><span class="gnone">${bad?(navigator.onLine?'Non riesco a scaricare questo flop: controlla la connessione e toccalo di nuovo.':'Sei offline e questo flop non è salvato su questo dispositivo. Si salvano quelli che apri quando sei online.'):'Scarico la soluzione di questo flop.'}</span></div></div>`; $('pMain').hidden=$('pTurn').hidden=true; if(!bad) pfFetch(pfId()); return; }
+  const w=pfWalk(D); P.w=w; const last=[...w.st].reverse().find(x=>x.n), shown=last; P.shown=shown;
+  $('pBar').innerHTML=w.st.map((x,q)=>{ if(x.card) return `<div class="gcol pturn"><button class="ghead" data-ct="1" aria-label="Cambia la carta del turn"><b>Turn</b></button><div class="gopts"><button class="gopt" data-ct="1">${pfHtml(x.card)}</button></div></div>`;
+      const n=x.n, A=pfActs(n), cur=n===w.cur; return `<div class="gcol ${cur?'cur':'past'}${x===shown?' shown':''}"><button class="ghead" data-q="${q}" aria-label="Torna a ${pfWho(n[3])}"><b>${pfWho(n[3])}</b><span>${x.street?'turn':'flop'}</span></button><div class="gopts">${pfVis(n,x.sel).reverse().map(a=>{ const k=A.indexOf(a), L=pfLab(n,a); return `<button class="gopt o-${pfCls(a)}${x.sel===a?' sel':''}" data-q="${q}" data-a="${a}">${L[0]}<small style="float:right;color:var(--g-muted);margin-left:6px">${(n[5][k]/10).toFixed(n[5][k]<100?1:0)}%</small></button>`; }).join('')}</div></div>`; }).join('')
+    +(w.wait?'<div class="gcol cur gendc"><div class="ghead"><b>Turn</b></div><div class="gopts"><span class="gnone">Scegli la carta qui sotto.</span></div></div>':'')+(w.end?`<div class="gcol gendc"><div class="ghead"><b>Fine</b></div><div class="gopts"><span class="gnone">${w.end}</span></div></div>`:'');
+  { const b=$('pBar'), c=b.querySelector('.gcol.cur')||b.lastElementChild; if(c){ const u=b.getBoundingClientRect(), v=c.getBoundingClientRect(); if(v.left<u.left) b.scrollLeft+=v.left-u.left; else if(v.right>u.right) b.scrollLeft+=v.right-u.right; } }
+  $('pTurn').hidden=!(w.wait||P.pick); if(!$('pTurn').hidden) $('pTurn').innerHTML='<div class="pth">Carta del turn</div>'+[...'shdc'].map(u=>`<div class="ptr">${[...PFR].reverse().map(r=>{ const c=r+u, dead=D.flop.includes(pfCard(c)); return `<button class="ptc s-${u}${P.card===c?' on':''}" data-card="${c}"${dead?' disabled':''} aria-label="${c}">${r}<i>${PFSYM[u]}</i></button>`; }).join('')}</div>`).join('');
+  $('pMain').hidden=false; pfPaint(D,w,shown); }
+function pfPaint(D,w,s){ const n=s.n, A=pfActs(n), {G,r}=pfGrid(D,w,s); P.G=G; P.r=r; const cells=$('pMatrix').children;
+  for(let i=0;i<169;i++){ const g=G[i], fr=g.c?g.w/g.c:0; let bg='var(--g-empty)'; if(g.w>0){ bg=pfBar(A,g.f); if(fr<.995) bg=`linear-gradient(var(--g-empty),var(--g-empty)) 0 0/100% ${Math.round(100-Math.max(fr*100,6))}% no-repeat,${bg}`; } cells[i].style.background=bg; cells[i].classList.toggle('out',!g.w); }
+  const pot=D.pot+n[6][0]+n[6][1], who=pfWho(n[3]), oth=pfWho(1-n[3]), sit=pfSit(), diff=n[6][1-n[3]]-n[6][n[3]];
+  $('pTitle').innerHTML=`${who}<span>${s.street?'turn':'flop'} · contro ${oth}</span>`;
+  $('pSub').innerHTML=`<span class="pbd">${pfCards(P.flop)}${s.street?' '+pfHtml(P.card):''}</span> piatto ${pfBB(pot)}bb · stack ${pfBB(D.eff-Math.max(...n[6]))}bb${diff>0?` · da chiamare ${pfBB(diff)}bb`:''}`;
+  let tot=0; for(const g of G) tot+=g.w; const can=n===w.cur;
+  $('pBoxes').innerHTML=pfVis(n,s.sel).reverse().map(a=>{ const k=A.indexOf(a), L=pfLab(n,a), f=n[5][k]/10; return `<button class="gbox o-${pfCls(a)}${can?' can':''}${s.sel===a?' sel':''}" data-a="${a}"${can?'':' tabindex="-1"'}><b>${L[0]}</b><div><strong>${f.toFixed(1)}%</strong><small>${L[1]?L[1]+'<br>':''}${(tot*f/100).toFixed(1)} combo</small></div></button>`; }).join('');
+  $('pStrip').style.background=pfBar(A,n[5]);
+  $('pLine').innerHTML=`${sit.line.replace('→','·')} · ${sit.stack}bb. `+'Frequenze arrotondate al 5%; Cesa Solver, ChipEV.';
+  $('pBack').disabled=$('pReset').disabled=!w.st.some(x=>x.n&&x.sel&&pfVis(x.n).length>1); pfHand(); }
+/* the combos of one cell at the shown node, strongest suit first, with frequencies and EV */
+function pfCombos(i){ const D=pfDoc(), s=P.shown, n=s.n, p=n[3], sw=s.street?P.w.sw:null, sx=c=>sw?((c&3)===sw[0]?(c&~3)|sw[1]:(c&3)===sw[1]?(c&~3)|sw[0]:c):c, L=[];
+  for(let k=0;k<P.r.length;k++) if(D.cell[p][k]===i&&P.r[k]>0){ let a=sx(D.h[p][2*k]), b=sx(D.h[p][2*k+1]); if((b>>2)>(a>>2)||((a>>2)===(b>>2)&&b>a)) [a,b]=[b,a]; L.push({t:pfName(a)+pfName(b),o:a*52+b,q:pfQ(D,n,k),ev:pfEV(D,n,k),w:P.r[k]}); }
+  return L.sort((x,y)=>y.o-x.o); }
+const pfEvTxt=v=>v==null?'—':v.toFixed(P.shown.street?1:2)+'bb';
+/* average of the cell: one bar per action, and the EV */
+function pfSum(i,L){ const n=P.shown.n, A=pfActs(n), g=P.G[i]; let e=0,t=0; for(const c of L) if(c.ev!=null){ e+=c.ev*c.w; t+=c.w; }
+  return pfVis(n,P.shown.sel).reverse().map(a=>{ const v=g.f[A.indexOf(a)]/g.w*100; return `<div class="grow"><span>${pfLab(n,a)[0]}</span><i><em style="width:${v}%;background:var(${PFV[pfCls(a)]})"></em></i><span>${Math.round(v)}%</span></div>`; }).join('')+`<div class="pev"><span>EV medio</span><b>${pfEvTxt(t?e/t:null)}</b></div>`; }
+const pfOut=i=>`<p class="ghint">Con ${handName(i)} non arrivi a questo punto.</p>`;
+function pfHand(){ const s=P.shown; if(!pfDoc()||!s) return; const i=P.hover!=null?P.hover:P.pin; [...$('pMatrix').children].forEach((c,k)=>{ c.classList.toggle('hot',k===i); c.classList.toggle('pin',k===P.pin); });
+  if(i==null) $('pHand').innerHTML='<p class="ghint">Passa sopra una mano (sul telefono toccala) per vedere le frequenze e l’EV di ogni combinazione di semi. EV: quanto vince in media la mano da qui in poi, piatto compreso; il fold vale 0.</p>';
+  else { const L=pfCombos(i); $('pHand').innerHTML=`<h4>${handName(i)}<span>${L.length?P.G[i].w.toFixed(1)+' combo su '+P.G[i].c:'fuori dal range'}</span></h4>`+(L.length?pfSum(i,L):pfOut(i)); }
+  pfPop(); }
+/* the small window of a hand: with the mouse it follows the hand under the pointer, next to its cell, and lets the mouse through;
+   with a tap it is a sheet at the bottom of the screen, closed by the x or by a tap outside */
+function pfPop(){ const b=$('pPop'), tap=P.hover==null, i=tap?P.pin:P.hover; if(i==null||S.view!=='pf'||(!tap&&!(P.r&&P.G[i].w>0))){ b.hidden=true; P.popOn=null; return; }
+  const n=P.shown.n, L=pfCombos(i), key=P.sit+P.flop+P.pa+P.card+P.tp+'|'+i+tap; if(P.popOn===key&&!b.hidden) return; P.popOn=key;
+  /* measured while fixed, so that it never makes the page longer, not even for a moment */ const cell=$('pMatrix').children[i].getBoundingClientRect(), dx=innerWidth-cell.right-20, sx=cell.left-20, W=Math.max(270,Math.min(L.length>6?450:340,Math.max(dx,sx))); b.classList.toggle('sheet',tap); b.style.cssText=tap?'':`position:fixed;left:0;top:0;width:${W}px;--pc:${L.length>6&&W>=420?4:3}`; const A=pfActs(n), V=pfVis(n,P.shown.sel).reverse(), short=a=>pfLab(n,a)[0].replace(/ .*/,'');
+  b.innerHTML=`<header><b>${handName(i)}</b><span>${pfWho(n[3])} · ${P.shown.street?'turn':'flop'}${L.length?` · ${P.G[i].w.toFixed(1)} combo su ${P.G[i].c}`:''}</span>${tap?'<button data-x aria-label="Chiudi">×</button>':''}</header>`+(L.length?pfSum(i,L)
+    +`<div class="ptl">${L.map(c=>`<div class="ptt${c.w<.995?' part':''}"><div class="pth2">${pfCards(c.t)}${c.w<.995?`<small title="Quanta parte di questa combinazione arriva qui">${Math.max(1,Math.round(c.w*100))}%</small>`:''}</div><i style="background:${pfBar(A,c.q)}"></i>${V.map(a=>{ const v=c.q[A.indexOf(a)]*5; return `<div class="ptf${v?'':' z'}"><span><em style="background:var(${PFV[pfCls(a)]})"></em>${short(a)}</span><b>${v}%</b></div>`; }).join('')}<div class="ptf e"><span>EV</span><b>${pfEvTxt(c.ev)}</b></div></div>`).join('')}</div>${!tap?'':`<p class="ghint">EV: quanto vince in media la mano da qui in poi, piatto compreso. Fold vale 0.${L.some(c=>c.w<.995)?' La percentuale accanto alle carte è la parte di quella combinazione che arriva fin qui.':''}</p>`}`:pfOut(i));
+  b.hidden=false; b.scrollTop=0; if(tap) return;
+  const box=$('pMw').getBoundingClientRect(), h=b.offsetHeight, x=Math.max(8,dx>=W||dx>=sx?cell.right+8:cell.left-8-W);
+  const y=Math.max(8,Math.min(cell.top-20,innerHeight-h-12)); const m=$('pMw'); b.style.left=(x-box.left-m.clientLeft)+'px'; b.style.top=(y-box.top-m.clientTop)+'px'; b.style.position=''; }
+function pfUnpin(){ P.pin=null; pfHand(); }
+function pfGo(q,a){ const x=P.w.st[q]; if(!x||!x.n) return; P.pin=null; const cut=(L)=>{ L.length=x.j; if(a) L.push(a); }; if(x.street) cut(P.tp); else { const old=P.pa.join('-'); cut(P.pa); if(P.pa.join('-')!==old){ P.card=null; P.tp=[]; } } P.pick=false; pfSave(); renderPf(); }
+$('pMatrix').innerHTML=Array.from({length:169},(_,i)=>`<div class="gc" data-i="${i}">${handName(i)}</div>`).join('');
+$('v-pf').addEventListener('click',()=>setView('pf'));
+$('pSits').addEventListener('click',e=>{ const b=e.target.closest('[data-sit]'); if(!b||b.dataset.sit===P.sit) return; P.sit=b.dataset.sit; P.pa=[]; P.tp=[]; P.card=null; P.pick=false; pfSave(); renderPf(); });
+$('pFlops').addEventListener('click',e=>{ if(e.target.closest('[data-ftb]')){ P.fo=!P.fo; renderPf(); return; } const q=e.target.closest('[data-fr]'); if(q){ const c=q.dataset.fr; P.fr=!c?[]:P.fr.includes(c)?P.fr.filter(x=>x!==c):[...P.fr,c].sort((a,b)=>PFR.indexOf(b)-PFR.indexOf(a)); renderPf(); return; } const b=e.target.closest('[data-flop]'); if(!b) return; if(b.dataset.flop!==P.flop){ P.flop=b.dataset.flop; P.pa=[]; P.tp=[]; P.card=null; P.pick=false; } PFX.err=null; P.fo=false; pfSave(); renderPf(); });
+$('pBar').addEventListener('click',e=>{ if(e.target.closest('[data-ct]')){ P.pick=!P.pick; renderPf(); return; } const b=e.target.closest('[data-q]'); if(b) pfGo(+b.dataset.q,b.dataset.a||null); });
+$('pBoxes').addEventListener('click',e=>{ const b=e.target.closest('.gbox.can'); if(b) pfGo(P.w.st.indexOf(P.shown),b.dataset.a); });
+$('pTurn').addEventListener('click',e=>{ const b=e.target.closest('[data-card]'); if(!b) return; P.card=b.dataset.card; P.pick=false; pfSave(); renderPf(); });
+/* toglie l'ultima scelta vera, saltando i passaggi con una sola azione possibile */
+function pfUndo(L,street){ const N=P.w.st.filter(x=>x.n&&x.street===street); while(L.length){ L.pop(); const x=N[L.length]; if(x&&pfVis(x.n).length>1) return true; } return false; }
+$('pBack').addEventListener('click',()=>{ if(!P.w) return; if(!(P.card&&pfUndo(P.tp,1))){ if(P.card){ P.card=null; P.tp=[]; } else pfUndo(P.pa,0); } P.pick=false; pfSave(); renderPf(); });
+$('pReset').addEventListener('click',()=>{ P.pa=[]; P.tp=[]; P.card=null; P.pick=false; pfSave(); renderPf(); });
+$('pMatrix').addEventListener('pointerover',e=>{ if(e.pointerType!=='mouse') return; const c=e.target.closest('.gc'); if(c){ P.hover=+c.dataset.i; pfHand(); } });
+$('pMatrix').addEventListener('pointerleave',()=>{ P.hover=null; pfHand(); });
+$('pMatrix').addEventListener('pointerdown',e=>{ P.pt=e.pointerType; });
+$('pMatrix').addEventListener('click',e=>{ if(P.pt==='mouse') return; const c=e.target.closest('.gc'); if(!c) return; const i=+c.dataset.i; P.pin=P.pin===i?null:i; pfHand(); });
+$('pPop').addEventListener('click',e=>{ if(e.target.closest('[data-x]')) pfUnpin(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.view==='pf'&&P.pin!=null) pfUnpin(); });
+document.addEventListener('click',e=>{ if(S.view==='pf'&&P.pin!=null&&e.target.isConnected&&!e.target.closest('#pPop,#pMatrix,#pBar,#pBoxes,#pTurn,#pBack,#pReset')) pfUnpin(); });
+
+/* il riquadro della mano sotto la griglia non si restringe mai: se cambiava altezza passando da una mano all'altra, in fondo alla pagina
+   tutto si spostava, sotto il mouse finiva un'altra mano e la pagina saltava su e giù senza fermarsi */
+for(const id of ['pHand','nHand']){ const el=$(id); new MutationObserver(()=>{ const h=Math.ceil(el.getBoundingClientRect().height); if(h>(parseFloat(el.style.minHeight)||0)) el.style.minHeight=h+'px'; }).observe(el,{childList:true}); }
+
 /* ---------- storage: Supabase (sync) + IndexedDB (offline, cifrato) ---------- */
 const CFG=window.RB_CONFIG||{}; const HAS_CLOUD=!!(CFG.url&&CFG.key&&!/INSERISCI/.test(CFG.url+CFG.key));
 let db=null; const pending=new Set(); let saveT=null, flushing=false;
@@ -3249,14 +3461,14 @@ async function pull(full){
   if(!HAS_CLOUD||!auth||pulling) return;
   if(!navigator.onLine){ setStatus(pending.size?'Offline: modifiche sul dispositivo, le invio appena torni online':'Offline: uso la copia sul dispositivo','warn'); return; }
   pulling=true; lastPull=Date.now();
-  if(syncMeta.uid!==auth.user.id){ full=true; if(syncMeta.uid){ for(const k of [...ICMMEM.keys()]) icmDrop(k); icmListed=false; ICMON.clear(); await icmDevClear().catch(()=>{}); } }
+  if(syncMeta.uid!==auth.user.id){ full=true; if(syncMeta.uid){ for(const k of [...ICMMEM.keys()]) icmDrop(k); icmListed=false; ICMON.clear(); await icmDevClear().catch(()=>{}); await pfDevClear().catch(()=>{}); } }
   if(!syncMeta.lastTs) full=true;
   setStatus('Sincronizzazione…','warn');
   try{
     const since=full?null:syncMeta.lastTs; let off=0, maxTs=full?null:syncMeta.lastTs, n=0, any=false;
     const next=full?{}:{...S.spots}; let idx=full?null:ICMROWS.icm_index;
     for(;;){
-      let q='ranges?select=id,data,deleted,updated_at&order=updated_at.asc,id.asc&limit=1000&offset='+off+'&or=(id.eq.icm_index,id.not.like.icm_*)';
+      let q='ranges?select=id,data,deleted,updated_at&order=updated_at.asc,id.asc&limit=1000&offset='+off+'&or=(id.eq.icm_index,and(id.not.like.icm_*,id.not.like.pf_*))';
       if(since) q+='&updated_at=gte.'+encodeURIComponent(since);
       const rows=await api(q);
       for(const r of rows){
@@ -3271,7 +3483,7 @@ async function pull(full){
     S.spots=next; if(idx) ICMROWS.icm_index=idx; else delete ICMROWS.icm_index; icmRefresh(); const changed=full||syncMeta.lastTs!==maxTs; syncMeta={uid:auth.user.id,lastTs:maxTs};
     TC.m=new WeakMap(); CIDX=null;
     renderHero(); renderMap(); if(!painting) renderViewer(); trainDataChanged(); if(changed) cacheSave();
-    if(changed||!icmListed) icmListOnline().catch(e=>console.warn('icm',e));
+    pfIndexLoad(full); if(changed||!icmListed) icmListOnline().catch(e=>console.warn('icm',e));
     setStatus(pending.size?'Modifiche in attesa di invio…':'Sincronizzato','');
     if(pending.size) flush();
     if(full&&!any&&!Object.keys(S.spots).length){ if(isRO()) setStatus('Nessun range disponibile per questo account','warn'); else showImport(); }
@@ -3316,7 +3528,7 @@ function showLogin(){
 function showImport(empty=true){
   if(!auth){ showLogin(); return; }
   if(isRO()) return;
-  const o=overlay(`<h2>Importa i range</h2><p>${empty?'L’archivio online è vuoto. Scegli il file <b>ranges_export.json</b> che ti ho preparato: i range vengono caricati nel tuo database Supabase.':'Scegli un file .json di range preparato da Claude: vanno bene sia i range ChipEV sia le soluzioni ICM. I range con lo stesso nome vengono aggiornati, quelli nuovi aggiunti; nessun range viene cancellato.'}</p>
+  const o=overlay(`<h2>Importa i range</h2><p>${empty?'L’archivio online è vuoto. Scegli il file <b>ranges_export.json</b> che ti ho preparato: i range vengono caricati nel tuo database Supabase.':'Scegli un file .json di range preparato da Claude: vanno bene sia i range ChipEV sia le soluzioni ICM e postflop. I range con lo stesso nome vengono aggiornati, quelli nuovi aggiunti; nessun range viene cancellato.'}</p>
     <input type="file" id="rbFile" accept=".json,application/json">
     <div class="rbbar"><i id="rbBar"></i></div><div class="rbmsg" id="rbMsg"></div>
     <button class="btn" id="rbSkip">${empty?'Più tardi':'Annulla'}</button>`);
@@ -3324,16 +3536,19 @@ function showImport(empty=true){
   o.querySelector('#rbFile').addEventListener('change',async e=>{
     const f=e.target.files[0]; if(!f) return; const m=$('rbMsg'); m.style.color='var(--muted)'; m.textContent='Lettura del file…';
     try{
-      const uid=auth.user.id, rows=[]; let nIcm=0, nMix=0, addIdx=null;
+      const uid=auth.user.id, rows=[]; nIcm=0, nMix=0, nPf=0, addIdx=null, addPf=null;
       { const d=JSON.parse(await f.text()), src=d&&d.ranges&&typeof d.ranges==='object'?d.ranges:d;
         for(const id in src){ const v=src[id]; if(id==='icm_index'){ if(v&&v.phases) addIdx=v; continue; }
+          if(id==='pf_index'){ if(v&&Array.isArray(v.sits)) addPf=v; continue; } if(id.startsWith('pf_')){ if(isPfRow(id,v)){ nPf++; rows.push({user_id:uid,id,deleted:false,data:v}); } continue; }
           const icm=isIcmRow(v); if(icm){ nIcm++; if(v.ph===MIX) nMix++; } else if(!validSpot(v)) continue; rows.push({user_id:uid,id,deleted:false,data:v}); } }
       let ixNew=null; if(addIdx){ const on=await api('ranges?select=data&deleted=is.false&id=eq.icm_index'); ixNew=icmIdxMerge(on&&on[0]&&on[0].data,addIdx); rows.push({user_id:uid,id:'icm_index',deleted:false,data:ixNew}); nIcm++; }
+      /* last, so the site lists a flop only once it is there */ if(addPf){ const on=await api('ranges?select=data&deleted=is.false&id=eq.pf_index'); rows.push({user_id:uid,id:'pf_index',deleted:false,data:pfIdxMerge(on&&on[0]&&on[0].data,addPf)}); nPf++; }
       const nTot=rows.length;
       if(!rows.length) throw new Error('Nel file non ci sono range validi.');
       await upsertRows(rows,(a,b)=>{ $('rbBar').style.width=(a/b*100)+'%'; m.textContent='Caricati '+a+' di '+b+' range…'; },true);
       if(nIcm){ if(ixNew) ICMROWS.icm_index=ixNew; icmRefresh(); cacheSave(); await icmListOnline().catch(()=>{}); }
-      { const nx=nIcm-nMix-(ixNew?1:0), nc=nTot-nIcm; m.textContent='Caricati: '+[nc?nc+' range ChipEV':'',nMix?nMix+' documenti ChipEV a stack misti':'',nx?nx+' documenti ICM':'',ixNew?'indice aggiornato':''].filter(Boolean).join(', ')+'.'; } setTimeout(()=>{ closeOverlay(); pull(empty); },700);
+      if(nPf) await pfIndexLoad(true);
+      { const nx=nIcm-nMix-(ixNew?1:0), nc=nTot-nIcm-nPf, np=nPf-(addPf?1:0); m.textContent='Caricati: '+[nc?nc+' range ChipEV':'',nMix?nMix+' documenti ChipEV a stack misti':'',nx?nx+' documenti ICM':'',np?np+' flop postflop':'',ixNew||addPf?'indice aggiornato':''].filter(Boolean).join(', ')+'.'; } setTimeout(()=>{ closeOverlay(); pull(empty); },700);
     }catch(err){ m.style.color='var(--bad)'; m.textContent='Importazione non riuscita: '+err.message; }
   });
 }
@@ -3370,7 +3585,7 @@ function acctBtn(){
 }
 
 async function initDb(){
-  outboxLoad(); await icmDevLoad();
+  outboxLoad(); await icmDevLoad(); await pfDevLoad();
   const had=await cacheRead();
   /* without the copy the pending ids have no content: sending them would delete the online ranges */
   if(!had&&pending.size){ pending.clear(); outboxSave(); }
